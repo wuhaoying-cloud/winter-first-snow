@@ -168,10 +168,12 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .back-button:hover, .back-button:focus-visible { outline: none; opacity: 1; transform: scale(1.1); box-shadow: 0 0 18px rgba(255, 255, 255, .75); }
 
 /* ---------- WINTER long picture ---------- */
-.winter-stage { background: #f1e6f4; outline: none; touch-action: none; }
+.winter-stage { background: #f1e6f4 url('assets/winter-a-bg.webp') center / 100% 100% no-repeat; outline: none; touch-action: none; }
 .winter-stage .back-button { color: #7c6f9e; border-color: rgba(124, 111, 158, .45); background: rgba(255, 255, 255, .35); }
 .long-picture { position: absolute; inset: 0; overflow: hidden; }
 .scene { position: absolute; left: 0; top: 0; width: calc(var(--u) * 1920); height: calc(var(--u) * 1080); transform-origin: 0 0; will-change: transform; }
+.scene-backdrop { position: absolute; inset: 0; pointer-events: none; }
+.winter-snow { z-index: 15; }
 .scene-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .scene-bg.is-extension { left: 100%; transform: scaleX(-1); }
 .scene-bg.is-feathered, .scene:not([data-scene='A']) .scene-bg.is-extension {
