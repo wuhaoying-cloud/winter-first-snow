@@ -25,9 +25,11 @@ function showPage(name) {
 
   if (name === 'winter') {
     startWinter();
+    winterSnow.set(true);
     winterStage.focus({ preventScroll: true });
   } else {
     stopWinter();
+    winterSnow.set(false);
   }
 }
 
@@ -121,11 +123,16 @@ scenes.forEach((scene, index) => {
   if (index > 0) bg.classList.add('is-feathered');
   // The camera pans right past the picture's edge, so a mirrored copy continues it seamlessly.
   const extension = layer('scene-bg is-extension', scene.bg);
-  element.append(extension, bg);
-  scene.extensionNode = extension;
   // Once you arrive, an unfeathered copy covers the seam so the scene looks exactly as designed.
   const solid = index > 0 ? layer('scene-bg', scene.bg) : null;
-  if (solid) element.append(solid);
+  // The background (with its vine frames) sways as one piece.
+  const backdrop = document.createElement('div');
+  backdrop.className = 'scene-backdrop';
+  backdrop.append(extension, bg);
+  if (solid) backdrop.append(solid);
+  element.append(backdrop);
+  scene.backdropNode = backdrop;
+  scene.extensionNode = extension;
   scene.solidNode = solid;
 
   const main = document.createElement('button');
@@ -209,6 +216,21 @@ function renderWinter(time) {
     if (!visible) return;
     scene.node.style.transform = `translate3d(${u(x)}, ${u(y)}, 0) scale(${zoom})`;
 
+    // Gentle motion, given in screen pixels and converted to this scene's own pixels.
+    if (!calmMotion.matches) {
+      const seconds = time / 1000;
+      const lag = (travel - target) * 14;                 // the backdrop trails a little while you walk
+      const swayX = Math.sin(seconds * 0.55 + index) * 5 + lag;
+      const swayY = Math.cos(seconds * 0.42 + index * 1.7) * 3.5;
+      scene.backdropNode.style.translate = `${u(swayX / zoom)} ${u(swayY / zoom)}`;
+      scene.backdropNode.style.rotate = `${Math.sin(seconds * 0.35 + index) * 0.18}deg`;
+      // Mirror n floats on the same beat whether it is this scene's main mirror or the previous
+      // scene's entrance mirror, so the hand-over between them stays seamless.
+      const float = mirror => Math.sin(seconds * 1.1 + mirror * 1.9) * 7;
+      scene.mainNode.style.translate = `0 ${u(float(index) / zoom)}`;
+      if (scene.entranceNode) scene.entranceNode.style.translate = `0 ${u(float(index + 1) / zoom)}`;
+    }
+
     // Coming closer (d from 1 to 0): its background fades in over the previous one and its
     // main mirror takes over from the previous scene's entrance mirror at the same spot.
     const arriving = d > 0 ? 1 - d : 1;
@@ -273,84 +295,163 @@ winterStage.addEventListener('touchmove', event => {
 }, { passive: true });
 winterStage.addEventListener('touchend', () => { touchX = null; });
 
-/* ---------- Home snowfall ---------- */
-const snowCanvas = document.querySelector('#home-snow');
-const snowContext = snowCanvas.getContext('2d');
+/* ---------- Snowfall (homepage and WINTER) ----------
+   Soft flakes drift down, near ones larger; a few twinkle. On WINTER, glints also flash
+   now and then around the mirror frames in view. */
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let flakes = [];
-let snowFrame = 0;
-let lastSnowTime = 0;
 
-function makeFlake(width, height, anywhere) {
-  const depth = Math.random();                       // 0 = far and small, 1 = near and large
+function createSnowfall(canvas, { density = 150, edge = null, glintSpots = null } = {}) {
+  const context = canvas.getContext('2d');
+  let flakes = [];
+  let glints = [];
+  let frame = 0;
+  let last = 0;
+  let nextGlint = 0;
+  let size = { width: 0, height: 0 };
+
+  function makeFlake(anywhere) {
+    const { width, height } = size;
+    const depth = Math.random();                       // 0 = far and small, 1 = near and large
+    return {
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : -10 - Math.random() * height * 0.2,
+      r: (1.1 + depth * depth * 4.2) * (width / 1920) * 1.8,
+      speed: (18 + depth * 52) * (height / 1080),     // pixels per second
+      sway: 8 + Math.random() * 22,
+      phase: Math.random() * Math.PI * 2,
+      spin: 0.4 + Math.random() * 0.9,
+      alpha: 0.55 + depth * 0.45,
+      sparkle: Math.random() < 0.12
+    };
+  }
+
+  function resize() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const { width, height } = canvas.getBoundingClientRect();
+    if (!width) return;
+    size = { width, height };
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const count = Math.round((calmMotion.matches ? density / 3 : density) * Math.min(1, width / 1200 + 0.35));
+    flakes = Array.from({ length: count }, () => makeFlake(true));
+  }
+
+  function star(x, y, arm, alpha, width) {
+    context.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+    context.lineWidth = width;
+    context.beginPath();
+    context.moveTo(x - arm, y); context.lineTo(x + arm, y);
+    context.moveTo(x, y - arm); context.lineTo(x, y + arm);
+    context.stroke();
+  }
+
+  function draw(time) {
+    const { width, height } = size;
+    const dt = Math.min(0.05, (time - (last || time)) / 1000);
+    last = time;
+    const slow = calmMotion.matches ? 0.35 : 1;
+    context.clearRect(0, 0, width, height);
+    for (const flake of flakes) {
+      flake.y += flake.speed * dt * slow;
+      flake.phase += flake.spin * dt * slow;
+      const x = flake.x + Math.sin(flake.phase) * flake.sway * (width / 1920);
+      if (flake.y - flake.r > height) Object.assign(flake, makeFlake(false));
+      const glow = context.createRadialGradient(x, flake.y, 0, x, flake.y, flake.r * 2.4);
+      glow.addColorStop(0, `rgba(255, 255, 255, ${flake.alpha})`);
+      glow.addColorStop(0.45, `rgba(255, 246, 252, ${flake.alpha * 0.55})`);
+      glow.addColorStop(1, 'rgba(255, 240, 250, 0)');
+      context.fillStyle = glow;
+      context.beginPath();
+      context.arc(x, flake.y, flake.r * 2.4, 0, Math.PI * 2);
+      context.fill();
+      if (edge) {
+        // On a pale background a faint lilac rim keeps the flake visible.
+        context.strokeStyle = `rgba(${edge}, ${flake.alpha * 0.35})`;
+        context.lineWidth = Math.max(0.5, flake.r * 0.25);
+        context.beginPath();
+        context.arc(x, flake.y, flake.r * 1.15, 0, Math.PI * 2);
+        context.stroke();
+      }
+      if (flake.sparkle) {
+        const twinkle = 0.5 + 0.5 * Math.sin(time / 260 + flake.phase * 3);
+        star(x, flake.y, flake.r * 3.2 * twinkle, 0.55 * twinkle, Math.max(0.6, flake.r * 0.35));
+      }
+    }
+
+    // Glints: a short four-point flash somewhere on the edge of a mirror frame.
+    if (glintSpots && !calmMotion.matches && time > nextGlint) {
+      const spots = glintSpots();
+      if (spots.length) {
+        const [x1, y1, x2, y2] = spots[Math.floor(Math.random() * spots.length)];
+        const angle = Math.random() * Math.PI * 2;
+        glints.push({
+          x: (x1 + x2) / 2 + Math.cos(angle) * (x2 - x1) * 0.46,
+          y: (y1 + y2) / 2 + Math.sin(angle) * (y2 - y1) * 0.46,
+          born: time,
+          size: (10 + Math.random() * 12) * (width / 1920) * 1.6
+        });
+      }
+      nextGlint = time + 260 + Math.random() * 520;
+    }
+    glints = glints.filter(glint => time - glint.born < 1100);
+    for (const glint of glints) {
+      const age = (time - glint.born) / 1100;
+      const pulse = Math.sin(age * Math.PI);
+      const halo = context.createRadialGradient(glint.x, glint.y, 0, glint.x, glint.y, glint.size * 1.4);
+      halo.addColorStop(0, `rgba(255, 252, 235, ${0.7 * pulse})`);
+      halo.addColorStop(1, 'rgba(255, 245, 230, 0)');
+      context.fillStyle = halo;
+      context.beginPath();
+      context.arc(glint.x, glint.y, glint.size * 1.4, 0, Math.PI * 2);
+      context.fill();
+      star(glint.x, glint.y, glint.size * pulse, 0.9 * pulse, Math.max(0.8, glint.size * 0.09));
+    }
+    frame = requestAnimationFrame(draw);
+  }
+
   return {
-    x: Math.random() * width,
-    y: anywhere ? Math.random() * height : -10 - Math.random() * height * 0.2,
-    r: (1.1 + depth * depth * 4.2) * (width / 1920) * 1.8,
-    speed: (18 + depth * 52) * (height / 1080),       // pixels per second
-    sway: 8 + Math.random() * 22,
-    phase: Math.random() * Math.PI * 2,
-    spin: 0.4 + Math.random() * 0.9,
-    alpha: 0.55 + depth * 0.45,
-    sparkle: Math.random() < 0.12
+    resize,
+    set(running) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      last = 0;
+      glints = [];
+      if (!running) return;
+      const { width } = canvas.getBoundingClientRect();
+      if (!flakes.length || Math.abs(size.width - width) > 2) resize();
+      frame = requestAnimationFrame(draw);
+    }
   };
 }
 
-function resizeSnow() {
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  const { width, height } = snowCanvas.getBoundingClientRect();
-  if (!width) return;
-  snowCanvas.width = Math.round(width * ratio);
-  snowCanvas.height = Math.round(height * ratio);
-  snowContext.setTransform(ratio, 0, 0, ratio, 0, 0);
-  const count = Math.round((calmMotion.matches ? 50 : 150) * Math.min(1, width / 1200 + 0.35));
-  flakes = Array.from({ length: count }, () => makeFlake(width, height, true));
-}
-
-function drawSnow(time) {
-  const { width, height } = snowCanvas.getBoundingClientRect();
-  const dt = Math.min(0.05, (time - (lastSnowTime || time)) / 1000);
-  lastSnowTime = time;
-  const slow = calmMotion.matches ? 0.35 : 1;
-  snowContext.clearRect(0, 0, width, height);
-  for (const flake of flakes) {
-    flake.y += flake.speed * dt * slow;
-    flake.phase += flake.spin * dt * slow;
-    const x = flake.x + Math.sin(flake.phase) * flake.sway * (width / 1920);
-    if (flake.y - flake.r > height) Object.assign(flake, makeFlake(width, height, false));
-    const glow = snowContext.createRadialGradient(x, flake.y, 0, x, flake.y, flake.r * 2.4);
-    glow.addColorStop(0, `rgba(255, 255, 255, ${flake.alpha})`);
-    glow.addColorStop(0.45, `rgba(255, 246, 252, ${flake.alpha * 0.55})`);
-    glow.addColorStop(1, 'rgba(255, 240, 250, 0)');
-    snowContext.fillStyle = glow;
-    snowContext.beginPath();
-    snowContext.arc(x, flake.y, flake.r * 2.4, 0, Math.PI * 2);
-    snowContext.fill();
-    if (flake.sparkle) {
-      const twinkle = 0.5 + 0.5 * Math.sin(time / 260 + flake.phase * 3);
-      snowContext.strokeStyle = `rgba(255, 255, 255, ${0.55 * twinkle})`;
-      snowContext.lineWidth = Math.max(0.6, flake.r * 0.35);
-      const arm = flake.r * 3.2 * twinkle;
-      snowContext.beginPath();
-      snowContext.moveTo(x - arm, flake.y); snowContext.lineTo(x + arm, flake.y);
-      snowContext.moveTo(x, flake.y - arm); snowContext.lineTo(x, flake.y + arm);
-      snowContext.stroke();
-    }
+const homeSnow = createSnowfall(document.querySelector('#home-snow'));
+const winterCanvas = document.createElement('canvas');
+winterCanvas.className = 'snow-canvas winter-snow';
+winterCanvas.setAttribute('aria-hidden', 'true');
+winterStage.insertBefore(winterCanvas, winterStage.querySelector('.back-button'));
+const winterSnow = createSnowfall(winterCanvas, {
+  density: 90,
+  edge: '168, 148, 214',
+  glintSpots: () => {
+    // Frames of the mirrors you can see, in canvas pixels.
+    const box = winterCanvas.getBoundingClientRect();
+    return [...winterStage.querySelectorAll('.scene-mirror')]
+      .filter(node => node.closest('.scene').style.visibility !== 'hidden' && Number(node.style.opacity || 1) > 0.6)
+      .map(node => node.getBoundingClientRect())
+      .filter(r => r.right > box.left && r.left < box.right)
+      .map(r => [r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top]);
   }
-  snowFrame = requestAnimationFrame(drawSnow);
-}
+});
+function setSnow(running) { homeSnow.set(running); }
 
-function setSnow(running) {
-  cancelAnimationFrame(snowFrame);
-  snowFrame = 0;
-  lastSnowTime = 0;
-  if (!running) return;
-  const { width } = snowCanvas.getBoundingClientRect();
-  if (!flakes.length || Math.abs(snowCanvas.width / Math.min(window.devicePixelRatio || 1, 2) - width) > 2) resizeSnow();
-  snowFrame = requestAnimationFrame(drawSnow);
-}
-
-window.addEventListener('resize', () => { if (!pages.home.hidden) resizeSnow(); });
-document.addEventListener('visibilitychange', () => setSnow(!document.hidden && !pages.home.hidden));
+window.addEventListener('resize', () => {
+  if (!pages.home.hidden) homeSnow.resize();
+  if (!pages.winter.hidden) winterSnow.resize();
+});
+document.addEventListener('visibilitychange', () => {
+  homeSnow.set(!document.hidden && !pages.home.hidden);
+  winterSnow.set(!document.hidden && !pages.winter.hidden);
+});
 
 showPage(location.hash.slice(1));
