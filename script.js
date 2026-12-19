@@ -24,8 +24,10 @@ function showPage(name) {
   else officialNoise.pause();
 
   if (name === 'winter') {
-    goToScene(0, false);
+    startWinter();
     winterStage.focus({ preventScroll: true });
+  } else {
+    stopWinter();
   }
 }
 
@@ -48,123 +50,228 @@ document.querySelector('.pending-close').addEventListener('click', () => { pendi
 pending.addEventListener('click', event => { if (event.target === pending) pending.hidden = true; });
 document.addEventListener('keydown', event => { if (event.key === 'Escape') pending.hidden = true; });
 
-/* ---------- WINTER scenes ----------
-   Positions are in pixels of the 1920×1080 Framer artboard.
-   box: where the cropped image sits; frame: the mirror frame itself, used to fly one mirror onto the next. */
+/* ---------- WINTER: one long picture made of the four Framer scenes ----------
+   Scenes A–D are used exactly as designed (background, main mirror, entrance mirror, text).
+   Each next scene is shrunk so that its main mirror lies exactly on the previous scene's
+   entrance mirror, which chains the four pictures into one long, receding picture.
+   The camera then glides along it: at whole stops (0–3) one scene fills the screen 1:1.
+   Positions are pixels of the 1920×1080 artboard; boxes are the cropped layer bounds. */
 const scenes = [
   {
-    name: 'B',
-    bg: 'assets/winter-scene-b-bg.webp',
-    main: { src: 'assets/mirror-2.webp', box: [226, 159, 799, 937], frame: [227, 178, 796, 930], label: 'STAGE SPOTLIGHT' },
-    label: { text: 'STAGE SPOTLIGHT', x: 367, y: 956 },
-    entrance: { src: 'assets/mirror-3-entrance.webp', box: [1306, 201, 1862, 635], frame: [1308, 209, 1642, 633], label: '下一面镜子' }
+    name: 'A', bg: 'assets/winter-a-bg.webp',
+    main: { src: 'assets/winter-a-main.webp', box: [259, 151, 771, 887], frame: [259, 157, 768, 885], label: 'INSTAGRAM：WINTER 的 ins 账号和内容' },
+    entrance: { src: 'assets/winter-a-entrance.webp', box: [1305, 203, 1651, 673], frame: [1307, 217, 1649, 657], opacity: 0.69 },
+    texts: [{ text: 'imwinter', x: 886, y: 494, color: 'rgba(207, 195, 217, .85)' }]
   },
   {
-    name: 'C',
-    bg: 'assets/winter-scene-c-bg.webp',
-    main: { src: 'assets/mirror-3.webp', box: [203, 107, 1195, 879], frame: [205, 109, 805, 878], label: '第二面主镜' },
-    entrance: { src: 'assets/mirror-4-entrance.webp', box: [1327, 174, 1627, 669], frame: [1334, 179, 1621, 661], label: '下一面镜子' }
+    name: 'B', bg: 'assets/winter-b-bg.webp',
+    main: { src: 'assets/winter-b-main.webp', box: [226, 159, 799, 937], frame: [227, 177, 797, 930], label: 'STAGE SPOTLIGHT：出道以来的直拍' },
+    entrance: { src: 'assets/winter-b-entrance.webp', box: [1306, 201, 1862, 635], frame: [1308, 208, 1641, 633], opacity: 1 },
+    texts: [{ text: 'STAGE SPOTLIGHT', x: 367, y: 956, color: 'rgba(162, 185, 245, .87)' }]
+  },
+  {
+    name: 'C', bg: 'assets/winter-c-bg.webp',
+    main: { src: 'assets/winter-c-main.webp', box: [203, 107, 1195, 879], frame: [206, 109, 804, 878], label: '综艺汇总' },
+    entrance: { src: 'assets/winter-c-entrance.webp', box: [1327, 174, 1627, 669], frame: [1333, 178, 1622, 662], opacity: 1 },
+    texts: []
+  },
+  {
+    name: 'D', bg: 'assets/winter-d-bg.webp',
+    main: { src: 'assets/winter-d-main.webp', box: [674, 115, 1219, 1015], frame: [677, 116, 1216, 1008], label: '直播存档' },
+    texts: []
   }
 ];
 
+const centre = ([x1, y1, x2, y2]) => [(x1 + x2) / 2, (y1 + y2) / 2];
+
+/* Where each scene sits in the long picture: world = origin + scale × scene pixel. */
+scenes.forEach((scene, index) => {
+  if (index === 0) { scene.origin = [0, 0]; scene.scale = 1; return; }
+  const previous = scenes[index - 1];
+  const hole = previous.entrance.frame;
+  const mirror = scene.main.frame;
+  const fit = ((hole[2] - hole[0]) / (mirror[2] - mirror[0]) + (hole[3] - hole[1]) / (mirror[3] - mirror[1])) / 2;
+  const [hx, hy] = centre(hole);
+  const [mx, my] = centre(mirror);
+  const local = [hx - fit * mx, hy - fit * my];          // in the previous scene's pixels
+  scene.scale = previous.scale * fit;
+  scene.origin = [previous.origin[0] + previous.scale * local[0], previous.origin[1] + previous.scale * local[1]];
+});
+
+const longPicture = document.createElement('div');
+longPicture.className = 'long-picture';
+winterStage.insertBefore(longPicture, winterStage.querySelector('.back-button'));
+
+function layer(className, src, box, extra = '') {
+  const element = document.createElement(src ? 'img' : 'div');
+  element.className = className;
+  if (src) { element.src = src; element.alt = ''; element.decoding = 'async'; }
+  if (box) Object.assign(element.style, { left: u(box[0]), top: u(box[1]), width: u(box[2] - box[0]), height: u(box[3] - box[1]) });
+  if (extra) element.setAttribute('style', element.getAttribute('style') + extra);
+  return element;
+}
 const u = value => `calc(var(--u) * ${value})`;
-let currentScene = 0;
-let moving = false;
 
-function placeBox(element, [x1, y1, x2, y2]) {
-  Object.assign(element.style, { left: u(x1), top: u(y1), width: u(x2 - x1), height: u(y2 - y1) });
-}
-
-function buildMirror(mirror, role, index) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = `scene-mirror is-${role}`;
-  button.setAttribute('aria-label', mirror.label);
-  placeBox(button, mirror.box);
-  const [bx1, by1] = mirror.box;
-  const [fx1, fy1, fx2, fy2] = mirror.frame;
-  button.style.setProperty('--ox', u((fx1 + fx2) / 2 - bx1));
-  button.style.setProperty('--oy', u((fy1 + fy2) / 2 - by1));
-  const image = document.createElement('img');
-  image.src = mirror.src;
-  image.alt = '';
-  image.decoding = 'async';
-  button.append(image);
-  button.addEventListener('click', () => {
-    if (moving) return;
-    if (role === 'main') showPending('进入主镜之后的交互，等你发来参考例子后再做。');
-    else if (index + 1 < scenes.length) goToScene(index + 1, true);
-    else showPending('下一幕的镜子还在设计中，等你发来对应设计后再继续。');
-  });
-  return button;
-}
-
-const sceneElements = scenes.map((scene, index) => {
+scenes.forEach((scene, index) => {
   const element = document.createElement('div');
   element.className = 'scene';
   element.dataset.scene = scene.name;
-  const bg = document.createElement('img');
-  bg.className = 'scene-layer scene-bg stage-art';
-  bg.src = scene.bg;
-  bg.alt = '';
-  element.append(bg, buildMirror(scene.main, 'main', index), buildMirror(scene.entrance, 'entrance', index));
-  if (scene.label) {
-    const label = document.createElement('p');
-    label.className = 'scene-label';
-    label.textContent = scene.label.text;
-    Object.assign(label.style, { left: u(scene.label.x), top: u(scene.label.y) });
-    element.append(label);
+  const bg = layer('scene-bg', scene.bg);
+  // Every scene after the first melts into the one before it at its edges.
+  if (index > 0) bg.classList.add('is-feathered');
+  // The camera pans right past the picture's edge, so a mirrored copy continues it seamlessly.
+  const extension = layer('scene-bg is-extension', scene.bg);
+  element.append(extension, bg);
+  scene.extensionNode = extension;
+  // Once you arrive, an unfeathered copy covers the seam so the scene looks exactly as designed.
+  const solid = index > 0 ? layer('scene-bg', scene.bg) : null;
+  if (solid) element.append(solid);
+  scene.solidNode = solid;
+
+  const main = document.createElement('button');
+  main.type = 'button';
+  main.className = 'scene-mirror is-main';
+  main.setAttribute('aria-label', scene.main.label);
+  Object.assign(main.style, { left: u(scene.main.box[0]), top: u(scene.main.box[1]), width: u(scene.main.box[2] - scene.main.box[0]), height: u(scene.main.box[3] - scene.main.box[1]) });
+  main.append(layer('', scene.main.src));
+  main.addEventListener('click', () => {
+    if (Math.abs(travel - index) < 0.3) showPending('这面镜子里的内容，等你整理好后再放进来。');
+    else walkTo(index);
+  });
+  element.append(main);
+
+  if (scene.entrance) {
+    const entrance = document.createElement('button');
+    entrance.type = 'button';
+    entrance.className = 'scene-mirror is-entrance';
+    entrance.setAttribute('aria-label', '走向下一面镜子');
+    Object.assign(entrance.style, { left: u(scene.entrance.box[0]), top: u(scene.entrance.box[1]), width: u(scene.entrance.box[2] - scene.entrance.box[0]), height: u(scene.entrance.box[3] - scene.entrance.box[1]) });
+    entrance.append(layer('', scene.entrance.src));
+    entrance.addEventListener('click', () => walkTo(index + 1));
+    element.append(entrance);
+    scene.entranceNode = entrance;
   }
-  winterStage.insertBefore(element, winterStage.querySelector('.back-button'));
-  return element;
+  scene.textNodes = scene.texts.map(text => {
+    const p = document.createElement('p');
+    p.className = 'scene-text';
+    p.textContent = text.text;
+    Object.assign(p.style, { left: u(text.x), top: u(text.y), color: text.color });
+    element.append(p);
+    return p;
+  });
+  scene.node = element;
+  scene.bgNode = bg;
+  scene.mainNode = main;
+  longPicture.append(element);
 });
 
-function goToScene(index, animate) {
-  const from = sceneElements[currentScene];
-  const to = sceneElements[index];
-  currentScene = index;
-  pages.winter.style.setProperty('--page-art', `url('${scenes[index].bg}')`);
+/* Camera: `travel` 0 shows scene A as designed, 1 scene B, and so on. Between two stops it
+   zooms about the one point that both framings share, so the motion is a single glide. */
+let travel = 0;
+let target = 0;
+let held = 0;
+let lastInput = 0;
+let winterFrame = 0;
+let winterLast = 0;
 
-  if (!animate || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    sceneElements.forEach(element => {
-      element.classList.toggle('is-current', element === to);
-      element.classList.remove('is-leaving', 'is-fading', 'is-arriving');
-      element.querySelectorAll('.scene-mirror').forEach(mirror => { mirror.style.transform = ''; });
-    });
-    return;
-  }
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-  // Fly the entrance mirror onto the spot where the next scene's main mirror stands.
-  moving = true;
-  const entrance = scenes[index - 1].entrance.frame;
-  const target = scenes[index].main.frame;
-  const scale = ((target[2] - target[0]) / (entrance[2] - entrance[0]) + (target[3] - target[1]) / (entrance[3] - entrance[1])) / 2;
-  const dx = (target[0] + target[2]) / 2 - (entrance[0] + entrance[2]) / 2;
-  const dy = (target[1] + target[3]) / 2 - (entrance[1] + entrance[3]) / 2;
-  const flyer = from.querySelector('.scene-mirror.is-entrance');
-
-  from.classList.add('is-leaving');
-  from.classList.remove('is-current');
-  flyer.style.transform = `translate(${u(dx)}, ${u(dy)}) scale(${scale})`;
-  to.classList.add('is-current', 'is-arriving');
-
-  setTimeout(() => {
-    to.classList.remove('is-arriving');
-    from.classList.add('is-fading');
-    setTimeout(() => {
-      from.classList.remove('is-leaving', 'is-fading');
-      flyer.style.transform = '';
-      moving = false;
-    }, 900);
-  }, 1100);
+function camera(position) {
+  const k = Math.min(scenes.length - 2, Math.floor(position));
+  const f = position - k;
+  const A = scenes[k];
+  const B = scenes[k + 1];
+  const ratio = B.scale / A.scale;
+  const fixed = [0, 1].map(i => (B.origin[i] * A.scale - A.origin[i] * B.scale) / (A.scale - B.scale));
+  const scale = A.scale * Math.pow(ratio, f);
+  const origin = [0, 1].map(i => fixed[i] - scale * (fixed[i] - A.origin[i]) / A.scale);
+  return { scale, origin, k, f };
 }
 
-winterStage.addEventListener('keydown', event => {
-  if (moving) return;
-  if (event.key === 'ArrowRight' && currentScene + 1 < scenes.length) goToScene(currentScene + 1, true);
-  if (event.key === 'ArrowLeft' && currentScene > 0) goToScene(currentScene - 1, false);
+function renderWinter(time) {
+  const dt = Math.min(0.05, (time - (winterLast || time)) / 1000);
+  winterLast = time;
+  const last = scenes.length - 1;
+  if (held) { target = Math.max(0, Math.min(last, target + held * dt * 0.7)); lastInput = time; }
+  else if (time - lastInput > 600) target = Math.round(target);
+  travel += (target - travel) * Math.min(1, dt * 3.6);
+  if (Math.abs(target - travel) < 0.0004) travel = target;
+
+  const view = camera(travel);
+  scenes.forEach((scene, index) => {
+    const zoom = scene.scale / view.scale;
+    const x = (scene.origin[0] - view.origin[0]) / view.scale;
+    const y = (scene.origin[1] - view.origin[1]) / view.scale;
+    // How far this scene is from the one you are standing in (0 = this one).
+    const d = index - travel;
+    const visible = d > -1.2 && d < 1.05;
+    scene.node.style.visibility = visible ? 'visible' : 'hidden';
+    if (!visible) return;
+    scene.node.style.transform = `translate3d(${u(x)}, ${u(y)}, 0) scale(${zoom})`;
+
+    // Coming closer (d from 1 to 0): its background fades in over the previous one and its
+    // main mirror takes over from the previous scene's entrance mirror at the same spot.
+    const arriving = d > 0 ? 1 - d : 1;
+    scene.bgNode.style.opacity = index === 0 ? 1 : smooth(0, 0.75, arriving).toFixed(3);
+    scene.extensionNode.style.opacity = scene.bgNode.style.opacity;
+    if (scene.solidNode) scene.solidNode.style.opacity = smooth(0.7, 1, arriving).toFixed(3);
+    const mainIn = index === 0 ? 1 : smooth(0.15, 0.85, arriving);
+    const mainOut = d < 0 ? 1 - smooth(0.35, 0.9, -d) : 1;
+    scene.mainNode.style.opacity = (mainIn * mainOut).toFixed(3);
+    scene.textNodes.forEach(node => { node.style.opacity = (smooth(0.6, 1, arriving) * (d < 0 ? 1 - smooth(0, 0.4, -d) : 1)).toFixed(3); });
+    if (scene.entranceNode) {
+      // Your next mirror: shown while you stand here, handed over to the next scene's main mirror as you walk on.
+      const handOver = d < 0 ? 1 - smooth(0.15, 0.85, -d) : 1;
+      scene.entranceNode.style.opacity = (scene.entrance.opacity * smooth(0.5, 1, arriving) * handOver).toFixed(3);
+    }
+    scene.node.style.zIndex = String(index + 1);
+  });
+  winterFrame = requestAnimationFrame(renderWinter);
+}
+
+function walkTo(index) {
+  target = Math.max(0, Math.min(scenes.length - 1, index));
+  lastInput = performance.now();
+}
+function startWinter() {
+  cancelAnimationFrame(winterFrame);
+  travel = target = 0;
+  held = 0;
+  winterLast = 0;
+  winterFrame = requestAnimationFrame(renderWinter);
+}
+function stopWinter() { cancelAnimationFrame(winterFrame); winterFrame = 0; held = 0; }
+
+const forwardKeys = ['ArrowRight', 'ArrowUp', 'd', 'D', 'w', 'W'];
+const backKeys = ['ArrowLeft', 'ArrowDown', 'a', 'A', 's', 'S'];
+document.addEventListener('keydown', event => {
+  if (pages.winter.hidden || !pending.hidden) return;
+  if (forwardKeys.includes(event.key)) { held = 1; event.preventDefault(); }
+  else if (backKeys.includes(event.key)) { held = -1; event.preventDefault(); }
 });
-winterStage.tabIndex = 0;
+document.addEventListener('keyup', event => {
+  if ((forwardKeys.includes(event.key) && held === 1) || (backKeys.includes(event.key) && held === -1)) {
+    held = 0;
+    lastInput = performance.now();
+  }
+});
+window.addEventListener('blur', () => { held = 0; });
+winterStage.addEventListener('wheel', event => {
+  event.preventDefault();
+  const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+  target = Math.max(0, Math.min(scenes.length - 1, target + delta * 0.002));
+  lastInput = performance.now();
+}, { passive: false });
+let touchX = null;
+winterStage.addEventListener('touchstart', event => { touchX = event.touches[0].clientX; }, { passive: true });
+winterStage.addEventListener('touchmove', event => {
+  if (touchX === null) return;
+  const x = event.touches[0].clientX;
+  target = Math.max(0, Math.min(scenes.length - 1, target + (touchX - x) * 0.005));
+  touchX = x;
+  lastInput = performance.now();
+}, { passive: true });
+winterStage.addEventListener('touchend', () => { touchX = null; });
 
 /* ---------- Home snowfall ---------- */
 const snowCanvas = document.querySelector('#home-snow');
