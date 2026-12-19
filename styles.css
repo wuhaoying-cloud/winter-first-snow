@@ -163,6 +163,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .winter-hint { left: 50%; margin: 0; transform: translateX(-50%); white-space: nowrap; }
 .winter-progress { right: clamp(18px, 3vw, 42px); display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
 .winter-progress i { width: 28px; height: 1px; background: rgba(255,255,255,.6); }
+.pending-card p { white-space: pre-line; }
+.winter-finale { position: absolute; z-index: 7; left: 50%; bottom: clamp(48px, 9vh, 96px); transform: translateX(-50%); padding: 18px 26px; border: 1px solid rgba(255,255,255,.6); border-radius: 18px; color: #fff; background: rgba(120, 92, 140, .28); backdrop-filter: blur(10px); text-align: center; letter-spacing: .12em; white-space: nowrap; text-shadow: 0 1px 12px rgba(61,42,66,.5); animation: finale-in .4s ease both; }
+@keyframes finale-in { from { opacity: 0; } to { opacity: 1; } }
+.winter-finale[hidden] { display: none; }
+.winter-finale p { margin: 0 0 12px; font-size: clamp(12px, 1.3vw, 15px); }
+.winter-finale div { display: flex; gap: 10px; justify-content: center; }
+.winter-finale button { padding: 7px 16px; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; color: #fff; background: rgba(255,255,255,.14); font: inherit; font-size: 12px; letter-spacing: .08em; cursor: pointer; transition: background .2s, box-shadow .2s; }
+.winter-finale button:hover, .winter-finale button:focus-visible { outline: none; background: rgba(255,255,255,.3); box-shadow: 0 0 16px rgba(255,255,255,.55); }
 @media (max-width: 700px) {
   .winter-hint { bottom: 16px; }
   .winter-progress { bottom: 42px; right: 18px; }

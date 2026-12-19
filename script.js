@@ -66,17 +66,34 @@ document.addEventListener('keydown', event => {
 
 const background = new Image();
 background.src = 'winter-background.webp';
+// What each mirror shows. Placeholder content (first draft): replace the text, or set
+// photo to an image file in the repo (e.g. 'winter-era-01.jpg') to show a picture in the glass.
+const mirrorContent = [
+  { era: 'Black Mamba', year: '2020', note: '出道', detail: '2020.11.17，aespa 以《Black Mamba》出道，WINTER 的故事从这里开始。', photo: null },
+  { era: 'Next Level', year: '2021', note: '成长', detail: '2021 年《Next Level》《Savage》，一路走进 KWANGYA。', photo: null },
+  { era: 'Drama', year: '2023', note: '绽放', detail: '2023 年《Spicy》《Drama》，舞台上的她越来越耀眼。', photo: null },
+  { era: 'Supernova', year: '2024', note: '此刻', detail: '2024 年《Supernova》《Armageddon》《Whiplash》，属于 WINTER 的超新星。', photo: null }
+];
 const mirrorData = [
   { x: 560, z: 0, w: 720, sprite: 'winter-mirror-01.png', hole: [167, 253, 118, 138] },
   { x: 1620, z: 700, w: 520, sprite: 'winter-mirror-02.png', hole: [150, 176, 50, 82] },
   { x: 2680, z: 1400, w: 700, sprite: 'winter-mirror-03.png', hole: [228, 294, 112, 160] },
   { x: 3740, z: 2100, w: 540, sprite: 'winter-mirror-04.png', hole: [174, 256, 84, 128] }
-];
+].map((mirror, index) => ({ ...mirror, content: mirrorContent[index] }));
 const mirrorImages = mirrorData.map(mirror => {
   const image = new Image();
   image.src = mirror.sprite;
   return image;
 });
+const mirrorPhotos = mirrorData.map(mirror => {
+  if (!mirror.content.photo) return null;
+  const image = new Image();
+  image.src = mirror.content.photo;
+  return image;
+});
+// Glass ellipses from the last frame, used to open a mirror on click.
+let glassHits = [];
+const glassAt = (x, y) => [...glassHits].reverse().find(g => ((x - g.x) / g.rx) ** 2 + ((y - g.y) / g.ry) ** 2 <= 1);
 
 let viewWidth = 0;
 let viewHeight = 0;
@@ -117,6 +134,7 @@ winterStage.addEventListener('pointermove', event => {
   }
   lastPointerX = event.clientX;
   targetY = (0.5 - y) * 14;
+  winterStage.style.cursor = glassAt(event.clientX - bounds.left, event.clientY - bounds.top) ? 'pointer' : '';
 });
 winterStage.addEventListener('pointerleave', () => { lastPointerX = null; });
 winterStage.addEventListener('wheel', event => {
@@ -131,6 +149,37 @@ winterStage.addEventListener('keydown', event => {
     event.preventDefault();
     targetTravel = limit(targetTravel - 360, 0, maxTravel);
   }
+});
+
+const winterFinale = document.querySelector('#winter-finale');
+document.querySelector('.finale-restart').addEventListener('click', () => {
+  targetTravel = 0;
+  winterFinale.hidden = true;
+  winterStage.focus({ preventScroll: true });
+});
+document.querySelector('.finale-home').addEventListener('click', showHome);
+
+function openMirror(index) {
+  const { era, year, detail } = mirrorData[index].content;
+  pendingMessage.textContent = `${String(index + 1).padStart(2, '0')} · ${era} · ${year}\n${detail}`;
+  pending.hidden = false;
+}
+winterStage.addEventListener('click', event => {
+  if (event.target.closest('button')) return;
+  const bounds = winterStage.getBoundingClientRect();
+  const hit = glassAt(event.clientX - bounds.left, event.clientY - bounds.top);
+  if (hit) openMirror(hit.index);
+});
+winterStage.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  if (event.target !== winterStage) return;
+  event.preventDefault();
+  const cameraX = 800 + travel;
+  let nearest = 0;
+  mirrorData.forEach((mirror, index) => {
+    if (Math.abs(mirror.x - cameraX) < Math.abs(mirrorData[nearest].x - cameraX)) nearest = index;
+  });
+  openMirror(nearest);
 });
 
 const seedField = document.querySelector('#dandelion-field');
@@ -175,7 +224,34 @@ function drawBackground(cameraX, cameraZ) {
   }
 }
 
-function drawMirror(mirror, image, cameraX, cameraZ, bob) {
+function drawGlassContent(mirror, photo, index, glassX, glassY, glassRX, glassRY) {
+  const content = mirror.content;
+  if (photo && photo.complete && photo.naturalWidth) {
+    const cover = Math.max(glassRX * 2 / photo.naturalWidth, glassRY * 2 / photo.naturalHeight);
+    const w = photo.naturalWidth * cover;
+    const h = photo.naturalHeight * cover;
+    context.drawImage(photo, glassX - w / 2, glassY - h / 2, w, h);
+    return;
+  }
+  const unit = glassRY / 100;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.shadowColor = 'rgba(255,255,255,.9)';
+  context.shadowBlur = 10 * unit;
+  context.fillStyle = 'rgba(120, 86, 140, .55)';
+  context.font = `300 ${18 * unit}px Georgia, 'Times New Roman', serif`;
+  context.fillText(String(index + 1).padStart(2, '0'), glassX, glassY - 52 * unit);
+  context.fillStyle = 'rgba(96, 64, 118, .9)';
+  const titleSize = Math.min(30 * unit, glassRX * 1.75 / Math.max(content.era.length * .55, 1));
+  context.font = `italic 400 ${titleSize}px Georgia, 'Times New Roman', serif`;
+  context.fillText(content.era, glassX, glassY - 6 * unit);
+  context.fillStyle = 'rgba(120, 86, 140, .75)';
+  context.font = `500 ${13 * unit}px system-ui, sans-serif`;
+  context.fillText(`${content.year} · ${content.note}`, glassX, glassY + 30 * unit);
+  context.shadowBlur = 0;
+}
+
+function drawMirror(mirror, image, cameraX, cameraZ, bob, index) {
   if (!image.complete || !image.naturalWidth) return;
   const depth = mirror.z - cameraZ;
   if (depth < -520) return;
@@ -204,6 +280,8 @@ function drawMirror(mirror, image, cameraX, cameraZ, bob) {
   glass.addColorStop(1, 'rgba(213,197,230,.94)');
   context.fillStyle = glass;
   context.fillRect(glassX - glassRX, glassY - glassRY, glassRX * 2, glassRY * 2);
+  drawGlassContent(mirror, mirrorPhotos[index], index, glassX, glassY, glassRX, glassRY);
+  glassHits.push({ index, x: glassX, y: glassY, rx: glassRX, ry: glassRY });
   const haze = limit(.08 + (depth + 100) / 1500 * .56, .06, .62);
   const fog = context.createRadialGradient(glassX - glassRX * .2, glassY - glassRY * .28, 2, glassX, glassY, Math.max(glassRX, glassRY) * 1.3);
   fog.addColorStop(0, `rgba(255,255,255,${haze * .78})`);
@@ -285,9 +363,12 @@ function animateJourney(time) {
   const bob = Math.sin(time / 230) * (2 + progress * 6) + cameraY;
   drawBackground(cameraX, cameraZ);
   drawVines(cameraX, cameraZ, bob, time);
-  mirrorData.forEach((mirror, index) => drawMirror(mirror, mirrorImages[index], cameraX, cameraZ, bob));
+  glassHits = [];
+  mirrorData.forEach((mirror, index) => drawMirror(mirror, mirrorImages[index], cameraX, cameraZ, bob, index));
   const stageNumber = travel < 410 ? 1 : travel < 1350 ? 2 : travel < 2410 ? 3 : 4;
   winterProgress.textContent = String(stageNumber).padStart(2, '0');
+  const atEnd = targetTravel >= maxTravel - 1 && travel > maxTravel - 80;
+  if (winterFinale.hidden === atEnd) winterFinale.hidden = !atEnd;
   requestAnimationFrame(animateJourney);
 }
 requestAnimationFrame(animateJourney);
