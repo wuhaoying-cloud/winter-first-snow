@@ -73,12 +73,14 @@ const scenes = [
     main: { src: 'assets/winter-b-main.webp', box: [226, 159, 799, 937], frame: [227, 177, 797, 930], label: 'STAGE SPOTLIGHT：出道以来的直拍',
       // Fancams played one after another, in order, on a loop.
       glass: { mask: 'assets/winter-b-glass-mask.png', box: [87, 112, 487, 624], videos: [1, 2, 3, 4].map(n => `assets/winter-fancam-${n}.mp4`) } },
-    entrance: { src: 'assets/winter-b-entrance.webp', box: [1306, 201, 1862, 635], frame: [1308, 208, 1641, 633], opacity: 1 },
+    entrance: { src: 'assets/winter-b-entrance.webp', box: [1306, 201, 1862, 635], frame: [1308, 208, 1641, 633], opacity: 1,
+      glass: { mask: 'assets/winter-b-entrance-glass-mask.png', box: [92, 126, 248, 351] } },
     texts: [{ text: 'STAGE SPOTLIGHT', color: 'rgba(162, 185, 245, .87)' }]
   },
   {
     name: 'C', bg: 'assets/winter-c-bg.webp',
-    main: { src: 'assets/winter-c-main.webp', box: [203, 107, 1195, 879], frame: [206, 109, 804, 878], label: '综艺汇总' },
+    main: { src: 'assets/winter-c-main.webp', box: [203, 107, 1195, 879], frame: [206, 109, 804, 878], label: 'ON SCREEN：综艺汇总',
+      glass: { mask: 'assets/winter-c-glass-mask.png', box: [167, 224, 444, 627], videos: [1, 2, 3, 4, 5].map(n => `assets/winter-variety-${n}.mp4`) } },
     entrance: { src: 'assets/winter-c-entrance.webp', box: [1327, 174, 1627, 669], frame: [1333, 178, 1622, 662], opacity: 1 },
     texts: [{ text: 'ON SCREEN', color: 'rgba(172, 158, 204, .88)' }]
   },
@@ -328,6 +330,12 @@ function renderWinter(time) {
     const d = index - travel;
     const visible = d > -1.2 && d < 1.05;
     scene.node.style.visibility = visible ? 'visible' : 'hidden';
+    // Only play videos you can see, here or in the previous scene's distant mirror.
+    if (scene.screen) {
+      const { video } = scene.screen;
+      if (visible && video.paused && winterFrame) video.play().catch(() => {});
+      else if (!visible && !video.paused) video.pause();
+    }
     if (!visible) return;
     scene.node.style.transform = `translate3d(${u(x)}, ${u(y)}, 0) scale(${zoom})`;
 
@@ -375,7 +383,6 @@ function walkTo(index) {
   lastInput = performance.now();
 }
 function startWinter() {
-  winterScreens.forEach(screen => screen.video.play().catch(() => {}));
   cancelAnimationFrame(winterFrame);
   travel = target = 0;
   held = 0;
