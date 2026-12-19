@@ -75,12 +75,12 @@ const scenes = [
     name: 'C', bg: 'assets/winter-c-bg.webp',
     main: { src: 'assets/winter-c-main.webp', box: [203, 107, 1195, 879], frame: [206, 109, 804, 878], label: '综艺汇总' },
     entrance: { src: 'assets/winter-c-entrance.webp', box: [1327, 174, 1627, 669], frame: [1333, 178, 1622, 662], opacity: 1 },
-    texts: []
+    texts: [{ text: 'on screen', x: 432, y: 902, color: 'rgba(172, 158, 204, .88)' }]
   },
   {
     name: 'D', bg: 'assets/winter-d-bg.webp',
     main: { src: 'assets/winter-d-main.webp', box: [674, 115, 1219, 1015], frame: [677, 116, 1216, 1008], label: '直播存档' },
-    texts: []
+    texts: [{ text: 'live archive', x: 1290, y: 512, color: 'rgba(176, 156, 222, .88)' }]
   }
 ];
 
@@ -141,10 +141,12 @@ scenes.forEach((scene, index) => {
   main.setAttribute('aria-label', scene.main.label);
   Object.assign(main.style, { left: u(scene.main.box[0]), top: u(scene.main.box[1]), width: u(scene.main.box[2] - scene.main.box[0]), height: u(scene.main.box[3] - scene.main.box[1]) });
   main.append(layer('', scene.main.src));
-  main.addEventListener('click', () => {
+  // The main mirror and its title open the same thing.
+  const openMirror = () => {
     if (Math.abs(travel - index) < 0.3) showPending('这面镜子里的内容，等你整理好后再放进来。');
     else walkTo(index);
-  });
+  };
+  main.addEventListener('click', openMirror);
   element.append(main);
 
   if (scene.entrance) {
@@ -159,12 +161,15 @@ scenes.forEach((scene, index) => {
     scene.entranceNode = entrance;
   }
   scene.textNodes = scene.texts.map(text => {
-    const p = document.createElement('p');
-    p.className = 'scene-text';
-    p.textContent = text.text;
-    Object.assign(p.style, { left: u(text.x), top: u(text.y), color: text.color });
-    element.append(p);
-    return p;
+    const title = document.createElement('button');
+    title.type = 'button';
+    title.className = 'scene-text';
+    title.textContent = text.text;
+    title.setAttribute('aria-label', scene.main.label);
+    Object.assign(title.style, { left: u(text.x), top: u(text.y), color: text.color });
+    title.addEventListener('click', openMirror);
+    element.append(title);
+    return title;
   });
   scene.node = element;
   scene.bgNode = bg;
@@ -236,11 +241,15 @@ function renderWinter(time) {
     const arriving = d > 0 ? 1 - d : 1;
     scene.bgNode.style.opacity = index === 0 ? 1 : smooth(0, 0.75, arriving).toFixed(3);
     scene.extensionNode.style.opacity = scene.bgNode.style.opacity;
-    if (scene.solidNode) scene.solidNode.style.opacity = smooth(0.7, 1, arriving).toFixed(3);
+    if (scene.solidNode) scene.solidNode.style.opacity = smooth(0.94, 1, arriving).toFixed(3);
     const mainIn = index === 0 ? 1 : smooth(0.15, 0.85, arriving);
     const mainOut = d < 0 ? 1 - smooth(0.35, 0.9, -d) : 1;
     scene.mainNode.style.opacity = (mainIn * mainOut).toFixed(3);
-    scene.textNodes.forEach(node => { node.style.opacity = (smooth(0.6, 1, arriving) * (d < 0 ? 1 - smooth(0, 0.4, -d) : 1)).toFixed(3); });
+    scene.textNodes.forEach(node => {
+      const shown = smooth(0.6, 1, arriving) * (d < 0 ? 1 - smooth(0, 0.4, -d) : 1);
+      node.style.opacity = shown.toFixed(3);
+      node.style.pointerEvents = shown > 0.5 ? 'auto' : 'none';   // faded-out titles can't catch clicks
+    });
     if (scene.entranceNode) {
       // Your next mirror: shown while you stand here, handed over to the next scene's main mirror as you walk on.
       const handOver = d < 0 ? 1 - smooth(0.15, 0.85, -d) : 1;
