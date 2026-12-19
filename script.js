@@ -61,7 +61,9 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') pend
 const scenes = [
   {
     name: 'A', bg: 'assets/winter-a-bg.webp',
-    main: { src: 'assets/winter-a-main.webp', box: [259, 151, 771, 887], frame: [259, 157, 768, 885], label: 'INSTAGRAM：WINTER 的 ins 账号和内容' },
+    main: { src: 'assets/winter-a-main.webp', box: [259, 151, 771, 887], frame: [259, 157, 768, 885], label: 'INSTAGRAM：打开 WINTER 的 ins 账号 imwinter', link: 'https://www.instagram.com/imwinter/',
+      // Photos that take turns in the glass; `glass` is the opening of the frame in the frame image's pixels.
+      glass: { mask: 'assets/winter-a-glass-mask.png', box: [57, 177, 453, 629], photos: [1, 2, 3, 4].map(n => `assets/winter-ins-${n}.webp`) } },
     entrance: { src: 'assets/winter-a-entrance.webp', box: [1305, 203, 1651, 673], frame: [1307, 217, 1649, 657], opacity: 0.69 },
     texts: [{ text: 'imwinter', color: 'rgba(172, 156, 216, .9)' }]
   },
@@ -140,11 +142,37 @@ scenes.forEach((scene, index) => {
   main.className = 'scene-mirror is-main';
   main.setAttribute('aria-label', scene.main.label);
   Object.assign(main.style, { left: u(scene.main.box[0]), top: u(scene.main.box[1]), width: u(scene.main.box[2] - scene.main.box[0]), height: u(scene.main.box[3] - scene.main.box[1]) });
+  if (scene.main.glass) {
+    const { mask, box, photos } = scene.main.glass;
+    const [w, h] = [scene.main.box[2] - scene.main.box[0], scene.main.box[3] - scene.main.box[1]];
+    const glass = document.createElement('div');
+    glass.className = 'mirror-glass';
+    glass.style.setProperty('--mask', `url('${mask}')`);
+    glass.style.setProperty('--count', photos.length);
+    // Two copies of the slideshow in step: a blurred one, and a sharp one that is revealed
+    // from the centre outwards while the pointer is on the mirror.
+    for (const kind of ['is-blurred', 'is-sharp']) {
+      const set = document.createElement('div');
+      set.className = `glass-set ${kind}`;
+      photos.forEach((src, n) => {
+        const photo = layer('', src);
+        Object.assign(photo.style, {
+          left: `${box[0] / w * 100}%`, top: `${box[1] / h * 100}%`,
+          width: `${(box[2] - box[0]) / w * 100}%`, height: `${(box[3] - box[1]) / h * 100}%`,
+          animationDelay: `${n * 4}s`
+        });
+        set.append(photo);
+      });
+      glass.append(set);
+    }
+    main.append(glass);
+  }
   main.append(layer('', scene.main.src));
   // The main mirror and its title open the same thing.
   const openMirror = () => {
-    if (Math.abs(travel - index) < 0.3) showPending('这面镜子里的内容，等你整理好后再放进来。');
-    else walkTo(index);
+    if (Math.abs(travel - index) >= 0.3) walkTo(index);
+    else if (scene.main.link) window.open(scene.main.link, '_blank', 'noopener');
+    else showPending('这面镜子里的内容，等你整理好后再放进来。');
   };
   main.addEventListener('click', openMirror);
   element.append(main);
