@@ -184,9 +184,8 @@ scenes.forEach((scene, index) => {
       width: `${(box[2] - box[0]) / w * 100}%`, height: `${(box[3] - box[1]) / h * 100}%`
     });
     if (videos) {
-      // One video plays the clips in turn and is the sharp layer, revealed from the centre on
-      // hover. Each frame is also copied onto canvases: a blurred one under it here, and one
-      // in the previous scene's distant entrance mirror, so that mirror is never empty.
+      // One video plays the clips in turn. Each frame is also copied onto a canvas in the
+      // previous scene's distant entrance mirror, so that mirror is never empty.
       const video = document.createElement('video');
       Object.assign(video, { muted: true, playsInline: true, preload: 'auto', src: videos[0] });
       video.setAttribute('muted', '');
@@ -199,20 +198,15 @@ scenes.forEach((scene, index) => {
         video.play().catch(() => {});
       });
       const screen = { video, canvases: [] };
-      const blurred = document.createElement('div');
-      blurred.className = 'glass-set is-blurred';
-      blurred.append(screenCanvas(screen, place));
       const sharp = document.createElement('div');
       sharp.className = 'glass-set is-sharp';
       sharp.append(video);
-      glass.append(blurred, sharp);
+      glass.append(sharp);
       winterScreens.push(screen);
       scene.screen = screen;
     } else {
     glass.style.setProperty('--count', photos.length);
-    // Two copies of the slideshow in step: a blurred one, and a sharp one that is revealed
-    // from the centre outwards while the pointer is on the mirror.
-    for (const kind of ['is-blurred', 'is-sharp']) {
+    for (const kind of ['is-sharp']) {
       const set = document.createElement('div');
       set.className = `glass-set ${kind}`;
       photos.forEach((src, n) => {
@@ -228,6 +222,7 @@ scenes.forEach((scene, index) => {
     }
     }
     main.append(glass);
+    scene.glassNode = glass;
   }
   main.append(layer('', scene.main.src));
   // The main mirror and its title open the same thing.
@@ -363,6 +358,8 @@ function renderWinter(time) {
     const mainIn = index === 0 ? 1 : smooth(0.15, 0.85, arriving);
     const mainOut = d < 0 ? 1 - smooth(0.35, 0.9, -d) : 1;
     scene.mainNode.style.opacity = (mainIn * mainOut).toFixed(3);
+    // Like a camera focusing: a mirror is soft while it is still far away and sharp once you stand before it.
+    if (scene.glassNode) scene.glassNode.style.setProperty('--defocus', (9 * (1 - smooth(0.35, 1, arriving))).toFixed(2));
     scene.textNodes.forEach(node => {
       const shown = smooth(0.6, 1, arriving) * (d < 0 ? 1 - smooth(0, 0.4, -d) : 1);
       node.style.opacity = shown.toFixed(3);
