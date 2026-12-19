@@ -75,12 +75,12 @@ const scenes = [
     name: 'C', bg: 'assets/winter-c-bg.webp',
     main: { src: 'assets/winter-c-main.webp', box: [203, 107, 1195, 879], frame: [206, 109, 804, 878], label: '综艺汇总' },
     entrance: { src: 'assets/winter-c-entrance.webp', box: [1327, 174, 1627, 669], frame: [1333, 178, 1622, 662], opacity: 1 },
-    texts: [{ text: 'on screen', x: 432, y: 902, color: 'rgba(172, 158, 204, .88)' }]
+    texts: [{ text: 'ON SCREEN', x: 400, y: 902, color: 'rgba(172, 158, 204, .88)' }]
   },
   {
     name: 'D', bg: 'assets/winter-d-bg.webp',
     main: { src: 'assets/winter-d-main.webp', box: [674, 115, 1219, 1015], frame: [677, 116, 1216, 1008], label: '直播存档' },
-    texts: [{ text: 'live archive', x: 1290, y: 512, color: 'rgba(176, 156, 222, .88)' }]
+    texts: [{ text: 'LIVE ARCHIVE', x: 1290, y: 512, color: 'rgba(176, 156, 222, .88)' }]
   }
 ];
 
