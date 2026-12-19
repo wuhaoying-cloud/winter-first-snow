@@ -64,7 +64,8 @@ const scenes = [
     main: { src: 'assets/winter-a-main.webp', box: [259, 151, 771, 887], frame: [259, 157, 768, 885], label: 'INSTAGRAM：打开 WINTER 的 ins 账号 imwinter', link: 'https://www.instagram.com/imwinter/',
       // Photos that take turns in the glass; `glass` is the opening of the frame in the frame image's pixels.
       glass: { mask: 'assets/winter-a-glass-mask.png', box: [57, 177, 453, 629], photos: [1, 2, 3, 4].map(n => `assets/winter-ins-${n}.webp`) } },
-    entrance: { src: 'assets/winter-a-entrance.webp', box: [1305, 203, 1651, 673], frame: [1307, 217, 1649, 657], opacity: 0.69 },
+    entrance: { src: 'assets/winter-a-entrance.webp', box: [1305, 203, 1651, 673], frame: [1307, 217, 1649, 657], opacity: 0.69,
+      glass: { mask: 'assets/winter-a-entrance-glass-mask.png', box: [52, 67, 294, 377] } },
     texts: [{ text: 'imwinter', color: 'rgba(172, 156, 216, .9)' }]
   },
   {
@@ -104,7 +105,32 @@ scenes.forEach((scene, index) => {
   scene.origin = [previous.origin[0] + previous.scale * local[0], previous.origin[1] + previous.scale * local[1]];
 });
 
-const winterVideos = [];
+const winterScreens = [];
+function screenCanvas(screen, place) {
+  const canvas = document.createElement('canvas');
+  place(canvas);
+  screen.canvases.push(canvas);
+  return canvas;
+}
+function paintScreen(screen) {
+  const { video, canvases } = screen;
+  if (video.readyState < 2 || !video.videoWidth) return;
+  for (const canvas of canvases) {
+    if (canvas.width !== video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
+    canvas.getContext('2d').drawImage(video, 0, 0);
+  }
+}
+function runScreen(screen) {
+  const { video } = screen;
+  const step = () => {
+    paintScreen(screen);
+    if (video.paused) return;
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(step);
+    else requestAnimationFrame(step);
+  };
+  video.addEventListener('playing', step);
+  video.addEventListener('loadeddata', () => paintScreen(screen));
+}
 const longPicture = document.createElement('div');
 longPicture.className = 'long-picture';
 winterStage.insertBefore(longPicture, winterStage.querySelector('.back-button'));
@@ -156,8 +182,9 @@ scenes.forEach((scene, index) => {
       width: `${(box[2] - box[0]) / w * 100}%`, height: `${(box[3] - box[1]) / h * 100}%`
     });
     if (videos) {
-      // One video plays the clips in turn; a fog layer above it blurs whatever is behind it
-      // and opens up from the centre while the pointer is on the mirror.
+      // One video plays the clips in turn and is the sharp layer, revealed from the centre on
+      // hover. Each frame is also copied onto canvases: a blurred one under it here, and one
+      // in the previous scene's distant entrance mirror, so that mirror is never empty.
       const video = document.createElement('video');
       Object.assign(video, { muted: true, playsInline: true, preload: 'auto', src: videos[0] });
       video.setAttribute('muted', '');
@@ -169,10 +196,16 @@ scenes.forEach((scene, index) => {
         video.src = videos[clip];
         video.play().catch(() => {});
       });
-      const fog = document.createElement('div');
-      fog.className = 'glass-fog';
-      glass.append(video, fog);
-      winterVideos.push(video);
+      const screen = { video, canvases: [] };
+      const blurred = document.createElement('div');
+      blurred.className = 'glass-set is-blurred';
+      blurred.append(screenCanvas(screen, place));
+      const sharp = document.createElement('div');
+      sharp.className = 'glass-set is-sharp';
+      sharp.append(video);
+      glass.append(blurred, sharp);
+      winterScreens.push(screen);
+      scene.screen = screen;
     } else {
     glass.style.setProperty('--count', photos.length);
     // Two copies of the slideshow in step: a blurred one, and a sharp one that is revealed
@@ -233,6 +266,26 @@ scenes.forEach((scene, index) => {
   scene.mainNode = main;
   longPicture.append(element);
 });
+
+// A distant entrance mirror shows what plays in the mirror it leads to.
+scenes.forEach((scene, index) => {
+  const next = scenes[index + 1];
+  if (!scene.entrance || !scene.entrance.glass || !next || !next.screen) return;
+  const { mask, box } = scene.entrance.glass;
+  const [w, h] = [scene.entrance.box[2] - scene.entrance.box[0], scene.entrance.box[3] - scene.entrance.box[1]];
+  const glass = document.createElement('div');
+  glass.className = 'mirror-glass';
+  glass.style.setProperty('--mask', `url('${mask}')`);
+  const set = document.createElement('div');
+  set.className = 'glass-set is-blurred';
+  set.append(screenCanvas(next.screen, element => Object.assign(element.style, {
+    left: `${box[0] / w * 100}%`, top: `${box[1] / h * 100}%`,
+    width: `${(box[2] - box[0]) / w * 100}%`, height: `${(box[3] - box[1]) / h * 100}%`
+  })));
+  glass.append(set);
+  scene.entranceNode.prepend(glass);
+});
+winterScreens.forEach(runScreen);
 
 /* Camera: `travel` 0 shows scene A as designed, 1 scene B, and so on. Between two stops it
    zooms about the one point that both framings share, so the motion is a single glide. */
@@ -322,14 +375,14 @@ function walkTo(index) {
   lastInput = performance.now();
 }
 function startWinter() {
-  winterVideos.forEach(video => video.play().catch(() => {}));
+  winterScreens.forEach(screen => screen.video.play().catch(() => {}));
   cancelAnimationFrame(winterFrame);
   travel = target = 0;
   held = 0;
   winterLast = 0;
   winterFrame = requestAnimationFrame(renderWinter);
 }
-function stopWinter() { cancelAnimationFrame(winterFrame); winterFrame = 0; held = 0; winterVideos.forEach(video => video.pause()); }
+function stopWinter() { cancelAnimationFrame(winterFrame); winterFrame = 0; held = 0; winterScreens.forEach(screen => screen.video.pause()); }
 
 const forwardKeys = ['ArrowRight', 'ArrowUp', 'd', 'D', 'w', 'W'];
 const backKeys = ['ArrowLeft', 'ArrowDown', 'a', 'A', 's', 'S'];
