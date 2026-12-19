@@ -63,24 +63,24 @@ const scenes = [
     name: 'A', bg: 'assets/winter-a-bg.webp',
     main: { src: 'assets/winter-a-main.webp', box: [259, 151, 771, 887], frame: [259, 157, 768, 885], label: 'INSTAGRAM：WINTER 的 ins 账号和内容' },
     entrance: { src: 'assets/winter-a-entrance.webp', box: [1305, 203, 1651, 673], frame: [1307, 217, 1649, 657], opacity: 0.69 },
-    texts: [{ text: 'imwinter', x: 886, y: 494, color: 'rgba(207, 195, 217, .85)' }]
+    texts: [{ text: 'imwinter', color: 'rgba(207, 195, 217, .85)' }]
   },
   {
     name: 'B', bg: 'assets/winter-b-bg.webp',
     main: { src: 'assets/winter-b-main.webp', box: [226, 159, 799, 937], frame: [227, 177, 797, 930], label: 'STAGE SPOTLIGHT：出道以来的直拍' },
     entrance: { src: 'assets/winter-b-entrance.webp', box: [1306, 201, 1862, 635], frame: [1308, 208, 1641, 633], opacity: 1 },
-    texts: [{ text: 'STAGE SPOTLIGHT', x: 367, y: 956, color: 'rgba(162, 185, 245, .87)' }]
+    texts: [{ text: 'STAGE SPOTLIGHT', color: 'rgba(162, 185, 245, .87)' }]
   },
   {
     name: 'C', bg: 'assets/winter-c-bg.webp',
     main: { src: 'assets/winter-c-main.webp', box: [203, 107, 1195, 879], frame: [206, 109, 804, 878], label: '综艺汇总' },
     entrance: { src: 'assets/winter-c-entrance.webp', box: [1327, 174, 1627, 669], frame: [1333, 178, 1622, 662], opacity: 1 },
-    texts: [{ text: 'ON SCREEN', x: 400, y: 902, color: 'rgba(172, 158, 204, .88)' }]
+    texts: [{ text: 'ON SCREEN', color: 'rgba(172, 158, 204, .88)' }]
   },
   {
     name: 'D', bg: 'assets/winter-d-bg.webp',
     main: { src: 'assets/winter-d-main.webp', box: [674, 115, 1219, 1015], frame: [677, 116, 1216, 1008], label: '直播存档' },
-    texts: [{ text: 'LIVE ARCHIVE', x: 1290, y: 512, color: 'rgba(176, 156, 222, .88)' }]
+    texts: [{ text: 'LIVE ARCHIVE', color: 'rgba(176, 156, 222, .88)' }]
   }
 ];
 
@@ -166,7 +166,9 @@ scenes.forEach((scene, index) => {
     title.className = 'scene-text';
     title.textContent = text.text;
     title.setAttribute('aria-label', scene.main.label);
-    Object.assign(title.style, { left: u(text.x), top: u(text.y), color: text.color });
+    // Every title sits centred just below its mirror frame.
+    const [x1, , x2, y2] = scene.main.frame;
+    Object.assign(title.style, { left: u((x1 + x2) / 2), top: u(y2 + 10), color: text.color });
     title.addEventListener('click', openMirror);
     element.append(title);
     return title;
