@@ -18,6 +18,8 @@ function showPage(name) {
   Object.entries(pages).forEach(([key, page]) => { page.hidden = key !== name; });
   pending.hidden = true;
 
+  setSnow(name === 'home');
+
   if (name === 'official') officialNoise.play().catch(() => {});
   else officialNoise.pause();
 
@@ -163,5 +165,85 @@ winterStage.addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft' && currentScene > 0) goToScene(currentScene - 1, false);
 });
 winterStage.tabIndex = 0;
+
+/* ---------- Home snowfall ---------- */
+const snowCanvas = document.querySelector('#home-snow');
+const snowContext = snowCanvas.getContext('2d');
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let flakes = [];
+let snowFrame = 0;
+let lastSnowTime = 0;
+
+function makeFlake(width, height, anywhere) {
+  const depth = Math.random();                       // 0 = far and small, 1 = near and large
+  return {
+    x: Math.random() * width,
+    y: anywhere ? Math.random() * height : -10 - Math.random() * height * 0.2,
+    r: (1.1 + depth * depth * 4.2) * (width / 1920) * 1.8,
+    speed: (18 + depth * 52) * (height / 1080),       // pixels per second
+    sway: 8 + Math.random() * 22,
+    phase: Math.random() * Math.PI * 2,
+    spin: 0.4 + Math.random() * 0.9,
+    alpha: 0.55 + depth * 0.45,
+    sparkle: Math.random() < 0.12
+  };
+}
+
+function resizeSnow() {
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const { width, height } = snowCanvas.getBoundingClientRect();
+  if (!width) return;
+  snowCanvas.width = Math.round(width * ratio);
+  snowCanvas.height = Math.round(height * ratio);
+  snowContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const count = Math.round((calmMotion.matches ? 50 : 150) * Math.min(1, width / 1200 + 0.35));
+  flakes = Array.from({ length: count }, () => makeFlake(width, height, true));
+}
+
+function drawSnow(time) {
+  const { width, height } = snowCanvas.getBoundingClientRect();
+  const dt = Math.min(0.05, (time - (lastSnowTime || time)) / 1000);
+  lastSnowTime = time;
+  const slow = calmMotion.matches ? 0.35 : 1;
+  snowContext.clearRect(0, 0, width, height);
+  for (const flake of flakes) {
+    flake.y += flake.speed * dt * slow;
+    flake.phase += flake.spin * dt * slow;
+    const x = flake.x + Math.sin(flake.phase) * flake.sway * (width / 1920);
+    if (flake.y - flake.r > height) Object.assign(flake, makeFlake(width, height, false));
+    const glow = snowContext.createRadialGradient(x, flake.y, 0, x, flake.y, flake.r * 2.4);
+    glow.addColorStop(0, `rgba(255, 255, 255, ${flake.alpha})`);
+    glow.addColorStop(0.45, `rgba(255, 246, 252, ${flake.alpha * 0.55})`);
+    glow.addColorStop(1, 'rgba(255, 240, 250, 0)');
+    snowContext.fillStyle = glow;
+    snowContext.beginPath();
+    snowContext.arc(x, flake.y, flake.r * 2.4, 0, Math.PI * 2);
+    snowContext.fill();
+    if (flake.sparkle) {
+      const twinkle = 0.5 + 0.5 * Math.sin(time / 260 + flake.phase * 3);
+      snowContext.strokeStyle = `rgba(255, 255, 255, ${0.55 * twinkle})`;
+      snowContext.lineWidth = Math.max(0.6, flake.r * 0.35);
+      const arm = flake.r * 3.2 * twinkle;
+      snowContext.beginPath();
+      snowContext.moveTo(x - arm, flake.y); snowContext.lineTo(x + arm, flake.y);
+      snowContext.moveTo(x, flake.y - arm); snowContext.lineTo(x, flake.y + arm);
+      snowContext.stroke();
+    }
+  }
+  snowFrame = requestAnimationFrame(drawSnow);
+}
+
+function setSnow(running) {
+  cancelAnimationFrame(snowFrame);
+  snowFrame = 0;
+  lastSnowTime = 0;
+  if (!running) return;
+  const { width } = snowCanvas.getBoundingClientRect();
+  if (!flakes.length || Math.abs(snowCanvas.width / Math.min(window.devicePixelRatio || 1, 2) - width) > 2) resizeSnow();
+  snowFrame = requestAnimationFrame(drawSnow);
+}
+
+window.addEventListener('resize', () => { if (!pages.home.hidden) resizeSnow(); });
+document.addEventListener('visibilitychange', () => setSnow(!document.hidden && !pages.home.hidden));
 
 showPage(location.hash.slice(1));

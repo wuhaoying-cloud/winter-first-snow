@@ -44,11 +44,31 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .home-title span { background-image: linear-gradient(0deg, #fff 0%, #ead7a4 11.7%, #ead7a4 22.5%, #ffd9e8 39.6%, #f3e8ff 66.4%, #fff8fc 100%); }
 .home-subtitle { left: calc(var(--u) * 44); top: calc(var(--u) * 105); font-size: calc(var(--u) * 43); line-height: 1.2; letter-spacing: .02em; color: rgba(255, 255, 255, .8); }
 
-.mirror-hit { position: absolute; z-index: 3; display: block; border-radius: 50%; transition: background .3s, box-shadow .3s, transform .4s cubic-bezier(.2, .8, .2, 1); }
-.mirror-hit:hover, .mirror-hit:focus-visible { outline: none; background: radial-gradient(ellipse, rgba(255, 255, 255, .2), rgba(255, 224, 250, .08) 55%, transparent 74%); box-shadow: 0 0 calc(var(--u) * 40) calc(var(--u) * 10) rgba(255, 235, 255, .28); transform: scale(1.03); }
-.official-mirror { left: calc(var(--u) * 60); top: calc(var(--u) * 300); width: calc(var(--u) * 300); height: calc(var(--u) * 470); }
-.winter-mirror { left: calc(var(--u) * 600); top: calc(var(--u) * 40); width: calc(var(--u) * 700); height: calc(var(--u) * 900); }
-.fans-mirror { left: calc(var(--u) * 1530); top: calc(var(--u) * 300); width: calc(var(--u) * 300); height: calc(var(--u) * 470); }
+/* Each hit area is an ellipse laid exactly over a mirror's glass, tilted the same way as the mirror. */
+.mirror-hit {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  left: calc(var(--u) * (var(--cx) - var(--w) / 2));
+  top: calc(var(--u) * (var(--cy) - var(--h) / 2));
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  border-radius: 50%;
+  transform: rotate(var(--rot, 0deg));
+  transition: background .35s ease, box-shadow .35s ease, transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+.mirror-hit:hover, .mirror-hit:focus-visible {
+  outline: none;
+  background: radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, .26), rgba(255, 228, 250, .1) 55%, transparent 72%);
+  box-shadow: inset 0 0 calc(var(--u) * 26) rgba(255, 255, 255, .45), 0 0 calc(var(--u) * 22) calc(var(--u) * 4) rgba(255, 240, 252, .4);
+  transform: rotate(var(--rot, 0deg)) scale(1.025);
+}
+.official-mirror { --cx: 198; --cy: 562; --w: 196; --h: 338; --rot: -20deg; }
+.winter-mirror { --cx: 930; --cy: 595; --w: 560; --h: 690; }
+.fans-mirror { --cx: 1665; --cy: 560; --w: 202; --h: 338; --rot: 18deg; }
+
+/* Snow falls over the art but under the text and labels. */
+.snow-canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 .glass-label {
   position: absolute;
