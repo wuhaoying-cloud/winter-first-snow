@@ -69,7 +69,9 @@ const scenes = [
   },
   {
     name: 'B', bg: 'assets/winter-b-bg.webp',
-    main: { src: 'assets/winter-b-main.webp', box: [226, 159, 799, 937], frame: [227, 177, 797, 930], label: 'STAGE SPOTLIGHT：出道以来的直拍' },
+    main: { src: 'assets/winter-b-main.webp', box: [226, 159, 799, 937], frame: [227, 177, 797, 930], label: 'STAGE SPOTLIGHT：出道以来的直拍',
+      // Fancams played one after another, in order, on a loop.
+      glass: { mask: 'assets/winter-b-glass-mask.png', box: [87, 112, 487, 624], videos: [1, 2, 3, 4].map(n => `assets/winter-fancam-${n}.mp4`) } },
     entrance: { src: 'assets/winter-b-entrance.webp', box: [1306, 201, 1862, 635], frame: [1308, 208, 1641, 633], opacity: 1 },
     texts: [{ text: 'STAGE SPOTLIGHT', color: 'rgba(162, 185, 245, .87)' }]
   },
@@ -102,6 +104,7 @@ scenes.forEach((scene, index) => {
   scene.origin = [previous.origin[0] + previous.scale * local[0], previous.origin[1] + previous.scale * local[1]];
 });
 
+const winterVideos = [];
 const longPicture = document.createElement('div');
 longPicture.className = 'long-picture';
 winterStage.insertBefore(longPicture, winterStage.querySelector('.back-button'));
@@ -143,11 +146,34 @@ scenes.forEach((scene, index) => {
   main.setAttribute('aria-label', scene.main.label);
   Object.assign(main.style, { left: u(scene.main.box[0]), top: u(scene.main.box[1]), width: u(scene.main.box[2] - scene.main.box[0]), height: u(scene.main.box[3] - scene.main.box[1]) });
   if (scene.main.glass) {
-    const { mask, box, photos } = scene.main.glass;
+    const { mask, box, photos, videos } = scene.main.glass;
     const [w, h] = [scene.main.box[2] - scene.main.box[0], scene.main.box[3] - scene.main.box[1]];
     const glass = document.createElement('div');
     glass.className = 'mirror-glass';
     glass.style.setProperty('--mask', `url('${mask}')`);
+    const place = element => Object.assign(element.style, {
+      left: `${box[0] / w * 100}%`, top: `${box[1] / h * 100}%`,
+      width: `${(box[2] - box[0]) / w * 100}%`, height: `${(box[3] - box[1]) / h * 100}%`
+    });
+    if (videos) {
+      // One video plays the clips in turn; a fog layer above it blurs whatever is behind it
+      // and opens up from the centre while the pointer is on the mirror.
+      const video = document.createElement('video');
+      Object.assign(video, { muted: true, playsInline: true, preload: 'auto', src: videos[0] });
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
+      place(video);
+      let clip = 0;
+      video.addEventListener('ended', () => {
+        clip = (clip + 1) % videos.length;
+        video.src = videos[clip];
+        video.play().catch(() => {});
+      });
+      const fog = document.createElement('div');
+      fog.className = 'glass-fog';
+      glass.append(video, fog);
+      winterVideos.push(video);
+    } else {
     glass.style.setProperty('--count', photos.length);
     // Two copies of the slideshow in step: a blurred one, and a sharp one that is revealed
     // from the centre outwards while the pointer is on the mirror.
@@ -164,6 +190,7 @@ scenes.forEach((scene, index) => {
         set.append(photo);
       });
       glass.append(set);
+    }
     }
     main.append(glass);
   }
@@ -295,13 +322,14 @@ function walkTo(index) {
   lastInput = performance.now();
 }
 function startWinter() {
+  winterVideos.forEach(video => video.play().catch(() => {}));
   cancelAnimationFrame(winterFrame);
   travel = target = 0;
   held = 0;
   winterLast = 0;
   winterFrame = requestAnimationFrame(renderWinter);
 }
-function stopWinter() { cancelAnimationFrame(winterFrame); winterFrame = 0; held = 0; }
+function stopWinter() { cancelAnimationFrame(winterFrame); winterFrame = 0; held = 0; winterVideos.forEach(video => video.pause()); }
 
 const forwardKeys = ['ArrowRight', 'ArrowUp', 'd', 'D', 'w', 'W'];
 const backKeys = ['ArrowLeft', 'ArrowDown', 'a', 'A', 's', 'S'];

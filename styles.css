@@ -198,6 +198,17 @@ a, button { -webkit-tap-highlight-color: transparent; }
   transition: --reveal 1.3s cubic-bezier(.45, 0, .25, 1), opacity .25s ease;
 }
 .scene-mirror:hover .glass-set.is-sharp, .scene-mirror:focus-visible .glass-set.is-sharp { --reveal: 80%; opacity: 1; }
+.scene-mirror .mirror-glass video { position: absolute; display: block; object-fit: cover; pointer-events: none; }
+.glass-fog {
+  --reveal: 0%;
+  position: absolute; inset: 0;
+  -webkit-backdrop-filter: blur(calc(var(--u) * 9)) saturate(.9);
+  backdrop-filter: blur(calc(var(--u) * 9)) saturate(.9);
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent calc(var(--reveal) - 18%), #000 var(--reveal));
+  mask: radial-gradient(circle at 50% 50%, transparent calc(var(--reveal) - 18%), #000 var(--reveal));
+  transition: --reveal 1.3s cubic-bezier(.45, 0, .25, 1);
+}
+.scene-mirror:hover .glass-fog, .scene-mirror:focus-visible .glass-fog { --reveal: 118%; }
 .scene-mirror .mirror-glass img { position: absolute; width: auto; height: auto; object-fit: cover; object-position: center; opacity: 0; animation: glass-turn calc(var(--count) * 4s) infinite; }
 .scene-mirror .mirror-glass + img { position: relative; }
 @keyframes glass-turn { 0% { opacity: 0; } 6% { opacity: 1; } 25% { opacity: 1; } 31% { opacity: 0; } 100% { opacity: 0; } }
