@@ -63,24 +63,24 @@ const scenes = [
     name: 'A', bg: 'assets/winter-a-bg.webp',
     main: { src: 'assets/winter-a-main.webp', box: [259, 151, 771, 887], frame: [259, 157, 768, 885], label: 'INSTAGRAM：WINTER 的 ins 账号和内容' },
     entrance: { src: 'assets/winter-a-entrance.webp', box: [1305, 203, 1651, 673], frame: [1307, 217, 1649, 657], opacity: 0.69 },
-    texts: [{ text: 'imwinter', x: 886, y: 494, color: 'rgba(207, 195, 217, .85)' }]
+    texts: [{ text: 'imwinter', color: 'rgba(172, 156, 216, .9)' }]
   },
   {
     name: 'B', bg: 'assets/winter-b-bg.webp',
     main: { src: 'assets/winter-b-main.webp', box: [226, 159, 799, 937], frame: [227, 177, 797, 930], label: 'STAGE SPOTLIGHT：出道以来的直拍' },
     entrance: { src: 'assets/winter-b-entrance.webp', box: [1306, 201, 1862, 635], frame: [1308, 208, 1641, 633], opacity: 1 },
-    texts: [{ text: 'STAGE SPOTLIGHT', x: 367, y: 956, color: 'rgba(162, 185, 245, .87)' }]
+    texts: [{ text: 'STAGE SPOTLIGHT', color: 'rgba(162, 185, 245, .87)' }]
   },
   {
     name: 'C', bg: 'assets/winter-c-bg.webp',
     main: { src: 'assets/winter-c-main.webp', box: [203, 107, 1195, 879], frame: [206, 109, 804, 878], label: '综艺汇总' },
     entrance: { src: 'assets/winter-c-entrance.webp', box: [1327, 174, 1627, 669], frame: [1333, 178, 1622, 662], opacity: 1 },
-    texts: []
+    texts: [{ text: 'ON SCREEN', color: 'rgba(172, 158, 204, .88)' }]
   },
   {
     name: 'D', bg: 'assets/winter-d-bg.webp',
     main: { src: 'assets/winter-d-main.webp', box: [674, 115, 1219, 1015], frame: [677, 116, 1216, 1008], label: '直播存档' },
-    texts: []
+    texts: [{ text: 'LIVE ARCHIVE', color: 'rgba(176, 156, 222, .88)' }]
   }
 ];
 
@@ -141,10 +141,12 @@ scenes.forEach((scene, index) => {
   main.setAttribute('aria-label', scene.main.label);
   Object.assign(main.style, { left: u(scene.main.box[0]), top: u(scene.main.box[1]), width: u(scene.main.box[2] - scene.main.box[0]), height: u(scene.main.box[3] - scene.main.box[1]) });
   main.append(layer('', scene.main.src));
-  main.addEventListener('click', () => {
+  // The main mirror and its title open the same thing.
+  const openMirror = () => {
     if (Math.abs(travel - index) < 0.3) showPending('这面镜子里的内容，等你整理好后再放进来。');
     else walkTo(index);
-  });
+  };
+  main.addEventListener('click', openMirror);
   element.append(main);
 
   if (scene.entrance) {
@@ -159,12 +161,17 @@ scenes.forEach((scene, index) => {
     scene.entranceNode = entrance;
   }
   scene.textNodes = scene.texts.map(text => {
-    const p = document.createElement('p');
-    p.className = 'scene-text';
-    p.textContent = text.text;
-    Object.assign(p.style, { left: u(text.x), top: u(text.y), color: text.color });
-    element.append(p);
-    return p;
+    const title = document.createElement('button');
+    title.type = 'button';
+    title.className = 'scene-text';
+    title.textContent = text.text;
+    title.setAttribute('aria-label', scene.main.label);
+    // Every title sits centred just below its mirror frame.
+    const [x1, , x2, y2] = scene.main.frame;
+    Object.assign(title.style, { left: u((x1 + x2) / 2), top: u(y2 + 26), color: text.color });
+    title.addEventListener('click', openMirror);
+    element.append(title);
+    return title;
   });
   scene.node = element;
   scene.bgNode = bg;
@@ -236,11 +243,15 @@ function renderWinter(time) {
     const arriving = d > 0 ? 1 - d : 1;
     scene.bgNode.style.opacity = index === 0 ? 1 : smooth(0, 0.75, arriving).toFixed(3);
     scene.extensionNode.style.opacity = scene.bgNode.style.opacity;
-    if (scene.solidNode) scene.solidNode.style.opacity = smooth(0.7, 1, arriving).toFixed(3);
+    if (scene.solidNode) scene.solidNode.style.opacity = smooth(0.94, 1, arriving).toFixed(3);
     const mainIn = index === 0 ? 1 : smooth(0.15, 0.85, arriving);
     const mainOut = d < 0 ? 1 - smooth(0.35, 0.9, -d) : 1;
     scene.mainNode.style.opacity = (mainIn * mainOut).toFixed(3);
-    scene.textNodes.forEach(node => { node.style.opacity = (smooth(0.6, 1, arriving) * (d < 0 ? 1 - smooth(0, 0.4, -d) : 1)).toFixed(3); });
+    scene.textNodes.forEach(node => {
+      const shown = smooth(0.6, 1, arriving) * (d < 0 ? 1 - smooth(0, 0.4, -d) : 1);
+      node.style.opacity = shown.toFixed(3);
+      node.style.pointerEvents = shown > 0.5 ? 'auto' : 'none';   // faded-out titles can't catch clicks
+    });
     if (scene.entranceNode) {
       // Your next mirror: shown while you stand here, handed over to the next scene's main mirror as you walk on.
       const handOver = d < 0 ? 1 - smooth(0.15, 0.85, -d) : 1;
