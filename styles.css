@@ -185,6 +185,11 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .scene-mirror { position: absolute; z-index: 2; display: block; padding: 0; border: 0; background: none; cursor: pointer; transition: filter .35s ease; }
 .scene-mirror img { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .scene-mirror:focus-visible { outline: none; }
+/* Photos inside a mirror: clipped to the frame's opening, cross-fading one after another (4 s each). */
+.mirror-glass { position: absolute; inset: 0; pointer-events: none; -webkit-mask: var(--mask) center / 100% 100% no-repeat; mask: var(--mask) center / 100% 100% no-repeat; }
+.scene-mirror .mirror-glass img { position: absolute; width: auto; height: auto; object-fit: cover; object-position: center; opacity: 0; animation: glass-turn calc(var(--count) * 4s) infinite; }
+.scene-mirror .mirror-glass + img { position: relative; }
+@keyframes glass-turn { 0% { opacity: 0; } 6% { opacity: 1; } 25% { opacity: 1; } 31% { opacity: 0; } 100% { opacity: 0; } }
 .scene-mirror:hover, .scene-mirror:focus-visible { filter: drop-shadow(0 0 calc(var(--u) * 18) rgba(255, 252, 230, .75)); }
 .scene-text { position: absolute; z-index: 3; margin: 0; font-family: 'Instrument Serif', serif; font-size: calc(var(--u) * 45); line-height: 1; letter-spacing: .03em; white-space: nowrap; padding: 0; border: 0; background: none; cursor: pointer; translate: -50% 0; transform-origin: center; transition: scale .35s cubic-bezier(.2, .8, .2, 1), text-shadow .35s ease; }
 .scene-text:hover, .scene-text:focus-visible { scale: 1.18; text-shadow: 0 0 calc(var(--u) * 18) rgba(255, 255, 255, .9); outline: none; }
