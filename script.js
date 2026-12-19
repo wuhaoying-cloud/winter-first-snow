@@ -63,7 +63,7 @@ const scenes = [
     name: 'A', bg: 'assets/winter-a-bg.webp',
     main: { src: 'assets/winter-a-main.webp', box: [259, 151, 771, 887], frame: [259, 157, 768, 885], label: 'INSTAGRAM：WINTER 的 ins 账号和内容' },
     entrance: { src: 'assets/winter-a-entrance.webp', box: [1305, 203, 1651, 673], frame: [1307, 217, 1649, 657], opacity: 0.69 },
-    texts: [{ text: 'imwinter', color: 'rgba(207, 195, 217, .85)' }]
+    texts: [{ text: 'imwinter', color: 'rgba(172, 156, 216, .9)' }]
   },
   {
     name: 'B', bg: 'assets/winter-b-bg.webp',
@@ -168,7 +168,7 @@ scenes.forEach((scene, index) => {
     title.setAttribute('aria-label', scene.main.label);
     // Every title sits centred just below its mirror frame.
     const [x1, , x2, y2] = scene.main.frame;
-    Object.assign(title.style, { left: u((x1 + x2) / 2), top: u(y2 + 10), color: text.color });
+    Object.assign(title.style, { left: u((x1 + x2) / 2), top: u(y2 + 26), color: text.color });
     title.addEventListener('click', openMirror);
     element.append(title);
     return title;
