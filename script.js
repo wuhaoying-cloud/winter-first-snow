@@ -296,38 +296,12 @@ winterStage.addEventListener('touchmove', event => {
 winterStage.addEventListener('touchend', () => { touchX = null; });
 
 /* ---------- Snowfall (homepage and WINTER) ----------
-   Modelled on filmed snow: three depths. Far flakes are tiny, sharp and slow; near ones are
-   big, out of focus and faint. Everything rides a shared wind that gusts, each flake
-   tumbles on its own, and faster flakes smear a little like a camera's motion blur.
-   On WINTER, glints also flash now and then around the mirror frames in view. */
+   Soft flakes drift down, near ones larger; a few twinkle. On WINTER, glints also flash
+   now and then around the mirror frames in view. */
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
-// One soft round sprite per blur level, drawn once and stamped for every flake.
-function makeFlakeSprite(blur, edge) {
-  const size = 64;
-  const sprite = document.createElement('canvas');
-  sprite.width = sprite.height = size;
-  const g = sprite.getContext('2d');
-  const c = size / 2;
-  const core = 1 - blur * 0.8;                       // share of the radius that stays solid
-  const fill = g.createRadialGradient(c, c, 0, c, c, c);
-  fill.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  fill.addColorStop(core * 0.55, 'rgba(255, 255, 255, 0.95)');
-  if (edge) {
-    // On a pale page a faint cool shade around the flake gives it body, instead of a hard ring.
-    fill.addColorStop(Math.min(0.92, core * 0.55 + 0.25), `rgba(${edge}, 0.42)`);
-  } else {
-    fill.addColorStop(Math.min(0.92, core * 0.55 + 0.25), 'rgba(255, 255, 255, 0.35)');
-  }
-  fill.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  g.fillStyle = fill;
-  g.fillRect(0, 0, size, size);
-  return sprite;
-}
 
 function createSnowfall(canvas, { density = 150, edge = null, glintSpots = null } = {}) {
   const context = canvas.getContext('2d');
-  const sprites = [0, 0.35, 0.7, 1].map(blur => makeFlakeSprite(blur, edge));
   let flakes = [];
   let glints = [];
   let frame = 0;
@@ -337,27 +311,17 @@ function createSnowfall(canvas, { density = 150, edge = null, glintSpots = null 
 
   function makeFlake(anywhere) {
     const { width, height } = size;
-    const unit = width / 1920;
-    const roll = Math.random();
-    // 70% far specks, 24% mid flakes, 6% close out-of-focus ones.
-    const layer = roll < 0.7 ? 0 : roll < 0.94 ? 1 : 2;
-    const depth = layer === 0 ? Math.random() * 0.35 : layer === 1 ? 0.35 + Math.random() * 0.4 : 0.8 + Math.random() * 0.2;
-    const r = (layer === 0 ? 1.5 + Math.random() * 1.8 : layer === 1 ? 2.6 + Math.random() * 3 : 9 + Math.random() * 14) * unit * 1.6;
+    const depth = Math.random();                       // 0 = far and small, 1 = near and large
     return {
-      x: Math.random() * width * 1.2 - width * 0.1,
-      y: anywhere ? Math.random() * height : -r * 2 - Math.random() * height * 0.15,
-      r,
-      depth,
-      sprite: sprites[layer === 0 ? 0 : layer === 1 ? (Math.random() < 0.6 ? 1 : 2) : 3],
-      fall: (22 + depth * 70 + Math.random() * 14) * (height / 1080),   // pixels per second
-      tumbleA: 0.6 + Math.random() * 1.4,
-      tumbleB: 1.7 + Math.random() * 2.3,
-      ampA: (6 + Math.random() * 18) * unit,
-      ampB: (1.5 + Math.random() * 4) * unit,
+      x: Math.random() * width,
+      y: anywhere ? Math.random() * height : -10 - Math.random() * height * 0.2,
+      r: (1.1 + depth * depth * 4.2) * (width / 1920) * 1.8,
+      speed: (18 + depth * 52) * (height / 1080),     // pixels per second
+      sway: 8 + Math.random() * 22,
       phase: Math.random() * Math.PI * 2,
-      alpha: layer === 0 ? 0.55 + Math.random() * 0.4 : layer === 1 ? 0.6 + Math.random() * 0.35 : 0.22 + Math.random() * 0.2,
-      vx: 0,
-      vy: 0
+      spin: 0.4 + Math.random() * 0.9,
+      alpha: 0.55 + depth * 0.45,
+      sparkle: Math.random() < 0.12
     };
   }
 
@@ -369,7 +333,7 @@ function createSnowfall(canvas, { density = 150, edge = null, glintSpots = null 
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const count = Math.round((calmMotion.matches ? density / 3 : density) * 1.6 * Math.min(1, width / 1200 + 0.35));
+    const count = Math.round((calmMotion.matches ? density / 3 : density) * Math.min(1, width / 1200 + 0.35));
     flakes = Array.from({ length: count }, () => makeFlake(true));
   }
 
@@ -382,50 +346,38 @@ function createSnowfall(canvas, { density = 150, edge = null, glintSpots = null 
     context.stroke();
   }
 
-  // A light breeze from the left that rises and dies away irregularly.
-  function wind(seconds) {
-    const gust = Math.sin(seconds * 0.23) + 0.6 * Math.sin(seconds * 0.57 + 1.3) + 0.3 * Math.sin(seconds * 1.31 + 4.1);
-    return 10 + 14 * gust;
-  }
-
   function draw(time) {
     const { width, height } = size;
     const dt = Math.min(0.05, (time - (last || time)) / 1000);
     last = time;
-    const seconds = time / 1000;
     const slow = calmMotion.matches ? 0.35 : 1;
-    const breeze = wind(seconds) * (width / 1920);
     context.clearRect(0, 0, width, height);
     for (const flake of flakes) {
-      flake.phase += dt * slow;
-      // Near flakes feel the wind more, like they are closer to the camera.
-      const push = breeze * (0.45 + flake.depth);
-      const drift = Math.cos(flake.phase * flake.tumbleA) * flake.ampA * flake.tumbleA
-        + Math.cos(flake.phase * flake.tumbleB + 2) * flake.ampB * flake.tumbleB;
-      const lift = Math.sin(flake.phase * flake.tumbleB) * flake.ampB * 2;
-      flake.vx = push + drift;
-      flake.vy = flake.fall + lift;
-      flake.x += flake.vx * dt * slow;
-      flake.y += flake.vy * dt * slow;
-      if (flake.y - flake.r * 2 > height || flake.x - flake.r * 2 > width * 1.1) {
-        Object.assign(flake, makeFlake(false));
-        continue;
+      flake.y += flake.speed * dt * slow;
+      flake.phase += flake.spin * dt * slow;
+      const x = flake.x + Math.sin(flake.phase) * flake.sway * (width / 1920);
+      if (flake.y - flake.r > height) Object.assign(flake, makeFlake(false));
+      const glow = context.createRadialGradient(x, flake.y, 0, x, flake.y, flake.r * 2.4);
+      glow.addColorStop(0, `rgba(255, 255, 255, ${flake.alpha})`);
+      glow.addColorStop(0.45, `rgba(255, 246, 252, ${flake.alpha * 0.55})`);
+      glow.addColorStop(1, 'rgba(255, 240, 250, 0)');
+      context.fillStyle = glow;
+      context.beginPath();
+      context.arc(x, flake.y, flake.r * 2.4, 0, Math.PI * 2);
+      context.fill();
+      if (edge) {
+        // On a pale background a faint lilac rim keeps the flake visible.
+        context.strokeStyle = `rgba(${edge}, ${flake.alpha * 0.35})`;
+        context.lineWidth = Math.max(0.5, flake.r * 0.25);
+        context.beginPath();
+        context.arc(x, flake.y, flake.r * 1.15, 0, Math.PI * 2);
+        context.stroke();
       }
-      if (flake.x < -width * 0.1) flake.x += width * 1.2;
-
-      // Smear along the direction of travel, more for faster flakes.
-      const speed = Math.hypot(flake.vx, flake.vy) * slow;
-      const stretch = 1 + Math.min(0.9, speed / (height * 0.35));
-      const angle = Math.atan2(flake.vy, flake.vx) - Math.PI / 2;
-      const d = flake.r * 2.2;
-      context.save();
-      context.globalAlpha = flake.alpha;
-      context.translate(flake.x, flake.y);
-      context.rotate(angle);
-      context.drawImage(flake.sprite, -d / 2, -d * stretch / 2, d, d * stretch);
-      context.restore();
+      if (flake.sparkle) {
+        const twinkle = 0.5 + 0.5 * Math.sin(time / 260 + flake.phase * 3);
+        star(x, flake.y, flake.r * 3.2 * twinkle, 0.55 * twinkle, Math.max(0.6, flake.r * 0.35));
+      }
     }
-    context.globalAlpha = 1;
 
     // Glints: a short four-point flash somewhere on the edge of a mirror frame.
     if (glintSpots && !calmMotion.matches && time > nextGlint) {
@@ -479,8 +431,6 @@ winterCanvas.className = 'snow-canvas winter-snow';
 winterCanvas.setAttribute('aria-hidden', 'true');
 winterStage.insertBefore(winterCanvas, winterStage.querySelector('.back-button'));
 const winterSnow = createSnowfall(winterCanvas, {
-  density: 90,
-  edge: '168, 148, 214',
   glintSpots: () => {
     // Frames of the mirrors you can see, in canvas pixels.
     const box = winterCanvas.getBoundingClientRect();
