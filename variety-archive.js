@@ -179,5 +179,7 @@ const VARIETY_ARCHIVE = [
   {"date": "2026-10-08", "show": "aepisode", "title": "인생이 산으로 간다(p)", "who": "Karina、Winter", "cast": "成员", "kind": "自制", "url": "https://www.youtube.com/watch?v=a6msxLZXW6M", "yt": "a6msxLZXW6M"},
   {"date": "2026-10-23", "show": "Wintering", "title": "뉴욕 쇼핑 데이", "who": "", "cast": "个人", "kind": "自制", "url": "https://www.youtube.com/watch?v=K3DpULg1_Vw", "yt": "K3DpULg1_Vw"},
   {"date": "2026-10-31", "show": "Wintering", "title": "영타로 체험", "who": "", "cast": "个人", "kind": "自制", "url": "https://www.youtube.com/watch?v=ulMMTqajpzQ", "yt": "ulMMTqajpzQ"},
-  {"date": "2026-11-27", "show": "저스트 메이크업 시즌2", "title": "시즌2 5MC 중 한 명", "who": "태연、임윤아、나연、장도연（同为 MC）", "cast": "个人", "kind": "电视", "url": "https://www.coupangplay.com/en/play/1e8e7bda-32df-4c08-9b7a-047881dd285e/episode", "yt": "jS9OuwckDEM", "note": "Coupang Play 独播整集（需会员）"}
+  {"date": "2026-11-27", "show": "저스트 메이크업 시즌2", "title": "3화（5MC 之一）", "who": "태연、임윤아、나연、장도연（同为 MC）", "cast": "个人", "kind": "电视", "url": "https://www.coupangplay.com/en/play/1e8e7bda-32df-4c08-9b7a-047881dd285e/episode", "yt": "jS9OuwckDEM", "note": "Coupang Play 独播整集（需会员）"},
+  {"date": "2026-12-04", "show": "저스트 메이크업 시즌2", "title": "4화（5MC 之一）", "who": "태연、임윤아、나연、장도연（同为 MC）", "cast": "个人", "kind": "电视", "url": "https://www.coupangplay.com/en/play/627f236f-27d8-46cf-8e3a-37b33d8b5d17/episode", "yt": "jS9OuwckDEM", "note": "Coupang Play 独播整集（需会员）"},
+  {"date": "2026-12-11", "show": "저스트 메이크업 시즌2", "title": "5화（5MC 之一）", "who": "태연、임윤아、나연、장도연（同为 MC）", "cast": "个人", "kind": "电视", "url": null, "yt": "jS9OuwckDEM", "note": "Coupang Play 独播，这一集的链接还在补"}
 ];
