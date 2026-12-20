@@ -364,3 +364,11 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .live-page::after { background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(246, 236, 250, .14)); }
 /* Wu: the filter bar stays at the top of the list and scrolls away with it, so it never covers the cards. */
 .live-filters { position: relative; top: auto; }
+
+/* ON SCREEN list (behind the third mirror): same cards as STAGE SPOTLIGHT. */
+.variety-title { font-family: 'Instrument Serif', 'LXGW WenKai', serif; font-size: 21px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.variety-card.is-unlinked { cursor: default; }
+.variety-card.is-unlinked:hover { transform: none; }
+.variety-page .live-filter-name { width: 2.6em; }
+.variety-notes { margin: -6px auto 18px; }
+.variety-notes .live-footnote { max-width: 860px; margin-top: 4px; line-height: 1.7; font-size: 13px; color: rgba(111, 98, 144, .8); }
