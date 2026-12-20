@@ -1,8 +1,9 @@
 /* WINTER's Weverse lives for the LIVE ARCHIVE page, newest first (times in KST).
    Source: the list Wu sent (74 lives, 2024-01-17 to 2026-12-04; WINTER solo lives plus one with
-   KARINA and the official 2025 birthday party). "no" is the order of the list. Covers live in
-   assets/live/<no>.webp (01.webp, 02.webp …); add "cover": true to an entry once its file is there,
-   otherwise the card shows a snowy placeholder. */
+   KARINA and the official 2025 birthday party), plus one live on the aespa account on 2025-01-09 that Wu added
+   (its time and title still to be filled in). "no" is the order of the list. Covers live in assets/live/
+   named by "no": set "cover": "image" for <no>.webp (01.webp …) or "cover": "video" for a short silent
+   <no>.mp4 clip that plays while the card is on screen. Without a cover the card shows a snowy placeholder. */
 const LIVE_ARCHIVE = [
   {"no": 1, "date": "2026-12-04", "time": "22:18", "title": "ㅊ", "url": "https://weverse.io/aespa/live/4-244582092"},
   {"no": 2, "date": "2026-11-26", "time": "21:24", "title": "히", "url": "https://weverse.io/aespa/live/4-244260306"},
@@ -56,26 +57,27 @@ const LIVE_ARCHIVE = [
   {"no": 50, "date": "2025-02-14", "time": "13:12", "title": "❄️", "url": "https://weverse.io/aespa/live/4-192423777"},
   {"no": 51, "date": "2025-01-23", "time": "21:52", "title": "😚", "url": "https://weverse.io/aespa/live/3-190676961"},
   {"no": 52, "date": "2025-01-09", "time": "22:35", "title": "뀨", "url": "https://weverse.io/aespa/live/3-189461376", "tag": "与 KARINA 合开"},
-  {"no": 53, "date": "2024-11-30", "time": "22:19", "title": "꺄아아아아ㅏㅏ😝🤍", "url": "https://weverse.io/aespa/live/4-186533772"},
-  {"no": 54, "date": "2024-10-15", "time": "00:24", "title": "야식핑", "url": "https://weverse.io/aespa/live/3-182427343"},
-  {"no": 55, "date": "2024-10-14", "time": "19:29", "title": "🍀🤍", "url": "https://weverse.io/aespa/live/4-182265162"},
-  {"no": 56, "date": "2024-09-16", "time": "02:45", "title": "잠안와", "url": "https://weverse.io/aespa/live/4-179172887"},
-  {"no": 57, "date": "2024-08-19", "time": "20:37", "title": "🍠", "url": "https://weverse.io/aespa/live/3-175598462"},
-  {"no": 58, "date": "2024-08-16", "time": "14:31", "title": "ㅜ", "url": "https://weverse.io/aespa/live/3-175046826"},
-  {"no": 59, "date": "2024-08-16", "time": "14:00", "title": "‘", "url": "https://weverse.io/aespa/live/1-147193380"},
-  {"no": 60, "date": "2024-08-11", "time": "16:24", "title": "회식가기전", "url": "https://weverse.io/aespa/live/0-146841585"},
-  {"no": 61, "date": "2024-07-29", "time": "20:22", "title": "😊", "url": "https://weverse.io/aespa/live/3-172627946"},
-  {"no": 62, "date": "2024-07-29", "time": "20:13", "title": "전화하지마", "url": "https://weverse.io/aespa/live/3-172627467"},
-  {"no": 63, "date": "2024-07-29", "time": "20:09", "title": "ㄹ", "url": "https://weverse.io/aespa/live/1-145982559"},
-  {"no": 64, "date": "2024-07-22", "time": "20:53", "title": "ㅏㅏ", "url": "https://weverse.io/aespa/live/3-171796165"},
-  {"no": 65, "date": "2024-07-13", "time": "19:34", "title": "당고3", "url": "https://weverse.io/aespa/live/4-170605849"},
-  {"no": 66, "date": "2024-07-13", "time": "19:04", "title": "당고2", "url": "https://weverse.io/aespa/live/3-170601491"},
-  {"no": 67, "date": "2024-07-13", "time": "18:51", "title": "당고", "url": "https://weverse.io/aespa/live/2-144962787"},
-  {"no": 68, "date": "2024-05-05", "time": "20:19", "title": "☁️어린이날☁️", "url": "https://weverse.io/aespa/live/4-162555102"},
-  {"no": 69, "date": "2024-04-28", "time": "16:49", "title": "🍎🍌🍓🍅찐막", "url": "https://weverse.io/aespa/live/0-140573621"},
-  {"no": 70, "date": "2024-04-28", "time": "16:37", "title": "🍎🍌🍓🍅", "url": "https://weverse.io/aespa/live/4-161833813"},
-  {"no": 71, "date": "2024-04-28", "time": "16:34", "title": "🍎🍓🍌🍅", "url": "https://weverse.io/aespa/live/4-161833667"},
-  {"no": 72, "date": "2024-02-10", "time": "16:37", "title": "새해복2", "url": "https://weverse.io/aespa/live/3-150969776"},
-  {"no": 73, "date": "2024-02-10", "time": "16:35", "title": "새해복", "url": "https://weverse.io/aespa/live/3-150969645"},
-  {"no": 74, "date": "2024-01-17", "time": "19:22", "title": "이렇게ㅔㅎㅏ는거맞을까나", "url": "https://weverse.io/aespa/live/2-133509205"}
+  {"no": 53, "date": "2025-01-09", "time": "", "title": "aespa 直播", "url": "https://weverse.io/aespa/live/3-189454866", "tag": "aespa 官方账号"},
+  {"no": 54, "date": "2024-11-30", "time": "22:19", "title": "꺄아아아아ㅏㅏ😝🤍", "url": "https://weverse.io/aespa/live/4-186533772"},
+  {"no": 55, "date": "2024-10-15", "time": "00:24", "title": "야식핑", "url": "https://weverse.io/aespa/live/3-182427343"},
+  {"no": 56, "date": "2024-10-14", "time": "19:29", "title": "🍀🤍", "url": "https://weverse.io/aespa/live/4-182265162"},
+  {"no": 57, "date": "2024-09-16", "time": "02:45", "title": "잠안와", "url": "https://weverse.io/aespa/live/4-179172887"},
+  {"no": 58, "date": "2024-08-19", "time": "20:37", "title": "🍠", "url": "https://weverse.io/aespa/live/3-175598462"},
+  {"no": 59, "date": "2024-08-16", "time": "14:31", "title": "ㅜ", "url": "https://weverse.io/aespa/live/3-175046826"},
+  {"no": 60, "date": "2024-08-16", "time": "14:00", "title": "‘", "url": "https://weverse.io/aespa/live/1-147193380"},
+  {"no": 61, "date": "2024-08-11", "time": "16:24", "title": "회식가기전", "url": "https://weverse.io/aespa/live/0-146841585"},
+  {"no": 62, "date": "2024-07-29", "time": "20:22", "title": "😊", "url": "https://weverse.io/aespa/live/3-172627946"},
+  {"no": 63, "date": "2024-07-29", "time": "20:13", "title": "전화하지마", "url": "https://weverse.io/aespa/live/3-172627467"},
+  {"no": 64, "date": "2024-07-29", "time": "20:09", "title": "ㄹ", "url": "https://weverse.io/aespa/live/1-145982559"},
+  {"no": 65, "date": "2024-07-22", "time": "20:53", "title": "ㅏㅏ", "url": "https://weverse.io/aespa/live/3-171796165"},
+  {"no": 66, "date": "2024-07-13", "time": "19:34", "title": "당고3", "url": "https://weverse.io/aespa/live/4-170605849"},
+  {"no": 67, "date": "2024-07-13", "time": "19:04", "title": "당고2", "url": "https://weverse.io/aespa/live/3-170601491"},
+  {"no": 68, "date": "2024-07-13", "time": "18:51", "title": "당고", "url": "https://weverse.io/aespa/live/2-144962787"},
+  {"no": 69, "date": "2024-05-05", "time": "20:19", "title": "☁️어린이날☁️", "url": "https://weverse.io/aespa/live/4-162555102"},
+  {"no": 70, "date": "2024-04-28", "time": "16:49", "title": "🍎🍌🍓🍅찐막", "url": "https://weverse.io/aespa/live/0-140573621"},
+  {"no": 71, "date": "2024-04-28", "time": "16:37", "title": "🍎🍌🍓🍅", "url": "https://weverse.io/aespa/live/4-161833813"},
+  {"no": 72, "date": "2024-04-28", "time": "16:34", "title": "🍎🍓🍌🍅", "url": "https://weverse.io/aespa/live/4-161833667"},
+  {"no": 73, "date": "2024-02-10", "time": "16:37", "title": "새해복2", "url": "https://weverse.io/aespa/live/3-150969776"},
+  {"no": 74, "date": "2024-02-10", "time": "16:35", "title": "새해복", "url": "https://weverse.io/aespa/live/3-150969645"},
+  {"no": 75, "date": "2024-01-17", "time": "19:22", "title": "이렇게ㅔㅎㅏ는거맞을까나", "url": "https://weverse.io/aespa/live/2-133509205"}
 ];

@@ -28,6 +28,7 @@ function showPage(name) {
   else officialNoise.pause();
 
   if (name === 'live') buildLiveArchive();
+  else pages.live.querySelectorAll('video').forEach(video => video.pause());
   liveSnow.set(name === 'live');
 
   if (name === 'winter') {
@@ -594,6 +595,10 @@ document.addEventListener('visibilitychange', () => {
    Cards are grouped by year, newest first: three per row on a computer, one per row on a phone.
    Each card opens the live on Weverse. */
 let liveBuilt = false;
+const liveClips = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
+  if (isIntersecting && !pages.live.hidden) target.play().catch(() => {});
+  else target.pause();
+}), { threshold: 0.25 });
 const SNOWFLAKE_SVG = '<svg viewBox="-12 -12 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">'
   + [0, 60, 120].map(a => `<g transform="rotate(${a})"><path d="M0-10V10M-3-7.5 0-5 3-7.5M-3 7.5 0 5 3 7.5"/></g>`).join('')
   + '</g></svg>';
@@ -626,7 +631,15 @@ function buildLiveArchive() {
       const no = String(live.no).padStart(2, '0');
       const cover = document.createElement('div');
       cover.className = 'live-cover';
-      if (live.cover) {
+      if (live.cover === 'video') {
+        // A short silent clip that only plays while its card is on screen.
+        const video = document.createElement('video');
+        Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'none', src: `assets/live/${no}.mp4` });
+        video.setAttribute('muted', '');
+        video.setAttribute('aria-hidden', 'true');
+        cover.append(video);
+        liveClips.observe(video);
+      } else if (live.cover) {
         const img = document.createElement('img');
         img.src = `assets/live/${no}.webp`;
         img.alt = '';
@@ -650,7 +663,7 @@ function buildLiveArchive() {
       info.className = 'live-info';
       const when = document.createElement('p');
       when.className = 'live-when';
-      when.textContent = `${live.date.replaceAll('-', '.')}  ${live.time}`;
+      when.textContent = `${live.date.replaceAll('-', '.')}  ${live.time}`.trim();
       const title = document.createElement('h3');
       title.className = 'live-title';
       title.textContent = live.title;
@@ -661,7 +674,7 @@ function buildLiveArchive() {
         tag.textContent = live.tag;
         info.append(tag);
       }
-      card.setAttribute('aria-label', `${live.date} ${live.time} 直播：${live.title}`);
+      card.setAttribute('aria-label', `${live.date} ${live.time} 直播：${live.title}`.replace('  ', ' '));
       card.append(cover, info);
       grid.append(card);
     });
