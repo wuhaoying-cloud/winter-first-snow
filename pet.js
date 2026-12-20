@@ -1,5 +1,5 @@
-// Wu's floppy-eared dog, traced from her drawing, lying in the top-right corner with its head on
-// its front paws. Ears, head, paws and eyelids move on their own; eyes and head follow the mouse.
+// Wu's floppy-eared dog, traced from her drawing, lying on the top edge of the main picture with
+// its head on its front paws. Ears, head, paws and eyelids move on their own; eyes and head follow the mouse.
 // Moods: idle (with little tricks: wink, tongue out, looking around, yawning...), petted (mouse
 // stroking it: squinty smile), shy (mouse resting on it), excited (mouse moving close by),
 // happy (clicked), pout (clicked 5 times fast), dizzy (mouse whirled around), sleepy / asleep
@@ -131,14 +131,24 @@
     }
   });
 
+  let edge = { top: 0, right: innerWidth, width: innerWidth }, edgeAt = 0;
+  const findEdge = () => {
+    const stage = document.querySelector('.page:not([hidden]) .stage');
+    const r = stage && stage.getBoundingClientRect();
+    return r && r.width ? { top: r.top, right: r.right, width: r.width } : { top: 0, right: innerWidth, width: innerWidth };
+  };
   let last = performance.now();
   const tick = (now) => {
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
     const w = W(), h = Hh();
-    // It lies in the top-right corner and only reacts from there.
-    x = innerWidth - w / 2 - 14;
-    y = h / 2 + 10;
+    // It lies on the top edge of the main picture, near its right end, paws over the edge.
+    // When the picture reaches the top of the window there is no room above it, so it rests
+    // just inside instead.
+    if (now > edgeAt) { edge = findEdge(); edgeAt = now + 400; }
+    x = edge.right - w * .5 - Math.max(16, edge.width * .06);
+    const bottom = edge.top + h * .12;
+    y = (bottom - h < 2 ? h + 2 : bottom) - h / 2;
 
     pointerSpeed *= Math.pow(.02, dt);
     whirl = pointerSpeed > 2600 ? whirl + dt : Math.max(0, whirl - dt * 2);
