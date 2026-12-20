@@ -544,3 +544,5 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .pet-r .p-tail { animation: pet-tail 2.6s ease-in-out infinite; }
 .pet-r[data-mood="excited"] .p-tail, .pet-r[data-mood="happy"] .p-tail, .pet-r[data-mood="petted"] .p-tail { animation-duration: .5s; }
 @keyframes pet-tail { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+/* Side-view lying dog: front-facing line mouths would poke out past its snout like a whisker. */
+.pet-doglie .mouth-wave, .pet-doglie .mouth-pout, .pet-doglie .mouth-o { display: none !important; }
