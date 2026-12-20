@@ -546,5 +546,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @keyframes pet-tail { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
 /* Side-view lying dog: front-facing line mouths would poke out past its snout like a whisker. */
 .pet-doglie .mouth-wave, .pet-doglie .mouth-pout, .pet-doglie .mouth-o { display: none !important; }
-/* Wu: the lying dog and the wolf face the other way (mirrored). */
-.pet-doglie .pet-svg, .pet-wolf .pet-svg { transform: scaleX(-1); }
+/* aespa page (row on the left): the lying dog and the wolf are mirrored, the fox's tail is on its left. */
+.pet-doglie.is-flipped .pet-svg, .pet-wolf.is-flipped .pet-svg { transform: scaleX(-1); }
+.pet-fox .tail-l, .pet-fox.is-flipped .tail-r { display: none; }
+.pet-fox.is-flipped .tail-l { display: inline; }
