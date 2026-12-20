@@ -578,4 +578,64 @@ document.addEventListener('visibilitychange', () => {
   winterSnow.set(!document.hidden && !pages.winter.hidden);
 });
 
+/* ---------- Background music ----------
+   Four songs play in order and loop for the whole visit (the site is one page, so changing
+   pages never interrupts them). Browsers only allow sound after the visitor interacts, so
+   playback starts at the first click, tap or key press, unless the visitor switched music off
+   before; that choice is remembered. The videos in the mirrors stay muted. */
+const music = (() => {
+  const songs = [
+    { title: 'Lips', src: 'assets/music/1-lips.mp3' },
+    { title: 'Spark', src: 'assets/music/2-spark.mp3' },
+    { title: 'Blue', src: 'assets/music/3-blue.mp3' },
+    { title: 'Saddle Up', src: 'assets/music/4-saddle-up.mp3' }
+  ];
+  const player = document.querySelector('#music-player');
+  const toggle = player.querySelector('.music-toggle');
+  const next = player.querySelector('.music-next');
+  const title = player.querySelector('.music-title');
+  const audio = new Audio();
+  audio.preload = 'none';
+  audio.volume = 0.45;
+  let index = 0;
+  let wanted = localStorage.getItem('winter-music') !== 'off';
+
+  function load(n) {
+    index = (n + songs.length) % songs.length;
+    audio.src = songs[index].src;
+    title.textContent = songs[index].title;
+  }
+  function render() {
+    const playing = !audio.paused;
+    player.classList.toggle('is-playing', playing);
+    toggle.setAttribute('aria-pressed', String(playing));
+  }
+  function play() { audio.play().then(render).catch(render); }
+  function stop() { audio.pause(); render(); }
+
+  load(0);
+  audio.addEventListener('ended', () => { load(index + 1); play(); });
+  audio.addEventListener('play', render);
+  audio.addEventListener('pause', render);
+  toggle.addEventListener('click', () => {
+    wanted = audio.paused;
+    localStorage.setItem('winter-music', wanted ? 'on' : 'off');
+    wanted ? play() : stop();
+  });
+  next.addEventListener('click', () => {
+    load(index + 1);
+    wanted = true;
+    localStorage.setItem('winter-music', 'on');
+    play();
+  });
+  // The first interaction anywhere starts the music (clicks on the player handle themselves).
+  const start = event => {
+    ['pointerdown', 'keydown'].forEach(type => document.removeEventListener(type, start, true));
+    if (player.contains(event.target)) return;
+    if (wanted && audio.paused) play();
+  };
+  ['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, start, true));
+  return { audio };
+})();
+
 showPage(location.hash.slice(1));
