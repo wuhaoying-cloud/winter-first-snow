@@ -238,3 +238,41 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @keyframes music-bar { 0%, 100% { height: 3px; } 50% { height: 12px; } }
 .music-player:not(.is-playing) .music-bars { opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .music-player.is-playing .music-bars i { animation: none; height: 8px; } }
+
+/* ---------- LIVE ARCHIVE list (behind the fourth mirror) ----------
+   Same pale lilac world as scene D; three cards a row on a computer, one on a phone. */
+.live-page { display: block; color: #6f6290; font-family: 'Noto Sans SC', 'PingFang SC', sans-serif; }
+.live-page::before { filter: blur(18px) saturate(1.1); opacity: 1; }
+.live-page::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(246, 236, 250, .45)); }
+.live-page .snow-canvas { position: fixed; z-index: 0; }
+.live-page .back-button { --u: 1px; position: fixed; left: 24px; top: 24px; color: #7c6f9e; border-color: rgba(124, 111, 158, .45); background: rgba(255, 255, 255, .45); }
+.live-scroll { position: absolute; z-index: 1; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 70px max(24px, 5vw) 56px; scrollbar-color: rgba(124, 111, 158, .4) transparent; }
+.live-header { text-align: center; margin: 0 auto 30px; }
+.live-header h1 { margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(42px, 6vw, 84px); line-height: 1; letter-spacing: .04em; color: rgba(150, 128, 205, .95); text-shadow: 0 0 24px rgba(255, 255, 255, .9); }
+.live-header p { margin: 12px 0 0; font-size: 15px; letter-spacing: .08em; color: rgba(111, 98, 144, .85); }
+.live-year { max-width: 1240px; margin: 0 auto 34px; }
+.live-year h2 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid rgba(124, 111, 158, .25); font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 40px; line-height: 1; color: #8a77c0; }
+.live-year h2 small { font-family: 'Noto Sans SC', 'PingFang SC', sans-serif; font-size: 13px; letter-spacing: .08em; color: rgba(111, 98, 144, .7); }
+.live-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.live-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(255, 255, 255, .8); border-radius: 18px; color: inherit; text-decoration: none; background: rgba(255, 255, 255, .5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 8px 26px rgba(124, 100, 160, .14); transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease, background .35s ease; }
+.live-card:hover, .live-card:focus-visible { outline: none; transform: translateY(-4px) scale(1.015); background: rgba(255, 255, 255, .7); box-shadow: 0 0 0 1px rgba(255, 255, 255, .9), 0 14px 36px rgba(150, 120, 200, .25), 0 0 34px rgba(255, 240, 252, .7); }
+.live-cover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #efe4f6; }
+.live-cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.live-card:hover .live-cover img { transform: scale(1.04); }
+.live-cover.is-placeholder { display: grid; place-items: center; background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .9), transparent 45%), linear-gradient(135deg, #f6e9f7, #e3dcf7 55%, #f9e6ef); }
+.live-cover-mark { width: 58px; height: 58px; color: #fff; filter: drop-shadow(0 0 10px rgba(170, 150, 220, .9)); }
+.live-cover-mark svg { display: block; width: 100%; height: 100%; }
+.live-cover-date { position: absolute; right: 14px; bottom: 10px; font-family: 'Instrument Serif', serif; font-size: 26px; color: rgba(138, 119, 192, .75); }
+.live-badge { position: absolute; left: 12px; top: 12px; padding: 3px 9px; border-radius: 999px; font: 600 11px/1.4 Inter, sans-serif; letter-spacing: .12em; color: #fff; background: rgba(150, 128, 205, .82); }
+.live-info { padding: 14px 18px 18px; }
+.live-when { margin: 0; font: 13px/1.4 Inter, sans-serif; letter-spacing: .04em; color: rgba(111, 98, 144, .75); }
+.live-title { margin: 6px 0 0; font-size: 19px; font-weight: 500; line-height: 1.4; color: #5e527f; overflow-wrap: anywhere; }
+.live-tag { display: inline-block; margin-top: 10px; padding: 3px 10px; border-radius: 999px; font-size: 12px; color: #7c6f9e; background: rgba(176, 156, 222, .2); }
+.live-footnote { max-width: 1240px; margin: 10px auto 0; text-align: center; font-size: 12px; color: rgba(111, 98, 144, .65); }
+@media (max-width: 960px) and (min-width: 641px) { .live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .live-scroll { padding: 84px 18px 90px; }
+  .live-page .back-button { width: 42px; height: 42px; left: 16px; top: 16px; font-size: 20px; }
+  .live-grid { grid-template-columns: 1fr; gap: 16px; }
+  .live-year h2 { font-size: 34px; }
+}

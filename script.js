@@ -1,8 +1,10 @@
 const pages = {
   home: document.querySelector('#home'),
   official: document.querySelector('#official'),
-  winter: document.querySelector('#winter')
+  winter: document.querySelector('#winter'),
+  live: document.querySelector('#live')
 };
+let currentPage = null;
 const officialNoise = document.querySelector('.official-noise');
 const winterStage = document.querySelector('#winter-stage');
 const pending = document.querySelector('#pending-note');
@@ -15,6 +17,8 @@ function showPage(name) {
     return;
   }
   if (!pages[name]) name = 'home';
+  const previous = currentPage;
+  currentPage = name;
   Object.entries(pages).forEach(([key, page]) => { page.hidden = key !== name; });
   pending.hidden = true;
 
@@ -23,8 +27,12 @@ function showPage(name) {
   if (name === 'official') officialNoise.play().catch(() => {});
   else officialNoise.pause();
 
+  if (name === 'live') buildLiveArchive();
+  liveSnow.set(name === 'live');
+
   if (name === 'winter') {
-    startWinter();
+    // Coming back from the live list puts you in front of its mirror again.
+    startWinter(previous === 'live' ? scenes.length - 1 : 0);
     winterSnow.set(true);
     winterStage.focus({ preventScroll: true });
   } else {
@@ -87,7 +95,7 @@ const scenes = [
   },
   {
     name: 'D', bg: 'assets/winter-d-bg.webp',
-    main: { src: 'assets/winter-d-main.webp', box: [674, 115, 1219, 1015], frame: [677, 116, 1216, 1008], label: 'LIVE ARCHIVE：直播存档',
+    main: { src: 'assets/winter-d-main.webp', box: [674, 115, 1219, 1015], frame: [677, 116, 1216, 1008], label: 'LIVE ARCHIVE：直播存档', link: '#live',
       glass: { mask: 'assets/winter-d-glass-mask.png', box: [101, 231, 451, 755], videos: [1, 2, 3, 4, 5, 6].map(n => `assets/winter-live-${n}.mp4`) } },
     texts: [{ text: 'LIVE ARCHIVE', color: 'rgba(176, 156, 222, .88)' }]
   }
@@ -230,6 +238,7 @@ scenes.forEach((scene, index) => {
   // The main mirror and its title open the same thing.
   const openMirror = () => {
     if (Math.abs(travel - index) >= 0.3) walkTo(index);
+    else if (scene.main.link?.startsWith('#')) location.hash = scene.main.link;
     else if (scene.main.link) window.open(scene.main.link, '_blank', 'noopener');
     else showPending('这面镜子里的内容，等你整理好后再放进来。');
   };
@@ -381,9 +390,9 @@ function walkTo(index) {
   target = Math.max(0, Math.min(scenes.length - 1, index));
   lastInput = performance.now();
 }
-function startWinter() {
+function startWinter(at = 0) {
   cancelAnimationFrame(winterFrame);
-  travel = target = 0;
+  travel = target = at;
   held = 0;
   winterLast = 0;
   winterFrame = requestAnimationFrame(renderWinter);
@@ -568,15 +577,98 @@ const winterSnow = createSnowfall(winterCanvas, {
   }
 });
 function setSnow(running) { homeSnow.set(running); }
+const liveSnow = createSnowfall(document.querySelector('#live-snow'));
 
 window.addEventListener('resize', () => {
   if (!pages.home.hidden) homeSnow.resize();
   if (!pages.winter.hidden) winterSnow.resize();
+  if (!pages.live.hidden) liveSnow.resize();
 });
 document.addEventListener('visibilitychange', () => {
   homeSnow.set(!document.hidden && !pages.home.hidden);
   winterSnow.set(!document.hidden && !pages.winter.hidden);
+  liveSnow.set(!document.hidden && !pages.live.hidden);
 });
+
+/* ---------- LIVE ARCHIVE: the list behind the fourth mirror ----------
+   Cards are grouped by year, newest first: three per row on a computer, one per row on a phone.
+   Each card opens the live on Weverse. */
+let liveBuilt = false;
+const SNOWFLAKE_SVG = '<svg viewBox="-12 -12 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">'
+  + [0, 60, 120].map(a => `<g transform="rotate(${a})"><path d="M0-10V10M-3-7.5 0-5 3-7.5M-3 7.5 0 5 3 7.5"/></g>`).join('')
+  + '</g></svg>';
+function buildLiveArchive() {
+  if (liveBuilt) return;
+  liveBuilt = true;
+  document.querySelector('#live-count').textContent = `${LIVE_ARCHIVE.length} 场`;
+  const years = document.querySelector('#live-years');
+  const byYear = new Map();
+  LIVE_ARCHIVE.forEach(live => {
+    const year = live.date.slice(0, 4);
+    if (!byYear.has(year)) byYear.set(year, []);
+    byYear.get(year).push(live);
+  });
+  byYear.forEach((lives, year) => {
+    const section = document.createElement('section');
+    section.className = 'live-year';
+    const heading = document.createElement('h2');
+    heading.innerHTML = `<span></span><small></small>`;
+    heading.querySelector('span').textContent = year;
+    heading.querySelector('small').textContent = `${lives.length} 场`;
+    const grid = document.createElement('div');
+    grid.className = 'live-grid';
+    lives.forEach(live => {
+      const card = document.createElement('a');
+      card.className = 'live-card';
+      card.href = live.url;
+      card.target = '_blank';
+      card.rel = 'noopener noreferrer';
+      const no = String(live.no).padStart(2, '0');
+      const cover = document.createElement('div');
+      cover.className = 'live-cover';
+      if (live.cover) {
+        const img = document.createElement('img');
+        img.src = `assets/live/${no}.webp`;
+        img.alt = '';
+        img.loading = 'lazy';
+        cover.append(img);
+      } else {
+        cover.classList.add('is-placeholder');
+        const mark = document.createElement('span');
+        mark.className = 'live-cover-mark';
+        mark.innerHTML = SNOWFLAKE_SVG;
+        const label = document.createElement('span');
+        label.className = 'live-cover-date';
+        label.textContent = live.date.slice(5).replace('-', '.');
+        cover.append(mark, label);
+      }
+      const badge = document.createElement('span');
+      badge.className = 'live-badge';
+      badge.textContent = 'LIVE';
+      cover.append(badge);
+      const info = document.createElement('div');
+      info.className = 'live-info';
+      const when = document.createElement('p');
+      when.className = 'live-when';
+      when.textContent = `${live.date.replaceAll('-', '.')}  ${live.time}`;
+      const title = document.createElement('h3');
+      title.className = 'live-title';
+      title.textContent = live.title;
+      info.append(when, title);
+      if (live.tag) {
+        const tag = document.createElement('span');
+        tag.className = 'live-tag';
+        tag.textContent = live.tag;
+        info.append(tag);
+      }
+      card.setAttribute('aria-label', `${live.date} ${live.time} 直播：${live.title}`);
+      card.append(cover, info);
+      grid.append(card);
+    });
+    section.append(heading, grid);
+    years.append(section);
+  });
+}
 
 /* ---------- Background music ----------
    Four songs play in order and loop for the whole visit (the site is one page, so changing
