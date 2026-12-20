@@ -71,13 +71,13 @@
       .filter((t) => ['shy', 'excited'].includes(t) || tricks.includes(t) || (t === 'surprised' && c.id !== 'doglie'));
     return {
       mirrors: c.id === 'doglie' || c.id === 'wolf', flip: 1,
-      tailPad: c.id === 'fox' ? (74 - (737 - 896)) / 832 : 0,   // flipped tail sticks out this much on the left
+      tailPad: c.id === 'fox' ? (74 - (737 - 896)) / 832 : 0,   // flipped tail: how far it sticks out left of the box
       el, dog, tricks, touch, touched: '', lastTouch: '', wasNear: false,
       chin: dog ? .77 : c.chin,
       pivot: dog ? [430, 665] : c.pivot,
       tilt: el.querySelector('.pet-tilt'),
       looks: el.querySelectorAll('.pet-look'),
-      x: 0, y: 0, turn: 0,
+      x: 0, y: 0, turn: 0, travel: null, hop: 0, lean: 0,
       mood: 'idle', moodUntil: 0, clicks: [], rub: 0, lastRub: -1e9,
       trick: '', trickUntil: 0, lastTrick: '', nextTrick: performance.now() + 1500 + i * 900 + Math.random() * 3000,
       blinkAt: performance.now() + 1500 + Math.random() * 3000,
@@ -148,7 +148,7 @@
   // Where the row sits depends on the page (Wu's layout): left on the aespa page, centred on the
   // WINTER page, right everywhere else (home, and the fans page when it exists).
   const ALIGN = { official: 'left', winter: 'center' };
-  let edge = { top: 0, left: 0, width: innerWidth, align: 'right' }, edgeAt = 0;
+  let edge = { top: 0, left: 0, width: innerWidth, align: 'right' }, edgeAt = 0, shownPage = null;
   const findEdge = () => {
     const page = document.querySelector('.page:not([hidden])');
     const stage = page && page.querySelector('.stage');
@@ -157,11 +157,36 @@
     return r && r.width ? { top: r.top, left: r.left, width: r.width, align } : { top: 0, left: 0, width: innerWidth, align };
   };
 
+  // When the row's place changes (another page), they don't jump: one after another they hop over,
+  // the one nearest the new spot setting off first.
+  const moveTo = (p, i, tx, ty, now) => {
+    if (!p.placed || calm.matches) { p.x = tx; p.y = ty; p.placed = true; p.travel = null; p.hop = p.lean = 0; return; }
+    const t = p.travel;
+    if (t && Math.hypot(t.tx - tx, t.ty - ty) < 30) { t.tx = tx; t.ty = ty; }
+    else if (!t && Math.hypot(p.x - tx, p.y - ty) < 30) { p.x = tx; p.y = ty; p.hop = p.lean = 0; return; }
+    else {
+      const dist = Math.hypot(tx - p.x, ty - p.y);
+      const goingLeft = tx < p.x;
+      const order = goingLeft ? i : pets.length - 1 - i;
+      p.travel = { fx: p.x, fy: p.y, tx, ty, t0: now + order * 90, dur: Math.min(1300, 550 + dist * .45), hops: Math.max(2, Math.round(dist / 110)) };
+    }
+    const tr = p.travel;
+    const k = Math.max(0, Math.min(1, (now - tr.t0) / tr.dur));
+    const ease = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    p.x = tr.fx + (tr.tx - tr.fx) * ease;
+    p.y = tr.fy + (tr.ty - tr.fy) * ease;
+    const s = Math.abs(Math.sin(k * Math.PI * tr.hops));
+    p.hop = k > 0 && k < 1 ? s * 16 : 0;
+    p.lean = k > 0 && k < 1 ? Math.sign(tr.tx - tr.fx) * 7 * Math.sin(k * Math.PI) : 0;
+    if (k >= 1) { p.x = tr.tx; p.y = tr.ty; p.travel = null; p.hop = p.lean = 0; }
+  };
+
   let last = performance.now();
   const tick = (now) => {
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
-    if (now > edgeAt) { edge = findEdge(); edgeAt = now + 400; }
+    const shown = document.querySelector('.page:not([hidden])');
+    if (now > edgeAt || shown !== shownPage) { edge = findEdge(); edgeAt = now + 400; shownPage = shown; }
 
     pointerSpeed *= Math.pow(.02, dt);
     whirl = pointerSpeed > 2600 ? whirl + dt : Math.max(0, whirl - dt * 2);
@@ -181,7 +206,7 @@
     });
     const sizes = pets.map((p) => [p.el.offsetWidth || 68, p.el.offsetHeight || 53]);
     const pads = pets.map((p, i) => (flipped ? p.tailPad * sizes[i][0] : 0));
-    const total = sizes.reduce((s, [w], i) => s + w + pads[i] + GAP, -GAP);
+    const total = sizes.reduce((s, [w]) => s + w + GAP, -GAP);
     const margin = Math.max(16, edge.width * .05);
     let left = edge.align === 'left' ? edge.left + margin
       : edge.align === 'center' ? edge.left + (edge.width - total) / 2
@@ -191,9 +216,11 @@
 
     pets.forEach((p, i) => {
       const [w, h] = sizes[i];
-      left += pads[i];
-      p.x = left + w / 2; left += w + GAP;
-      p.y = line - p.chin * h + h / 2;
+      // The fox's flipped tail sits left of its box and leaves the right of the box empty, so its
+      // box shifts right by that much without taking more room.
+      const tx = left + pads[i] + w / 2; left += w + GAP;
+      const ty = line - p.chin * h + h / 2;
+      moveTo(p, i, tx, ty, now);
 
       // Only the one the mouse is on reacts; the others carry on with their own thing.
       const near = px >= 0 && Math.abs(px - p.x) < w * .5 && Math.abs(py - p.y) < h * .5;
@@ -244,7 +271,7 @@
       p.looks.forEach((g) => g.setAttribute('transform', `translate(${(lx * 12).toFixed(1)} ${(ly * 8).toFixed(1)})`));
       p.turn += ((asleep(p) ? 0 : lx * -5) - p.turn) * Math.min(1, dt * 4);
       p.tilt.setAttribute('transform', `rotate(${p.turn.toFixed(2)} ${p.pivot[0]} ${p.pivot[1]})`);
-      p.el.style.transform = `translate3d(${(p.x - w / 2).toFixed(1)}px, ${(p.y - h / 2).toFixed(1)}px, 0)`;
+      p.el.style.transform = `translate3d(${(p.x - w / 2).toFixed(1)}px, ${(p.y - h / 2 - p.hop).toFixed(1)}px, 0) rotate(${p.lean.toFixed(1)}deg)`;
     });
     requestAnimationFrame(tick);
   };
