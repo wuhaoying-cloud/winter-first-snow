@@ -7,7 +7,7 @@
   <title>winter studio</title>
   <link rel="preload" href="assets/fonts/gveret-levin-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="wenkai.css">
-  <link rel="stylesheet" href="styles.css?v=glass2">
+  <link rel="stylesheet" href="styles.css?v=variety1">
 </head>
 <body>
   <main class="site-shell">
@@ -95,6 +95,21 @@
       </div>
     </section>
 
+    <section class="page live-page variety-page" id="variety" hidden aria-label="ON SCREEN：WINTER 综艺" style="--page-art: url('assets/winter-c-bg.webp')">
+      <canvas class="snow-canvas live-snow" id="variety-snow" aria-hidden="true"></canvas>
+      <a class="back-button" href="#winter" aria-label="回到镜廊">←</a>
+      <div class="live-scroll" id="variety-scroll">
+        <header class="live-header">
+          <h1>ON SCREEN</h1>
+          <p>WINTER 的综艺 · 从最新往前排 · <span id="variety-count"></span></p>
+        </header>
+        <div class="live-filters" role="group" aria-label="筛选综艺"></div>
+        <p class="live-empty" hidden>没有符合条件的综艺，换个组合试试吧。</p>
+        <div class="live-years"></div>
+        <p class="live-footnote">点卡片会打开官方链接。电视综艺的整集多在付费平台，这里放的是电视台官方频道的片段或精华；标着“暂无官方回放”的只有出演记录。</p>
+      </div>
+    </section>
+
     <div class="pending-note" id="pending-note" role="status" aria-live="polite" hidden>
       <div class="pending-card">
         <button class="pending-close" type="button" aria-label="关闭">×</button>
@@ -114,6 +129,7 @@
   </div>
   <script src="live-archive.js?v=8"></script>
   <script src="stage-archive.js?v=1"></script>
-  <script src="script.js?v=stage2"></script>
+  <script src="variety-archive.js?v=1"></script>
+  <script src="script.js?v=variety1"></script>
 </body>
 </html>

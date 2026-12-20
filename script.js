@@ -3,10 +3,11 @@ const pages = {
   official: document.querySelector('#official'),
   winter: document.querySelector('#winter'),
   live: document.querySelector('#live'),
-  stage: document.querySelector('#stage')
+  stage: document.querySelector('#stage'),
+  variety: document.querySelector('#variety')
 };
 // The list pages and the mirror each one belongs to (scene index on the WINTER page).
-const listPages = { stage: 1, live: 3 };
+const listPages = { stage: 1, variety: 2, live: 3 };
 let currentPage = null;
 const officialNoise = document.querySelector('.official-noise');
 const winterStage = document.querySelector('#winter-stage');
@@ -32,11 +33,13 @@ function showPage(name) {
 
   if (name === 'live') buildLiveArchive();
   if (name === 'stage') buildStageArchive();
+  if (name === 'variety') buildVarietyArchive();
   Object.keys(listPages).forEach(key => {
     if (key !== name) pages[key].querySelectorAll('video').forEach(video => video.pause());
   });
   liveSnow.set(name === 'live');
   stageSnow.set(name === 'stage');
+  varietySnow.set(name === 'variety');
 
   if (name === 'winter') {
     // Coming back from a list puts you in front of its mirror again.
@@ -95,7 +98,7 @@ const scenes = [
   },
   {
     name: 'C', bg: 'assets/winter-c-bg.webp',
-    main: { src: 'assets/winter-c-main.webp', box: [203, 107, 1195, 879], frame: [206, 109, 804, 878], label: 'ON SCREEN：综艺汇总',
+    main: { src: 'assets/winter-c-main.webp', box: [203, 107, 1195, 879], frame: [206, 109, 804, 878], label: 'ON SCREEN：综艺汇总', link: '#variety',
       glass: { mask: 'assets/winter-c-glass-mask.png', box: [167, 224, 444, 627], videos: [1, 2, 3, 4, 5].map(n => `assets/winter-variety-${n}.mp4`) } },
     entrance: { src: 'assets/winter-c-entrance.webp', box: [1327, 174, 1627, 669], frame: [1333, 178, 1622, 662], opacity: 1,
       glass: { mask: 'assets/winter-c-entrance-glass-mask.png', box: [55, 127, 248, 415] } },
@@ -587,18 +590,21 @@ const winterSnow = createSnowfall(winterCanvas, {
 function setSnow(running) { homeSnow.set(running); }
 const liveSnow = createSnowfall(document.querySelector('#live-snow'));
 const stageSnow = createSnowfall(document.querySelector('#stage-snow'));
+const varietySnow = createSnowfall(document.querySelector('#variety-snow'));
 
 window.addEventListener('resize', () => {
   if (!pages.home.hidden) homeSnow.resize();
   if (!pages.winter.hidden) winterSnow.resize();
   if (!pages.live.hidden) liveSnow.resize();
   if (!pages.stage.hidden) stageSnow.resize();
+  if (!pages.variety.hidden) varietySnow.resize();
 });
 document.addEventListener('visibilitychange', () => {
   homeSnow.set(!document.hidden && !pages.home.hidden);
   winterSnow.set(!document.hidden && !pages.winter.hidden);
   liveSnow.set(!document.hidden && !pages.live.hidden);
   stageSnow.set(!document.hidden && !pages.stage.hidden);
+  varietySnow.set(!document.hidden && !pages.variety.hidden);
 });
 
 /* ---------- Card lists behind the mirrors (LIVE ARCHIVE, STAGE SPOTLIGHT) ----------
@@ -804,6 +810,61 @@ function buildStageArchive() {
     });
     document.querySelector('#stage-scroll').scrollTo({ top: 0 });
   }));
+}
+
+/* ON SCREEN: variety shows behind the third mirror, newest first. Filters: year, who is on screen,
+   kind of show, and the series with several episodes. Shows with no official replay are cards without a link. */
+let varietyBuilt = false;
+const VARIETY_CAST = [['全员', 'aespa 全员'], ['成员', '和成员'], ['个人', 'WINTER 个人']];
+const VARIETY_KIND = [['自制', 'aespa 自制'], ['网综', '网络综艺'], ['电视', '电视 / 平台'], ['音乐', '音乐']];
+const VARIETY_BADGE = { 自制: 'ORIGINAL', 网综: 'WEB', 电视: 'TV', 音乐: 'MUSIC' };
+function makeVarietyCard(show) {
+  const card = el(show.url ? 'a' : 'div', 'live-card stage-card variety-card');
+  if (show.url) Object.assign(card, { href: show.url, target: '_blank', rel: 'noopener noreferrer' });
+  else card.classList.add('is-unlinked');
+  const cover = el('div', 'live-cover stage-cover');
+  if (show.yt) {
+    const img = el('img');
+    Object.assign(img, { src: `https://i.ytimg.com/vi/${show.yt}/hqdefault.jpg`, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' });
+    cover.append(img);
+  } else {
+    cover.classList.add('is-placeholder');
+    const mark = el('span', 'live-cover-mark');
+    mark.innerHTML = SNOWFLAKE_SVG;
+    cover.append(mark, el('span', 'live-cover-date', show.date.slice(5).replace('-', '.')));
+  }
+  cover.append(el('span', 'live-badge', VARIETY_BADGE[show.kind]));
+  const info = el('div', 'live-info');
+  info.append(el('p', 'live-when', `${show.date.replaceAll('-', '.')}  ·  ${show.show}`), el('h3', 'live-title variety-title', show.title));
+  if (show.cast !== '全员' || show.who !== '全员') info.append(el('p', 'stage-detail', show.cast === '个人' ? `同台：${show.who}` : show.who));
+  const note = show.url ? show.note : (show.note || '暂无官方回放');
+  if (note) info.append(el('span', 'live-tag', note));
+  card.setAttribute('aria-label', `${show.date} ${show.show}：${show.title}${show.url ? '' : '（暂无官方回放）'}`);
+  card.append(cover, info);
+  return card;
+}
+function buildVarietyArchive() {
+  if (varietyBuilt) return;
+  varietyBuilt = true;
+  const items = [...VARIETY_ARCHIVE].reverse();
+  const counts = new Map();
+  items.forEach(show => counts.set(show.show, (counts.get(show.show) || 0) + 1));
+  // Only series with three or more entries get a chip, newest series first.
+  const series = [...new Set(items.map(show => show.show))].filter(name => counts.get(name) >= 3);
+  buildCardList({
+    root: document.querySelector('#variety-scroll'),
+    count: document.querySelector('#variety-count'),
+    items,
+    unit: '条',
+    makeCard: makeVarietyCard,
+    groups: [
+      { key: 'year', label: '年份', options: usedOptions(items, show => [show.date.slice(0, 4)]) },
+      { key: 'cast', label: '出演', options: VARIETY_CAST },
+      { key: 'kind', label: '类型', options: VARIETY_KIND },
+      { key: 'series', label: '系列', options: series.map(name => [name, name]) }
+    ],
+    values: show => ({ year: [show.date.slice(0, 4)], cast: [show.cast], kind: [show.kind], series: [show.show] })
+  });
 }
 
 /* ---------- Background music ----------
