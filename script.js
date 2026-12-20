@@ -585,10 +585,10 @@ document.addEventListener('visibilitychange', () => {
    before; that choice is remembered. The videos in the mirrors stay muted. */
 const music = (() => {
   const songs = [
-    { title: 'Lips', src: 'assets/music/1-lips.mp3' },
-    { title: 'Spark', src: 'assets/music/2-spark.mp3' },
-    { title: 'Blue', src: 'assets/music/3-blue.mp3' },
-    { title: 'Saddle Up', src: 'assets/music/4-saddle-up.mp3' }
+    { title: 'Lips', src: 'assets/music/1-lips-soft.mp3' },
+    { title: 'Spark', src: 'assets/music/2-spark-soft.mp3' },
+    { title: 'Blue', src: 'assets/music/3-blue-soft.mp3' },
+    { title: 'Saddle Up', src: 'assets/music/4-saddle-up-soft.mp3' }
   ];
   const player = document.querySelector('#music-player');
   const toggle = player.querySelector('.music-toggle');
@@ -596,7 +596,11 @@ const music = (() => {
   const title = player.querySelector('.music-title');
   const audio = new Audio();
   audio.preload = 'none';
-  audio.volume = 0.18;
+  // The quiet level is baked into the files (-14 dB), because iPhones ignore audio.volume.
+  audio.volume = 1;
+  // Only one tab plays: starting here pauses the site in any other open tab.
+  const channel = 'BroadcastChannel' in window ? new BroadcastChannel('winter-music') : null;
+  if (channel) channel.onmessage = () => { if (!audio.paused) stop(); };
   let index = 0;
   let wanted = localStorage.getItem('winter-music') !== 'off';
 
@@ -610,7 +614,10 @@ const music = (() => {
     player.classList.toggle('is-playing', playing);
     toggle.setAttribute('aria-pressed', String(playing));
   }
-  function play() { audio.play().then(render).catch(render); }
+  function play() {
+    if (channel) channel.postMessage('playing');
+    audio.play().then(render).catch(render);
+  }
   function stop() { audio.pause(); render(); }
 
   load(0);
