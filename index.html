@@ -53,6 +53,19 @@
       </div>
     </section>
 
+    <section class="page live-page" id="live" hidden aria-label="LIVE ARCHIVE：WINTER 直播存档" style="--page-art: url('assets/winter-d-bg.webp')">
+      <canvas class="snow-canvas live-snow" id="live-snow" aria-hidden="true"></canvas>
+      <a class="back-button" href="#winter" aria-label="回到镜廊">←</a>
+      <div class="live-scroll" id="live-scroll">
+        <header class="live-header">
+          <h1>LIVE ARCHIVE</h1>
+          <p>WINTER 的 Weverse 直播存档 · <span id="live-count"></span></p>
+        </header>
+        <div id="live-years"></div>
+        <p class="live-footnote">时间均为韩国时间（KST）。锁定的回放可能需要 Weverse Membership 才能观看。</p>
+      </div>
+    </section>
+
     <div class="pending-note" id="pending-note" role="status" aria-live="polite" hidden>
       <div class="pending-card">
         <button class="pending-close" type="button" aria-label="关闭">×</button>
@@ -70,6 +83,7 @@
     <span class="music-title" aria-live="polite"></span>
     <button class="music-next" type="button" aria-label="下一首">⏭︎</button>
   </div>
-  <script src="script.js?v=music5"></script>
+  <script src="live-archive.js?v=3"></script>
+  <script src="script.js?v=live3"></script>
 </body>
 </html>
