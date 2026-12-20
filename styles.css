@@ -375,15 +375,17 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 /* Wu's floppy-eared dog (pet.js): her drawing traced and split into parts, lying in the top-right corner
    with its head on its front paws, with a little plush fuzz. */
-.pet { position: fixed; z-index: 45; left: 0; top: 0; width: 96px; height: 75px; pointer-events: none; will-change: transform; }
-.pet-svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 5px rgba(255, 255, 255, .9)) drop-shadow(0 4px 10px rgba(124, 100, 160, .3)); }
+.pet { position: fixed; z-index: 45; left: 0; top: 0; width: 68px; height: 53px; pointer-events: none; will-change: transform; }
+.pet-svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 3px 6px rgba(90, 70, 120, .28)); }
 .pet .fur { fill: url(#pet-soft); filter: url(#pet-fur); pointer-events: auto; cursor: pointer; }
 .pet .ink { fill: #1d1a1f; filter: url(#pet-fuzz); }
 .pet .ln { fill: none; stroke: #1d1a1f; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
 .pet .pet-glint { fill: #fff; }
 .pet .pet-cheek { fill: #f7b4cd; opacity: 0; transition: opacity .3s; }
 .pet .mouth-open { fill: #e4879f; stroke: #1d1a1f; stroke-width: 12; stroke-linejoin: round; }
-.pet .eyes, .pet .mouth { display: none; }
+.pet .eyes, .pet .mouth, .pet .wink { display: none; }
+.pet .tongue { fill: #ee8fa8; stroke: #1d1a1f; stroke-width: 11; stroke-linejoin: round; }
+.pet .mouth-yawn { fill: #4a2f3c; stroke: #1d1a1f; stroke-width: 10; }
 .pet-tilt { transition: none; }
 
 /* Parts turn around their joints (SVG user units). */
@@ -412,7 +414,40 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .pet[data-mood="sleepy"] .eyes-lid, .pet[data-mood="sleepy"] .mouth-smile,
 .pet[data-mood="asleep"] .eyes-lid, .pet[data-mood="asleep"] .mouth-o,
 .pet[data-mood="surprised"] .eyes-lid, .pet[data-mood="surprised"] .mouth-o { display: inline; }
-.pet[data-mood="shy"] .pet-cheek, .pet[data-mood="happy"] .pet-cheek { opacity: 1; }
+.pet[data-mood="petted"] .eyes-happy, .pet[data-mood="petted"] .mouth-open { display: inline; }
+.pet[data-mood="shy"] .pet-cheek, .pet[data-mood="happy"] .pet-cheek, .pet[data-mood="petted"] .pet-cheek { opacity: 1; }
+
+/* Little tricks while idle (pet.js sets data-trick). Faces first. */
+.pet[data-mood="idle"][data-trick="winkL"] .eye-L, .pet[data-mood="idle"][data-trick="goofy"] .eye-L,
+.pet[data-mood="idle"][data-trick="winkR"] .eye-R, .pet[data-mood="idle"][data-trick="yawn"] .pet-look { display: none; }
+.pet[data-mood="idle"][data-trick="winkL"] .wink-L, .pet[data-mood="idle"][data-trick="goofy"] .wink-L,
+.pet[data-mood="idle"][data-trick="winkR"] .wink-R, .pet[data-mood="idle"][data-trick="yawn"] .wink { display: inline; }
+.pet[data-mood="idle"][data-trick="blep"] .mouth-smile, .pet[data-mood="idle"][data-trick="goofy"] .mouth-smile,
+.pet[data-mood="idle"][data-trick="yawn"] .mouth-smile, .pet[data-mood="idle"][data-trick="wave"] .mouth-smile { display: none; }
+.pet[data-mood="idle"][data-trick="blep"] .mouth-tongue, .pet[data-mood="idle"][data-trick="goofy"] .mouth-tongue,
+.pet[data-mood="idle"][data-trick="yawn"] .mouth-yawn, .pet[data-mood="idle"][data-trick="wave"] .mouth-open { display: inline; }
+.pet[data-mood="idle"][data-trick="winkL"] .pet-cheek, .pet[data-mood="idle"][data-trick="winkR"] .pet-cheek,
+.pet[data-mood="idle"][data-trick="goofy"] .pet-cheek, .pet[data-mood="idle"][data-trick="wave"] .pet-cheek { opacity: .8; }
+/* ...then the moves. */
+.pet[data-mood="idle"][data-trick="winkL"] .p-head { animation: pet-tilt-l 1.3s ease-in-out; }
+.pet[data-mood="idle"][data-trick="winkR"] .p-head { animation: pet-tilt-r 1.3s ease-in-out; }
+.pet[data-mood="idle"][data-trick="winkR"] .p-pawR, .pet[data-mood="idle"][data-trick="wave"] .p-pawR { animation: pet-wave-paw .4s ease-in-out 4; }
+.pet[data-mood="idle"][data-trick="blep"] .p-head { animation: pet-tilt-r 1.8s ease-in-out; }
+.pet[data-mood="idle"][data-trick="goofy"] .p-head { animation: pet-goofy .45s ease-in-out 4; }
+.pet[data-mood="idle"][data-trick="goofy"] .p-earL { animation: pet-earL-flap .225s ease-in-out 8; }
+.pet[data-mood="idle"][data-trick="goofy"] .p-earR { animation: pet-earR-flap .225s ease-in-out -.11s 8; }
+.pet[data-mood="idle"][data-trick="look"] .eyes-lid { animation: pet-look-around 2.4s ease-in-out; }
+.pet[data-mood="idle"][data-trick="look"] .p-head { animation: pet-turn-around 2.4s ease-in-out; }
+.pet[data-mood="idle"][data-trick="yawn"] .p-head { animation: pet-yawn 2.2s ease-in-out; }
+.pet[data-mood="idle"][data-trick="ear"] .p-earR { animation: pet-ear-up 1.6s ease-in-out; }
+.pet[data-mood="idle"][data-trick="peek"] .p-head { animation: pet-peek 1.7s ease-in-out; }
+.pet[data-mood="idle"][data-trick="tilt"] .p-head { animation: pet-tilt-big 1.8s ease-in-out; }
+.pet[data-mood="idle"][data-trick="tilt"] .p-earL { animation: none; transform: rotate(8deg); transition: transform .3s; }
+
+/* Being petted: squinty smile, leans into the hand, ears flat. */
+.pet[data-mood="petted"] .p-head { animation: pet-nuzzle .7s ease-in-out infinite; }
+.pet[data-mood="petted"] .p-earL { animation: none; transform: rotate(-6deg); transition: transform .25s; }
+.pet[data-mood="petted"] .p-earR { animation: none; transform: rotate(6deg); transition: transform .25s; }
 .pet[data-mood="pout"] .pet-cheek { opacity: .9; }
 
 /* Movement for each mood, all while lying down. */
@@ -467,6 +502,17 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 .pet-spark { position: fixed; z-index: 46; left: 0; top: 0; translate: -50% -50%; pointer-events: none; color: #ee9fc0; font-size: 18px; text-shadow: 0 0 6px #fff; animation: pet-spark 1.2s ease-out forwards; opacity: 0; }
 
+@keyframes pet-tilt-l { 0%, 100% { transform: none; } 25%, 75% { transform: rotate(-7deg); } }
+@keyframes pet-tilt-r { 0%, 100% { transform: none; } 25%, 75% { transform: rotate(7deg); } }
+@keyframes pet-tilt-big { 0%, 100% { transform: none; } 20%, 80% { transform: rotate(-12deg) translateY(-6px); } }
+@keyframes pet-wave-paw { 0%, 100% { transform: translateY(-30px) rotate(-6deg); } 50% { transform: translateY(-30px) rotate(10deg); } }
+@keyframes pet-goofy { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-6px); } }
+@keyframes pet-look-around { 0%, 100% { transform: none; } 15%, 40% { transform: translateX(-16px); } 55%, 85% { transform: translateX(16px); } }
+@keyframes pet-turn-around { 0%, 100% { transform: none; } 15%, 40% { transform: rotate(-5deg); } 55%, 85% { transform: rotate(5deg); } }
+@keyframes pet-yawn { 0%, 100% { transform: none; } 20%, 70% { transform: translateY(-22px) rotate(-3deg) scale(1.02, 1.04); } }
+@keyframes pet-ear-up { 0%, 100% { transform: none; } 15%, 35%, 55% { transform: rotate(-11deg); } 25%, 45%, 65% { transform: rotate(-6deg); } }
+@keyframes pet-peek { 0%, 100% { transform: none; } 30%, 50% { transform: translateY(40px); } 70% { transform: translateY(-14px); } 85% { transform: translateY(2px); } }
+@keyframes pet-nuzzle { 0%, 100% { transform: rotate(-5deg) translateY(6px); } 50% { transform: rotate(4deg) translateY(4px); } }
 @keyframes pet-breathe { 50% { transform: scale(1.012, .985); } }
 @keyframes pet-head-idle { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-1.5deg); } 70% { transform: rotate(1.5deg) translateY(3px); } }
 @keyframes pet-earL-idle { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(3deg); } }
@@ -485,7 +531,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @keyframes pet-z { 0% { opacity: 0; transform: translate(0, 0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-14px, -22px); } }
 @keyframes pet-spark { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.1); } }
 
-@media (pointer: coarse) { .pet { width: 72px; height: 56px; } }
+@media (pointer: coarse) { .pet { width: 56px; height: 44px; } }
 @media (prefers-reduced-motion: reduce) {
   .pet .dog, .pet .pp { animation: none !important; }
 }
