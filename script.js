@@ -778,7 +778,8 @@ function buildStageArchive() {
   if (stageBuilt) return;
   stageBuilt = true;
   ['official', 'fan'].forEach(kind => {
-    const items = STAGE_ARCHIVE[kind];
+    // Newest first, like the LIVE ARCHIVE list.
+    const items = [...STAGE_ARCHIVE[kind]].reverse();
     buildCardList({
       root: document.querySelector(`#stage-${kind}`),
       count: document.querySelector(`#stage-count-${kind}`),
