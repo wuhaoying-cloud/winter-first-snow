@@ -81,12 +81,14 @@ const scenes = [
     name: 'C', bg: 'assets/winter-c-bg.webp',
     main: { src: 'assets/winter-c-main.webp', box: [203, 107, 1195, 879], frame: [206, 109, 804, 878], label: 'ON SCREEN：综艺汇总',
       glass: { mask: 'assets/winter-c-glass-mask.png', box: [167, 224, 444, 627], videos: [1, 2, 3, 4, 5].map(n => `assets/winter-variety-${n}.mp4`) } },
-    entrance: { src: 'assets/winter-c-entrance.webp', box: [1327, 174, 1627, 669], frame: [1333, 178, 1622, 662], opacity: 1 },
+    entrance: { src: 'assets/winter-c-entrance.webp', box: [1327, 174, 1627, 669], frame: [1333, 178, 1622, 662], opacity: 1,
+      glass: { mask: 'assets/winter-c-entrance-glass-mask.png', box: [55, 127, 248, 415] } },
     texts: [{ text: 'ON SCREEN', color: 'rgba(172, 158, 204, .88)' }]
   },
   {
     name: 'D', bg: 'assets/winter-d-bg.webp',
-    main: { src: 'assets/winter-d-main.webp', box: [674, 115, 1219, 1015], frame: [677, 116, 1216, 1008], label: '直播存档' },
+    main: { src: 'assets/winter-d-main.webp', box: [674, 115, 1219, 1015], frame: [677, 116, 1216, 1008], label: 'LIVE ARCHIVE：直播存档',
+      glass: { mask: 'assets/winter-d-glass-mask.png', box: [101, 231, 451, 755], videos: [1, 2, 3, 4, 5, 6].map(n => `assets/winter-live-${n}.mp4`) } },
     texts: [{ text: 'LIVE ARCHIVE', color: 'rgba(176, 156, 222, .88)' }]
   }
 ];
