@@ -823,9 +823,10 @@ function makeVarietyCard(show) {
   if (show.url) Object.assign(card, { href: show.url, target: '_blank', rel: 'noopener noreferrer' });
   else card.classList.add('is-unlinked');
   const cover = el('div', 'live-cover stage-cover');
-  if (show.yt) {
+  // Covers: a YouTube thumbnail, or a still from the streaming site (wavve, Netflix) for paid episodes.
+  if (show.yt || show.img) {
     const img = el('img');
-    Object.assign(img, { src: `https://i.ytimg.com/vi/${show.yt}/hqdefault.jpg`, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' });
+    Object.assign(img, { src: show.img || `https://i.ytimg.com/vi/${show.yt}/hqdefault.jpg`, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' });
     cover.append(img);
   } else {
     cover.classList.add('is-placeholder');
