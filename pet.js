@@ -142,13 +142,14 @@
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
     const w = W(), h = Hh();
-    // It lies on the top edge of the main picture, near its right end, paws over the edge.
+    // It lies on the top edge of the main picture, near its right end, chin on the edge.
     // When the picture reaches the top of the window there is no room above it, so it rests
     // just inside instead.
     if (now > edgeAt) { edge = findEdge(); edgeAt = now + 400; }
     x = edge.right - w * .5 - Math.max(16, edge.width * .06);
-    const bottom = edge.top + h * .12;
-    y = (bottom - h < 2 ? h + 2 : bottom) - h / 2;
+    // Chin on the edge (77% down the drawing), paws hanging over it onto the picture.
+    const chin = h * .77;
+    y = Math.max(edge.top, chin + 2) - chin + h / 2;
 
     pointerSpeed *= Math.pow(.02, dt);
     whirl = pointerSpeed > 2600 ? whirl + dt : Math.max(0, whirl - dt * 2);
