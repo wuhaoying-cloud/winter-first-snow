@@ -585,64 +585,82 @@ document.addEventListener('visibilitychange', () => {
    before; that choice is remembered. The videos in the mirrors stay muted. */
 const music = (() => {
   const songs = [
-    { title: 'Lips', src: 'assets/music/1-lips-quiet.mp3' },
-    { title: 'Spark', src: 'assets/music/2-spark-quiet.mp3' },
-    { title: 'Blue', src: 'assets/music/3-blue-quiet.mp3' },
-    { title: 'Saddle Up', src: 'assets/music/4-saddle-up-quiet.mp3' }
+    { title: 'Lips', src: 'assets/music/1-lips-v4.mp3' },
+    { title: 'Spark', src: 'assets/music/2-spark-v4.mp3' },
+    { title: 'Blue', src: 'assets/music/3-blue-v4.mp3' },
+    { title: 'Saddle Up', src: 'assets/music/4-saddle-up-v4.mp3' }
   ];
+  // The files carry the quiet level (-26 dB) and a 3 s fade-in / 5 s fade-out, because iPhones
+  // ignore audio.volume. Two players take turns: the next song starts while the last one fades out.
+  const OVERLAP = 4;
   const player = document.querySelector('#music-player');
   const toggle = player.querySelector('.music-toggle');
   const next = player.querySelector('.music-next');
   const title = player.querySelector('.music-title');
-  const audio = new Audio();
-  audio.preload = 'none';
-  // The quiet level is baked into the files (-20 dB), because iPhones ignore audio.volume.
-  audio.volume = 1;
+  const decks = [new Audio(), new Audio()];
+  decks.forEach(deck => { deck.preload = 'none'; });
+  let deck = 0;
+  let index = 0;
+  let handedOver = false;
+  let wanted = localStorage.getItem('winter-music') !== 'off';
   // Only one tab plays: starting here pauses the site in any other open tab.
   const channel = 'BroadcastChannel' in window ? new BroadcastChannel('winter-music') : null;
-  if (channel) channel.onmessage = () => { if (!audio.paused) stop(); };
-  let index = 0;
-  let wanted = localStorage.getItem('winter-music') !== 'off';
+  if (channel) channel.onmessage = () => stop();
 
+  const current = () => decks[deck];
+  const playing = () => decks.some(d => !d.paused);
+  function render() {
+    player.classList.toggle('is-playing', playing());
+    toggle.setAttribute('aria-pressed', String(playing()));
+  }
   function load(n) {
     index = (n + songs.length) % songs.length;
-    audio.src = songs[index].src;
+    handedOver = false;
+    current().src = songs[index].src;
     title.textContent = songs[index].title;
-  }
-  function render() {
-    const playing = !audio.paused;
-    player.classList.toggle('is-playing', playing);
-    toggle.setAttribute('aria-pressed', String(playing));
   }
   function play() {
     if (channel) channel.postMessage('playing');
-    audio.play().then(render).catch(render);
+    current().play().then(render).catch(render);
   }
-  function stop() { audio.pause(); render(); }
+  function stop() { decks.forEach(d => d.pause()); render(); }
+  // Hand over to the other player, leaving this one to finish its fade-out.
+  function advance(fadeOut) {
+    const old = current();
+    if (!fadeOut) old.pause();
+    deck = 1 - deck;
+    load(index + 1);
+    play();
+  }
 
   load(0);
-  audio.addEventListener('ended', () => { load(index + 1); play(); });
-  audio.addEventListener('play', render);
-  audio.addEventListener('pause', render);
+  decks.forEach(d => {
+    d.addEventListener('timeupdate', () => {
+      if (d !== current() || handedOver || !d.duration) return;
+      if (d.duration - d.currentTime <= OVERLAP) { handedOver = true; advance(true); }
+    });
+    d.addEventListener('ended', () => { if (d === current()) advance(false); render(); });
+    d.addEventListener('play', render);
+    d.addEventListener('pause', render);
+  });
   toggle.addEventListener('click', () => {
-    wanted = audio.paused;
+    wanted = !playing();
     localStorage.setItem('winter-music', wanted ? 'on' : 'off');
     wanted ? play() : stop();
   });
   next.addEventListener('click', () => {
-    load(index + 1);
     wanted = true;
     localStorage.setItem('winter-music', 'on');
-    play();
+    advance(false);
   });
   // The first interaction anywhere starts the music (clicks on the player handle themselves).
   const start = event => {
     ['pointerdown', 'keydown'].forEach(type => document.removeEventListener(type, start, true));
     if (player.contains(event.target)) return;
-    if (wanted && audio.paused) play();
+    if (wanted && !playing()) play();
   };
   ['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, start, true));
-  return { audio };
+  return { decks, get audio() { return current(); } };
 })();
 
 showPage(location.hash.slice(1));
