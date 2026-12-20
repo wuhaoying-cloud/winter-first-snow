@@ -674,6 +674,9 @@ function buildLiveArchive() {
         tag.textContent = live.tag;
         info.append(tag);
       }
+      card.dataset.year = live.date.slice(0, 4);
+      card.dataset.month = String(Number(live.date.slice(5, 7)));
+      card.dataset.outfit = (live.outfit || []).join(' ');
       card.setAttribute('aria-label', `${live.date} ${live.time} 直播：${live.title}`.replace('  ', ' '));
       card.append(cover, info);
       grid.append(card);
@@ -681,6 +684,79 @@ function buildLiveArchive() {
     section.append(heading, grid);
     years.append(section);
   });
+  buildLiveFilters();
+}
+
+/* Filter bar: one year, one month, and any number of outfit tags (all must match). */
+const OUTFIT_ORDER = ['白色', '米色', '粉色', '黄色', '棕色', '灰色', '黑色', '蓝色', '绿色',
+  'T恤', '衬衫', '毛衣', '卫衣', '外套', '吊带', '睡衣', '毛领', '帽子', '眼镜'];
+function buildLiveFilters() {
+  const bar = document.querySelector('#live-filters');
+  const filter = { year: '', month: '', outfit: new Set() };
+  const used = new Set(LIVE_ARCHIVE.flatMap(live => live.outfit || []));
+  const groups = [
+    { key: 'year', label: '年份', options: [...new Set(LIVE_ARCHIVE.map(live => live.date.slice(0, 4)))].map(y => [y, y]) },
+    { key: 'month', label: '月份', options: Array.from({ length: 12 }, (_, i) => [String(i + 1), `${i + 1}月`]) },
+    { key: 'outfit', label: '衣服', options: OUTFIT_ORDER.filter(tag => used.has(tag)).map(tag => [tag, tag]) }
+  ];
+  groups.forEach(group => {
+    const row = document.createElement('div');
+    row.className = 'live-filter-row';
+    const name = document.createElement('span');
+    name.className = 'live-filter-name';
+    name.textContent = group.label;
+    const chips = document.createElement('div');
+    chips.className = 'live-chips';
+    const all = [['', '全部'], ...group.options].map(([value, text]) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'live-chip';
+      chip.textContent = text;
+      chip.dataset.value = value;
+      chip.addEventListener('click', () => {
+        if (group.key === 'outfit') {
+          if (!value) filter.outfit.clear();
+          else if (filter.outfit.has(value)) filter.outfit.delete(value);
+          else filter.outfit.add(value);
+        } else {
+          filter[group.key] = filter[group.key] === value ? '' : value;
+        }
+        apply();
+      });
+      chips.append(chip);
+      return chip;
+    });
+    group.chips = all;
+    row.append(name, chips);
+    bar.append(row);
+  });
+
+  function apply() {
+    groups.forEach(group => group.chips.forEach(chip => {
+      const value = chip.dataset.value;
+      const on = group.key === 'outfit' ? (value ? filter.outfit.has(value) : !filter.outfit.size) : filter[group.key] === value;
+      chip.classList.toggle('is-on', on);
+      chip.setAttribute('aria-pressed', String(on));
+    }));
+    let shown = 0;
+    document.querySelectorAll('.live-year').forEach(section => {
+      let inYear = 0;
+      section.querySelectorAll('.live-card').forEach(card => {
+        const tags = card.dataset.outfit.split(' ');
+        const match = (!filter.year || card.dataset.year === filter.year)
+          && (!filter.month || card.dataset.month === filter.month)
+          && [...filter.outfit].every(tag => tags.includes(tag));
+        card.hidden = !match;
+        if (match) inYear += 1;
+      });
+      section.hidden = !inYear;
+      section.querySelector('h2 small').textContent = `${inYear} 场`;
+      shown += inYear;
+    });
+    document.querySelector('#live-count').textContent = shown === LIVE_ARCHIVE.length ? `${shown} 场` : `${shown} / ${LIVE_ARCHIVE.length} 场`;
+    document.querySelector('#live-empty').hidden = shown > 0;
+  }
+  apply();
 }
 
 /* ---------- Background music ----------
