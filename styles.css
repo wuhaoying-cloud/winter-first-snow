@@ -535,3 +535,12 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .pet .dog, .pet .pp { animation: none !important; }
 }
+
+/* The other animals in the row (pet.js): Wu's pictures cut out, with drawn-on expressions. */
+.pet-r .ink-flat, .pet-r .inkr { fill: #1d1a1f; }
+.pet-r .lnr { fill: none; stroke: #1d1a1f; stroke-width: var(--lw); stroke-linecap: round; stroke-linejoin: round; }
+.pet-r .star { fill: #f5c96a; stroke: #1d1a1f; stroke-width: calc(var(--lw) * .5); stroke-linejoin: round; }
+.pet-r.is-blinking .eyes-closed, .pet-r[data-mood="sleepy"] .eyes-closed, .pet-r[data-mood="asleep"] .eyes-closed { display: inline; }
+.pet-r .p-tail { animation: pet-tail 2.6s ease-in-out infinite; }
+.pet-r[data-mood="excited"] .p-tail, .pet-r[data-mood="happy"] .p-tail, .pet-r[data-mood="petted"] .p-tail { animation-duration: .5s; }
+@keyframes pet-tail { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
