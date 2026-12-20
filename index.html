@@ -61,6 +61,15 @@
       </div>
     </div>
   </main>
-  <script src="script.js"></script>
+
+  <!-- Background music for the whole site; starts at the visitor's first click or key press. -->
+  <div class="music-player" id="music-player">
+    <button class="music-toggle" type="button" aria-pressed="false" aria-label="背景音乐：开 / 关">
+      <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <span class="music-title" aria-live="polite"></span>
+    <button class="music-next" type="button" aria-label="下一首">⏭︎</button>
+  </div>
+  <script src="script.js?v=music5"></script>
 </body>
 </html>

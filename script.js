@@ -81,12 +81,14 @@ const scenes = [
     name: 'C', bg: 'assets/winter-c-bg.webp',
     main: { src: 'assets/winter-c-main.webp', box: [203, 107, 1195, 879], frame: [206, 109, 804, 878], label: 'ON SCREEN：综艺汇总',
       glass: { mask: 'assets/winter-c-glass-mask.png', box: [167, 224, 444, 627], videos: [1, 2, 3, 4, 5].map(n => `assets/winter-variety-${n}.mp4`) } },
-    entrance: { src: 'assets/winter-c-entrance.webp', box: [1327, 174, 1627, 669], frame: [1333, 178, 1622, 662], opacity: 1 },
+    entrance: { src: 'assets/winter-c-entrance.webp', box: [1327, 174, 1627, 669], frame: [1333, 178, 1622, 662], opacity: 1,
+      glass: { mask: 'assets/winter-c-entrance-glass-mask.png', box: [55, 127, 248, 415] } },
     texts: [{ text: 'ON SCREEN', color: 'rgba(172, 158, 204, .88)' }]
   },
   {
     name: 'D', bg: 'assets/winter-d-bg.webp',
-    main: { src: 'assets/winter-d-main.webp', box: [674, 115, 1219, 1015], frame: [677, 116, 1216, 1008], label: '直播存档' },
+    main: { src: 'assets/winter-d-main.webp', box: [674, 115, 1219, 1015], frame: [677, 116, 1216, 1008], label: 'LIVE ARCHIVE：直播存档',
+      glass: { mask: 'assets/winter-d-glass-mask.png', box: [101, 231, 451, 755], videos: [1, 2, 3, 4, 5, 6].map(n => `assets/winter-live-${n}.mp4`) } },
     texts: [{ text: 'LIVE ARCHIVE', color: 'rgba(176, 156, 222, .88)' }]
   }
 ];
@@ -575,5 +577,90 @@ document.addEventListener('visibilitychange', () => {
   homeSnow.set(!document.hidden && !pages.home.hidden);
   winterSnow.set(!document.hidden && !pages.winter.hidden);
 });
+
+/* ---------- Background music ----------
+   Four songs play in order and loop for the whole visit (the site is one page, so changing
+   pages never interrupts them). Browsers only allow sound after the visitor interacts, so
+   playback starts at the first click, tap or key press, unless the visitor switched music off
+   before; that choice is remembered. The videos in the mirrors stay muted. */
+const music = (() => {
+  const songs = [
+    { title: 'Lips', src: 'assets/music/1-lips-v5.mp3' },
+    { title: 'Spark', src: 'assets/music/2-spark-v5.mp3' },
+    { title: 'Blue', src: 'assets/music/3-blue-v5.mp3' },
+    { title: 'Saddle Up', src: 'assets/music/4-saddle-up-v5.mp3' }
+  ];
+  // The files carry the quiet level (-32 dB) and a 3 s fade-in / 5 s fade-out, because iPhones
+  // ignore audio.volume. Two players take turns: the next song starts while the last one fades out.
+  const OVERLAP = 4;
+  const player = document.querySelector('#music-player');
+  const toggle = player.querySelector('.music-toggle');
+  const next = player.querySelector('.music-next');
+  const title = player.querySelector('.music-title');
+  const decks = [new Audio(), new Audio()];
+  decks.forEach(deck => { deck.preload = 'none'; });
+  let deck = 0;
+  let index = 0;
+  let handedOver = false;
+  let wanted = localStorage.getItem('winter-music') !== 'off';
+  // Only one tab plays: starting here pauses the site in any other open tab.
+  const channel = 'BroadcastChannel' in window ? new BroadcastChannel('winter-music') : null;
+  if (channel) channel.onmessage = () => stop();
+
+  const current = () => decks[deck];
+  const playing = () => decks.some(d => !d.paused);
+  function render() {
+    player.classList.toggle('is-playing', playing());
+    toggle.setAttribute('aria-pressed', String(playing()));
+  }
+  function load(n) {
+    index = (n + songs.length) % songs.length;
+    handedOver = false;
+    current().src = songs[index].src;
+    title.textContent = songs[index].title;
+  }
+  function play() {
+    if (channel) channel.postMessage('playing');
+    current().play().then(render).catch(render);
+  }
+  function stop() { decks.forEach(d => d.pause()); render(); }
+  // Hand over to the other player, leaving this one to finish its fade-out.
+  function advance(fadeOut) {
+    const old = current();
+    if (!fadeOut) old.pause();
+    deck = 1 - deck;
+    load(index + 1);
+    play();
+  }
+
+  load(0);
+  decks.forEach(d => {
+    d.addEventListener('timeupdate', () => {
+      if (d !== current() || handedOver || !d.duration) return;
+      if (d.duration - d.currentTime <= OVERLAP) { handedOver = true; advance(true); }
+    });
+    d.addEventListener('ended', () => { if (d === current()) advance(false); render(); });
+    d.addEventListener('play', render);
+    d.addEventListener('pause', render);
+  });
+  toggle.addEventListener('click', () => {
+    wanted = !playing();
+    localStorage.setItem('winter-music', wanted ? 'on' : 'off');
+    wanted ? play() : stop();
+  });
+  next.addEventListener('click', () => {
+    wanted = true;
+    localStorage.setItem('winter-music', 'on');
+    advance(false);
+  });
+  // The first interaction anywhere starts the music (clicks on the player handle themselves).
+  const start = event => {
+    ['pointerdown', 'keydown'].forEach(type => document.removeEventListener(type, start, true));
+    if (player.contains(event.target)) return;
+    if (wanted && !playing()) play();
+  };
+  ['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, start, true));
+  return { decks, get audio() { return current(); } };
+})();
 
 showPage(location.hash.slice(1));
