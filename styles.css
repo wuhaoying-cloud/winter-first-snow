@@ -370,3 +370,5 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .variety-card.is-unlinked { cursor: default; }
 .variety-card.is-unlinked:hover { transform: none; }
 .variety-page .live-filter-name { width: 2.6em; }
+.variety-notes { margin: -6px auto 18px; }
+.variety-notes .live-footnote { max-width: 860px; margin-top: 4px; line-height: 1.7; font-size: 13px; color: rgba(111, 98, 144, .8); }
