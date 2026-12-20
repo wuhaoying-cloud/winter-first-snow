@@ -596,7 +596,7 @@ const music = (() => {
   const title = player.querySelector('.music-title');
   const audio = new Audio();
   audio.preload = 'none';
-  audio.volume = 0.45;
+  audio.volume = 0.18;
   let index = 0;
   let wanted = localStorage.getItem('winter-music') !== 'off';
 
