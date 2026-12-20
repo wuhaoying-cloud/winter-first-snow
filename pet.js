@@ -1,20 +1,15 @@
-// Wu's floppy-eared dog, traced from her drawing, lying on the top edge of the main picture with
-// its head on its front paws. Ears, head, paws and eyelids move on their own; eyes and head follow the mouse.
-// Moods: idle (with little tricks: wink, tongue out, looking around, yawning...), petted (mouse
-// stroking it: squinty smile), shy (mouse resting on it), excited (mouse moving close by),
-// happy (clicked), pout (clicked 5 times fast), dizzy (mouse whirled around), sleepy / asleep
-// (nothing happening for a while), surprised (woken up).
+// A row of little animals lying on the top edge of the main picture, chins on the edge and front
+// paws hanging over it (left on the aespa page, where some are mirrored; centred on WINTER; right elsewhere). First Wu's lying white dog, then her floppy-eared dog (traced from her
+// drawing and split into parts: ears, head, paws and eyelids move on their own), then the tomato
+// dog, banana monkey, arctic fox and grey wolf (cut out of Wu's pictures). Each one reacts on its own:
+// idle (with little tricks: wink, tongue out, looking around, yawning...), petted (mouse stroking
+// it: squinty smile), touched (only the one under the mouse reacts, a different way each time: shy, surprised,
+// star eyes, wink, tongue out, goofy face, head tilt, peek), happy (clicked),
+// pout (clicked 5 times fast), dizzy (mouse whirled around on it), sleepy / asleep (nothing happening
+// for a while).
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-  const pet = document.createElement('div');
-  pet.className = 'pet';
-  pet.dataset.mood = 'idle';
-  pet.dataset.trick = '';
-  pet.setAttribute('aria-hidden', 'true');
-  pet.innerHTML = `
-    <div class="pet-shadow"></div>
-    <svg class="pet-svg" viewBox="40 196 780 610">
+  const DOG_SVG = `<svg class="pet-svg" viewBox="40 196 780 610">
 <defs>
 <filter id="pet-fuzz" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
 <filter id="pet-fur" x="-6%" y="-6%" width="112%" height="112%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.6 .5" numOctaves="2" seed="5" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .55  0 0 0 0 .48  0 0 0 0 .66  0 0 0 .9 -.36" result="grain"/><feComposite in="grain" in2="d" operator="in" result="gi"/><feMerge><feMergeNode in="d"/><feMergeNode in="gi"/></feMerge></filter>
@@ -45,37 +40,56 @@
 </g>
 </g></g>
 </g>
-</svg>
-    <div class="pet-zzz"><span>z</span><span>z</span><span>Z</span></div>`;
-  document.body.appendChild(pet);
+</svg>`;
+  const CREW = [{"id": "doglie", "svg": "<svg class=\"pet-svg\" viewBox=\"102 135 505 300\"><g class=\"dog\" style=\"transform-origin:300px 435px\"><g class=\"pet-tilt\"><g class=\"pp p-head\" style=\"transform-origin:300px 418px\"><image href=\"assets/pets/doglie.png\" x=\"112\" y=\"145\" width=\"485\" height=\"282\" preserveAspectRatio=\"none\"/><g class=\"pet-face\" style=\"--lw:13px\"><g class=\"eyes eyes-happy\"><ellipse cx=\"197\" cy=\"297\" rx=\"39\" ry=\"69\" fill=\"#ffffff\"/><path class=\"lnr\" d=\"M168 312q28 -66 57 0\"/></g><g class=\"wink wink-L\"><ellipse cx=\"197\" cy=\"297\" rx=\"39\" ry=\"69\" fill=\"#ffffff\"/><path class=\"lnr\" d=\"M168 312q28 -66 57 0\"/></g><g class=\"eyes eyes-closed\"><ellipse cx=\"197\" cy=\"297\" rx=\"39\" ry=\"69\" fill=\"#ffffff\"/><path class=\"lnr\" d=\"M167 297q30 33 60 0\"/></g><g class=\"eyes eyes-star\"><ellipse cx=\"197\" cy=\"297\" rx=\"39\" ry=\"69\" fill=\"#ffffff\"/><polygon class=\"star\" points=\"197.0,264.0 205.7,285.0 228.4,286.8 211.1,301.6 216.4,323.7 197.0,311.9 177.6,323.7 182.9,301.6 165.6,286.8 188.3,285.0\"/></g><g class=\"eyes eyes-dizzy\"><ellipse cx=\"197\" cy=\"297\" rx=\"39\" ry=\"69\" fill=\"#ffffff\"/><path class=\"lnr\" d=\"M197 297m-4 0a4 4 0 1 1 9 0a14 14 0 1 1 -27 0a22 22 0 1 1 45 0\"/></g><g class=\"eyes eyes-pout\"><ellipse cx=\"197\" cy=\"297\" rx=\"39\" ry=\"69\" fill=\"#ffffff\"/><path class=\"lnr\" d=\"M167 249l54 27\"/><ellipse class=\"inkr\" cx=\"197\" cy=\"309\" rx=\"16\" ry=\"33\"/></g><ellipse class=\"pet-cheek\" cx=\"203\" cy=\"378\" rx=\"26\" ry=\"13\"/><path class=\"mouth mouth-open\" d=\"M137 372q13 24 26 0z\" style=\"stroke-width:10\"/><ellipse class=\"mouth mouth-o inkr\" cx=\"150\" cy=\"378\" rx=\"6\" ry=\"8\"/><path class=\"mouth mouth-wave lnr\" d=\"M133 378q6 -7 11 0t11 0t11 0\"/><path class=\"mouth mouth-pout lnr\" d=\"M140 382q10 -11 20 0\"/><g class=\"mouth mouth-tongue\"><path class=\"tongue\" d=\"M141 378q-3 28 11 29q14 1 11 -29z\" style=\"stroke-width:10\"/></g><ellipse class=\"mouth mouth-yawn\" cx=\"150\" cy=\"382\" rx=\"11\" ry=\"15\" style=\"stroke-width:9\"/></g></g></g></g></svg>", "width": 70, "ratio": 0.594059405940594, "chin": 0.9433333333333334, "pivot": [300, 418]}, {"id": "DOG"}, {"id": "tomato", "svg": "<svg class=\"pet-svg\" viewBox=\"394 253 575 470\"><g class=\"dog\" style=\"transform-origin:680px 723px\"><g transform=\"translate(351.5 176.1) scale(0.8077)\"><g class=\"pp p-pawL\" style=\"transform-origin:320px 560px\"><path d=\"M305 613C292 610 284 604 276 592C267 577 264 564 264 542C265 510 270 504 298 503C311 502 324 504 331 507C336 509 346 519 350 524C356 535 357 538 360 547C365 560 365 575 360 586C357 594 347 606 341 609C330 615 317 616 305 613Z\" fill=\"#c66667\"/><path class=\"ink-flat\" d=\"M287 620C284 619 278 614 272 608C263 599 261 597 260 593C259 591 258 587 257 584C256 582 255 579 255 578C255 577 254 573 253 569C250 560 250 529 253 523C254 521 255 517 255 515C255 513 255 510 256 509L257 506L322 506L388 506L388 510L388 515L382 515C379 515 373 515 370 514C361 513 360 514 363 519C365 521 366 523 366 523C366 524 367 525 368 527C370 529 371 533 375 550C378 564 377 578 373 590C368 606 362 612 347 620L342 623L317 623C293 623 292 623 287 620ZM329 608C338 606 342 604 348 598C361 582 362 559 350 534C345 524 337 515 331 511C322 507 291 506 280 510C273 512 270 520 269 542C268 563 272 576 281 590C286 598 289 601 296 604C305 610 318 611 329 608Z\"/></g></g><g transform=\"translate(1018.5 176.1) scale(-1 1) scale(0.8077)\"><g class=\"pp p-pawR\" style=\"transform-origin:320px 560px\"><path d=\"M305 613C292 610 284 604 276 592C267 577 264 564 264 542C265 510 270 504 298 503C311 502 324 504 331 507C336 509 346 519 350 524C356 535 357 538 360 547C365 560 365 575 360 586C357 594 347 606 341 609C330 615 317 616 305 613Z\" fill=\"#c66667\"/><path class=\"ink-flat\" d=\"M287 620C284 619 278 614 272 608C263 599 261 597 260 593C259 591 258 587 257 584C256 582 255 579 255 578C255 577 254 573 253 569C250 560 250 529 253 523C254 521 255 517 255 515C255 513 255 510 256 509L257 506L322 506L388 506L388 510L388 515L382 515C379 515 373 515 370 514C361 513 360 514 363 519C365 521 366 523 366 523C366 524 367 525 368 527C370 529 371 533 375 550C378 564 377 578 373 590C368 606 362 612 347 620L342 623L317 623C293 623 292 623 287 620ZM329 608C338 606 342 604 348 598C361 582 362 559 350 534C345 524 337 515 331 511C322 507 291 506 280 510C273 512 270 520 269 542C268 563 272 576 281 590C286 598 289 601 296 604C305 610 318 611 329 608Z\"/></g></g><g class=\"pet-tilt\"><g class=\"pp p-head\" style=\"transform-origin:680px 632px\"><image href=\"assets/pets/tomato.png\" x=\"404\" y=\"263\" width=\"555\" height=\"376\" preserveAspectRatio=\"none\"/><g class=\"pet-face\" style=\"--lw:10px\"><g class=\"eyes eyes-happy\"><ellipse cx=\"592\" cy=\"542\" rx=\"44\" ry=\"55\" fill=\"#c66667\"/><path class=\"lnr\" d=\"M557 554q35 -53 70 0\"/><ellipse cx=\"761\" cy=\"550\" rx=\"43\" ry=\"54\" fill=\"#c66667\"/><path class=\"lnr\" d=\"M727 562q34 -52 68 0\"/></g><g class=\"wink wink-L\"><ellipse cx=\"592\" cy=\"542\" rx=\"44\" ry=\"55\" fill=\"#c66667\"/><path class=\"lnr\" d=\"M557 554q35 -53 70 0\"/></g><g class=\"wink wink-R\"><ellipse cx=\"761\" cy=\"550\" rx=\"43\" ry=\"54\" fill=\"#c66667\"/><path class=\"lnr\" d=\"M727 562q34 -52 68 0\"/></g><g class=\"eyes eyes-closed\"><ellipse cx=\"592\" cy=\"542\" rx=\"44\" ry=\"55\" fill=\"#c66667\"/><path class=\"lnr\" d=\"M555 542q37 26 74 0\"/><ellipse cx=\"761\" cy=\"550\" rx=\"43\" ry=\"54\" fill=\"#c66667\"/><path class=\"lnr\" d=\"M725 550q36 26 72 0\"/></g><g class=\"eyes eyes-star\"><ellipse cx=\"592\" cy=\"542\" rx=\"44\" ry=\"55\" fill=\"#c66667\"/><polygon class=\"star\" points=\"592.0,501.3 602.8,527.2 630.7,529.4 609.4,547.7 615.9,574.9 592.0,560.3 568.1,574.9 574.6,547.7 553.3,529.4 581.2,527.2\"/><ellipse cx=\"761\" cy=\"550\" rx=\"43\" ry=\"54\" fill=\"#c66667\"/><polygon class=\"star\" points=\"761.0,510.4 771.5,535.6 798.7,537.8 777.9,555.5 784.3,582.0 761.0,567.8 737.7,582.0 744.1,555.5 723.3,537.8 750.5,535.6\"/></g><g class=\"eyes eyes-dizzy\"><ellipse cx=\"592\" cy=\"542\" rx=\"44\" ry=\"55\" fill=\"#c66667\"/><path class=\"lnr\" d=\"M592 542m-6 0a6 6 0 1 1 11 0a17 17 0 1 1 -33 0a28 28 0 1 1 56 0\"/><ellipse cx=\"761\" cy=\"550\" rx=\"43\" ry=\"54\" fill=\"#c66667\"/><path class=\"lnr\" d=\"M761 550m-5 0a5 5 0 1 1 11 0a16 16 0 1 1 -32 0a27 27 0 1 1 54 0\"/></g><g class=\"eyes eyes-pout\"><ellipse cx=\"592\" cy=\"542\" rx=\"44\" ry=\"55\" fill=\"#c66667\"/><path class=\"lnr\" d=\"M555 504l67 22\"/><ellipse class=\"inkr\" cx=\"592\" cy=\"552\" rx=\"20\" ry=\"26\"/><ellipse cx=\"761\" cy=\"550\" rx=\"43\" ry=\"54\" fill=\"#c66667\"/><path class=\"lnr\" d=\"M797 512l-65 21\"/><ellipse class=\"inkr\" cx=\"761\" cy=\"559\" rx=\"20\" ry=\"26\"/></g><ellipse class=\"pet-cheek\" cx=\"592\" cy=\"606\" rx=\"31\" ry=\"16\"/><ellipse class=\"pet-cheek\" cx=\"761\" cy=\"613\" rx=\"31\" ry=\"15\"/><path class=\"mouth mouth-open\" d=\"M680 608q10 19 20 0z\" style=\"stroke-width:8\"/><ellipse class=\"mouth mouth-o inkr\" cx=\"690\" cy=\"612\" rx=\"5\" ry=\"6\"/><path class=\"mouth mouth-wave lnr\" d=\"M677 612q4 -6 9 0t9 0t9 0\"/><path class=\"mouth mouth-pout lnr\" d=\"M682 615q8 -9 16 0\"/><g class=\"mouth mouth-tongue\"><path class=\"tongue\" d=\"M683 612q-2 21 9 22q11 1 9 -22z\" style=\"stroke-width:8\"/></g><ellipse class=\"mouth mouth-yawn\" cx=\"690\" cy=\"615\" rx=\"9\" ry=\"11\" style=\"stroke-width:7\"/></g></g></g></g></svg>", "width": 66, "ratio": 0.8173913043478261, "chin": 0.8063829787234043, "pivot": [680, 632]}, {"id": "monkey", "svg": "<svg class=\"pet-svg\" viewBox=\"-90 -5 820 720\"><g class=\"dog\" style=\"transform-origin:300px 715px\"><g transform=\"translate(-142.3 13.8) scale(1.0385)\"><g class=\"pp p-pawL\" style=\"transform-origin:320px 560px\"><path d=\"M305 613C292 610 284 604 276 592C267 577 264 564 264 542C265 510 270 504 298 503C311 502 324 504 331 507C336 509 346 519 350 524C356 535 357 538 360 547C365 560 365 575 360 586C357 594 347 606 341 609C330 615 317 616 305 613Z\" fill=\"#876559\"/><path class=\"ink-flat\" d=\"M287 620C284 619 278 614 272 608C263 599 261 597 260 593C259 591 258 587 257 584C256 582 255 579 255 578C255 577 254 573 253 569C250 560 250 529 253 523C254 521 255 517 255 515C255 513 255 510 256 509L257 506L322 506L388 506L388 510L388 515L382 515C379 515 373 515 370 514C361 513 360 514 363 519C365 521 366 523 366 523C366 524 367 525 368 527C370 529 371 533 375 550C378 564 377 578 373 590C368 606 362 612 347 620L342 623L317 623C293 623 292 623 287 620ZM329 608C338 606 342 604 348 598C361 582 362 559 350 534C345 524 337 515 331 511C322 507 291 506 280 510C273 512 270 520 269 542C268 563 272 576 281 590C286 598 289 601 296 604C305 610 318 611 329 608Z\"/></g></g><g transform=\"translate(727.3 13.8) scale(-1 1) scale(1.0385)\"><g class=\"pp p-pawR\" style=\"transform-origin:320px 560px\"><path d=\"M305 613C292 610 284 604 276 592C267 577 264 564 264 542C265 510 270 504 298 503C311 502 324 504 331 507C336 509 346 519 350 524C356 535 357 538 360 547C365 560 365 575 360 586C357 594 347 606 341 609C330 615 317 616 305 613Z\" fill=\"#876559\"/><path class=\"ink-flat\" d=\"M287 620C284 619 278 614 272 608C263 599 261 597 260 593C259 591 258 587 257 584C256 582 255 579 255 578C255 577 254 573 253 569C250 560 250 529 253 523C254 521 255 517 255 515C255 513 255 510 256 509L257 506L322 506L388 506L388 510L388 515L382 515C379 515 373 515 370 514C361 513 360 514 363 519C365 521 366 523 366 523C366 524 367 525 368 527C370 529 371 533 375 550C378 564 377 578 373 590C368 606 362 612 347 620L342 623L317 623C293 623 292 623 287 620ZM329 608C338 606 342 604 348 598C361 582 362 559 350 534C345 524 337 515 331 511C322 507 291 506 280 510C273 512 270 520 269 542C268 563 272 576 281 590C286 598 289 601 296 604C305 610 318 611 329 608Z\"/></g></g><g class=\"pet-tilt\"><g class=\"pp p-head\" style=\"transform-origin:300px 600px\"><image href=\"assets/pets/monkey-ear.png\" x=\"-80\" y=\"300\" width=\"132\" height=\"267\" preserveAspectRatio=\"none\"/><image href=\"assets/pets/monkey.png\" x=\"48\" y=\"3\" width=\"672\" height=\"602\" preserveAspectRatio=\"none\"/><g class=\"pet-face\" style=\"--lw:18px\"><g class=\"eyes eyes-happy\"><ellipse cx=\"172\" cy=\"471\" rx=\"57\" ry=\"76\" fill=\"#e3d0ca\"/><path class=\"lnr\" d=\"M130 487q42 -69 84 0\"/><ellipse cx=\"407\" cy=\"475\" rx=\"57\" ry=\"76\" fill=\"#e3d0ca\"/><path class=\"lnr\" d=\"M365 491q42 -69 84 0\"/></g><g class=\"wink wink-L\"><ellipse cx=\"172\" cy=\"471\" rx=\"57\" ry=\"76\" fill=\"#e3d0ca\"/><path class=\"lnr\" d=\"M130 487q42 -69 84 0\"/></g><g class=\"wink wink-R\"><ellipse cx=\"407\" cy=\"475\" rx=\"57\" ry=\"76\" fill=\"#e3d0ca\"/><path class=\"lnr\" d=\"M365 491q42 -69 84 0\"/></g><g class=\"eyes eyes-closed\"><ellipse cx=\"172\" cy=\"471\" rx=\"57\" ry=\"76\" fill=\"#e3d0ca\"/><path class=\"lnr\" d=\"M128 471q44 35 88 0\"/><ellipse cx=\"407\" cy=\"475\" rx=\"57\" ry=\"76\" fill=\"#e3d0ca\"/><path class=\"lnr\" d=\"M363 475q44 35 88 0\"/></g><g class=\"eyes eyes-star\"><ellipse cx=\"172\" cy=\"471\" rx=\"57\" ry=\"76\" fill=\"#e3d0ca\"/><polygon class=\"star\" points=\"172.0,422.6 184.8,453.4 218.0,456.0 192.7,477.7 200.4,510.2 172.0,492.8 143.6,510.2 151.3,477.7 126.0,456.0 159.2,453.4\"/><ellipse cx=\"407\" cy=\"475\" rx=\"57\" ry=\"76\" fill=\"#e3d0ca\"/><polygon class=\"star\" points=\"407.0,426.6 419.8,457.4 453.0,460.0 427.7,481.7 435.4,514.2 407.0,496.8 378.6,514.2 386.3,481.7 361.0,460.0 394.2,457.4\"/></g><g class=\"eyes eyes-dizzy\"><ellipse cx=\"172\" cy=\"471\" rx=\"57\" ry=\"76\" fill=\"#e3d0ca\"/><path class=\"lnr\" d=\"M172 471m-7 0a7 7 0 1 1 13 0a20 20 0 1 1 -40 0a33 33 0 1 1 66 0\"/><ellipse cx=\"407\" cy=\"475\" rx=\"57\" ry=\"76\" fill=\"#e3d0ca\"/><path class=\"lnr\" d=\"M407 475m-7 0a7 7 0 1 1 13 0a20 20 0 1 1 -40 0a33 33 0 1 1 66 0\"/></g><g class=\"eyes eyes-pout\"><ellipse cx=\"172\" cy=\"471\" rx=\"57\" ry=\"76\" fill=\"#e3d0ca\"/><path class=\"lnr\" d=\"M128 421l79 28\"/><ellipse class=\"inkr\" cx=\"172\" cy=\"484\" rx=\"24\" ry=\"35\"/><ellipse cx=\"407\" cy=\"475\" rx=\"57\" ry=\"76\" fill=\"#e3d0ca\"/><path class=\"lnr\" d=\"M451 425l-79 28\"/><ellipse class=\"inkr\" cx=\"407\" cy=\"488\" rx=\"24\" ry=\"35\"/></g><ellipse class=\"pet-cheek\" cx=\"172\" cy=\"563\" rx=\"37\" ry=\"18\"/><ellipse class=\"pet-cheek\" cx=\"407\" cy=\"567\" rx=\"37\" ry=\"18\"/><path class=\"mouth mouth-open\" d=\"M264 557q18 33 36 0z\" style=\"stroke-width:14\"/><ellipse class=\"mouth mouth-o inkr\" cx=\"282\" cy=\"565\" rx=\"9\" ry=\"12\"/><path class=\"mouth mouth-wave lnr\" d=\"M259 565q8 -10 15 0t15 0t15 0\"/><path class=\"mouth mouth-pout lnr\" d=\"M268 570q14 -15 28 0\"/><g class=\"mouth mouth-tongue\"><path class=\"tongue\" d=\"M269 565q-4 39 15 40q19 1 15 -40z\" style=\"stroke-width:14\"/></g><ellipse class=\"mouth mouth-yawn\" cx=\"282\" cy=\"570\" rx=\"15\" ry=\"21\" style=\"stroke-width:13\"/></g></g></g></g></svg>", "width": 70, "ratio": 0.8780487804878049, "chin": 0.8402777777777778, "pivot": [300, 600]}, {"id": "fox", "svg": "<svg class=\"pet-svg\" viewBox=\"90 159 810 600\"><g class=\"dog\" style=\"transform-origin:360px 759px\"><g transform=\"translate(-94.6 34.1) scale(1.0769)\"><g class=\"pp p-pawL\" style=\"transform-origin:320px 560px\"><path d=\"M305 613C292 610 284 604 276 592C267 577 264 564 264 542C265 510 270 504 298 503C311 502 324 504 331 507C336 509 346 519 350 524C356 535 357 538 360 547C365 560 365 575 360 586C357 594 347 606 341 609C330 615 317 616 305 613Z\" fill=\"#e9f1f4\"/><path class=\"ink-flat\" d=\"M287 620C284 619 278 614 272 608C263 599 261 597 260 593C259 591 258 587 257 584C256 582 255 579 255 578C255 577 254 573 253 569C250 560 250 529 253 523C254 521 255 517 255 515C255 513 255 510 256 509L257 506L322 506L388 506L388 510L388 515L382 515C379 515 373 515 370 514C361 513 360 514 363 519C365 521 366 523 366 523C366 524 367 525 368 527C370 529 371 533 375 550C378 564 377 578 373 590C368 606 362 612 347 620L342 623L317 623C293 623 292 623 287 620ZM329 608C338 606 342 604 348 598C361 582 362 559 350 534C345 524 337 515 331 511C322 507 291 506 280 510C273 512 270 520 269 542C268 563 272 576 281 590C286 598 289 601 296 604C305 610 318 611 329 608Z\"/></g></g><g transform=\"translate(814.6 34.1) scale(-1 1) scale(1.0769)\"><g class=\"pp p-pawR\" style=\"transform-origin:320px 560px\"><path d=\"M305 613C292 610 284 604 276 592C267 577 264 564 264 542C265 510 270 504 298 503C311 502 324 504 331 507C336 509 346 519 350 524C356 535 357 538 360 547C365 560 365 575 360 586C357 594 347 606 341 609C330 615 317 616 305 613Z\" fill=\"#e9f1f4\"/><path class=\"ink-flat\" d=\"M287 620C284 619 278 614 272 608C263 599 261 597 260 593C259 591 258 587 257 584C256 582 255 579 255 578C255 577 254 573 253 569C250 560 250 529 253 523C254 521 255 517 255 515C255 513 255 510 256 509L257 506L322 506L388 506L388 510L388 515L382 515C379 515 373 515 370 514C361 513 360 514 363 519C365 521 366 523 366 523C366 524 367 525 368 527C370 529 371 533 375 550C378 564 377 578 373 590C368 606 362 612 347 620L342 623L317 623C293 623 292 623 287 620ZM329 608C338 606 342 604 348 598C361 582 362 559 350 534C345 524 337 515 331 511C322 507 291 506 280 510C273 512 270 520 269 542C268 563 272 576 281 590C286 598 289 601 296 604C305 610 318 611 329 608Z\"/></g></g><g class=\"pet-tilt\"><g class=\"pp p-head\" style=\"transform-origin:360px 642px\"><g class=\"tail-r\"><g class=\"p-tail\" style=\"transform-origin:700px 645px\"><image href=\"assets/pets/fox-tail.png\" x=\"628\" y=\"320\" width=\"268\" height=\"326\" preserveAspectRatio=\"none\"/></g></g><g class=\"tail-l\"><g class=\"p-tail\" style=\"transform-origin:95px 645px\"><image href=\"assets/pets/fox-tail-l.png\" x=\"-101\" y=\"320\" width=\"268\" height=\"326\" preserveAspectRatio=\"none\"/></g></g><image href=\"assets/pets/fox-v3.png\" x=\"99\" y=\"171\" width=\"597\" height=\"473\" preserveAspectRatio=\"none\"/><g class=\"pet-face\" style=\"--lw:18px\"><g class=\"eyes eyes-happy\"><ellipse cx=\"236\" cy=\"504\" rx=\"66\" ry=\"82\" fill=\"#e9f1f4\"/><path class=\"lnr\" d=\"M186 521q50 -76 101 0\"/><ellipse cx=\"475\" cy=\"510\" rx=\"68\" ry=\"79\" fill=\"#e9f1f4\"/><path class=\"lnr\" d=\"M423 526q52 -73 104 0\"/></g><g class=\"wink wink-L\"><ellipse cx=\"236\" cy=\"504\" rx=\"66\" ry=\"82\" fill=\"#e9f1f4\"/><path class=\"lnr\" d=\"M186 521q50 -76 101 0\"/></g><g class=\"wink wink-R\"><ellipse cx=\"475\" cy=\"510\" rx=\"68\" ry=\"79\" fill=\"#e9f1f4\"/><path class=\"lnr\" d=\"M423 526q52 -73 104 0\"/></g><g class=\"eyes eyes-closed\"><ellipse cx=\"236\" cy=\"504\" rx=\"66\" ry=\"82\" fill=\"#e9f1f4\"/><path class=\"lnr\" d=\"M183 504q53 38 106 0\"/><ellipse cx=\"475\" cy=\"510\" rx=\"68\" ry=\"79\" fill=\"#e9f1f4\"/><path class=\"lnr\" d=\"M420 510q55 36 110 0\"/></g><g class=\"eyes eyes-star\"><ellipse cx=\"236\" cy=\"504\" rx=\"66\" ry=\"82\" fill=\"#e9f1f4\"/><polygon class=\"star\" points=\"236.0,445.7 251.4,482.8 291.4,486.0 261.0,512.1 270.3,551.2 236.0,530.2 201.7,551.2 211.0,512.1 180.6,486.0 220.6,482.8\"/><ellipse cx=\"475\" cy=\"510\" rx=\"68\" ry=\"79\" fill=\"#e9f1f4\"/><polygon class=\"star\" points=\"475.0,449.5 491.0,488.0 532.5,491.3 500.9,518.4 510.6,558.9 475.0,537.2 439.4,558.9 449.1,518.4 417.5,491.3 459.0,488.0\"/></g><g class=\"eyes eyes-dizzy\"><ellipse cx=\"236\" cy=\"504\" rx=\"66\" ry=\"82\" fill=\"#e9f1f4\"/><path class=\"lnr\" d=\"M236 504m-8 0a8 8 0 1 1 16 0a24 24 0 1 1 -48 0a40 40 0 1 1 80 0\"/><ellipse cx=\"475\" cy=\"510\" rx=\"68\" ry=\"79\" fill=\"#e9f1f4\"/><path class=\"lnr\" d=\"M475 510m-8 0a8 8 0 1 1 16 0a25 25 0 1 1 -50 0a41 41 0 1 1 82 0\"/></g><g class=\"eyes eyes-pout\"><ellipse cx=\"236\" cy=\"504\" rx=\"66\" ry=\"82\" fill=\"#e9f1f4\"/><path class=\"lnr\" d=\"M183 449l95 31\"/><ellipse class=\"inkr\" cx=\"236\" cy=\"518\" rx=\"29\" ry=\"38\"/><ellipse cx=\"475\" cy=\"510\" rx=\"68\" ry=\"79\" fill=\"#e9f1f4\"/><path class=\"lnr\" d=\"M530 457l-99 30\"/><ellipse class=\"inkr\" cx=\"475\" cy=\"523\" rx=\"30\" ry=\"36\"/></g><ellipse class=\"pet-cheek\" cx=\"236\" cy=\"602\" rx=\"45\" ry=\"22\"/><ellipse class=\"pet-cheek\" cx=\"475\" cy=\"605\" rx=\"47\" ry=\"23\"/><path class=\"mouth mouth-open\" d=\"M312 602q18 33 36 0z\" style=\"stroke-width:14\"/><ellipse class=\"mouth mouth-o inkr\" cx=\"330\" cy=\"610\" rx=\"9\" ry=\"12\"/><path class=\"mouth mouth-wave lnr\" d=\"M307 610q8 -10 15 0t15 0t15 0\"/><path class=\"mouth mouth-pout lnr\" d=\"M316 615q14 -15 28 0\"/><g class=\"mouth mouth-tongue\"><path class=\"tongue\" d=\"M317 610q-4 39 15 40q19 1 15 -40z\" style=\"stroke-width:14\"/></g><ellipse class=\"mouth mouth-yawn\" cx=\"330\" cy=\"615\" rx=\"15\" ry=\"21\" style=\"stroke-width:13\"/></g></g></g></g></svg>", "width": 76, "ratio": 0.7407407407407407, "chin": 0.805, "pivot": [360, 642]}, {"id": "wolf", "svg": "<svg class=\"pet-svg\" viewBox=\"996 78 560 600\"><g class=\"dog\" style=\"transform-origin:1280px 678px\"><g transform=\"translate(892.3 13.2) scale(0.9615)\"><g class=\"pp p-pawL\" style=\"transform-origin:320px 560px\"><path d=\"M305 613C292 610 284 604 276 592C267 577 264 564 264 542C265 510 270 504 298 503C311 502 324 504 331 507C336 509 346 519 350 524C356 535 357 538 360 547C365 560 365 575 360 586C357 594 347 606 341 609C330 615 317 616 305 613Z\" fill=\"#9e9fa3\"/><path class=\"ink-flat\" d=\"M287 620C284 619 278 614 272 608C263 599 261 597 260 593C259 591 258 587 257 584C256 582 255 579 255 578C255 577 254 573 253 569C250 560 250 529 253 523C254 521 255 517 255 515C255 513 255 510 256 509L257 506L322 506L388 506L388 510L388 515L382 515C379 515 373 515 370 514C361 513 360 514 363 519C365 521 366 523 366 523C366 524 367 525 368 527C370 529 371 533 375 550C378 564 377 578 373 590C368 606 362 612 347 620L342 623L317 623C293 623 292 623 287 620ZM329 608C338 606 342 604 348 598C361 582 362 559 350 534C345 524 337 515 331 511C322 507 291 506 280 510C273 512 270 520 269 542C268 563 272 576 281 590C286 598 289 601 296 604C305 610 318 611 329 608Z\"/></g></g><g transform=\"translate(1687.7 13.2) scale(-1 1) scale(0.9615)\"><g class=\"pp p-pawR\" style=\"transform-origin:320px 560px\"><path d=\"M305 613C292 610 284 604 276 592C267 577 264 564 264 542C265 510 270 504 298 503C311 502 324 504 331 507C336 509 346 519 350 524C356 535 357 538 360 547C365 560 365 575 360 586C357 594 347 606 341 609C330 615 317 616 305 613Z\" fill=\"#9e9fa3\"/><path class=\"ink-flat\" d=\"M287 620C284 619 278 614 272 608C263 599 261 597 260 593C259 591 258 587 257 584C256 582 255 579 255 578C255 577 254 573 253 569C250 560 250 529 253 523C254 521 255 517 255 515C255 513 255 510 256 509L257 506L322 506L388 506L388 510L388 515L382 515C379 515 373 515 370 514C361 513 360 514 363 519C365 521 366 523 366 523C366 524 367 525 368 527C370 529 371 533 375 550C378 564 377 578 373 590C368 606 362 612 347 620L342 623L317 623C293 623 292 623 287 620ZM329 608C338 606 342 604 348 598C361 582 362 559 350 534C345 524 337 515 331 511C322 507 291 506 280 510C273 512 270 520 269 542C268 563 272 576 281 590C286 598 289 601 296 604C305 610 318 611 329 608Z\"/></g></g><g class=\"pet-tilt\"><g class=\"pp p-head\" style=\"transform-origin:1280px 556px\"><image href=\"assets/pets/wolf.png\" x=\"1006\" y=\"88\" width=\"540\" height=\"477\" preserveAspectRatio=\"none\"/><g class=\"pet-face\" style=\"--lw:16px\"><g class=\"eyes eyes-happy\"><ellipse cx=\"1254\" cy=\"423\" rx=\"60\" ry=\"68\" fill=\"#a5a6aa\"/><path class=\"lnr\" d=\"M1207 437q47 -63 93 0\"/></g><g class=\"wink wink-L\"><ellipse cx=\"1254\" cy=\"423\" rx=\"60\" ry=\"68\" fill=\"#a5a6aa\"/><path class=\"lnr\" d=\"M1207 437q47 -63 93 0\"/></g><g class=\"eyes eyes-closed\"><ellipse cx=\"1254\" cy=\"423\" rx=\"60\" ry=\"68\" fill=\"#a5a6aa\"/><path class=\"lnr\" d=\"M1205 423q49 31 98 0\"/></g><g class=\"eyes eyes-star\"><ellipse cx=\"1254\" cy=\"423\" rx=\"60\" ry=\"68\" fill=\"#a5a6aa\"/><polygon class=\"star\" points=\"1254.0,369.1 1268.3,403.4 1305.3,406.3 1277.1,430.5 1285.7,466.6 1254.0,447.3 1222.3,466.6 1230.9,430.5 1202.7,406.3 1239.7,403.4\"/></g><g class=\"eyes eyes-dizzy\"><ellipse cx=\"1254\" cy=\"423\" rx=\"60\" ry=\"68\" fill=\"#a5a6aa\"/><path class=\"lnr\" d=\"M1254 423m-7 0a7 7 0 1 1 15 0a22 22 0 1 1 -44 0a37 37 0 1 1 74 0\"/></g><g class=\"eyes eyes-pout\"><ellipse cx=\"1254\" cy=\"423\" rx=\"60\" ry=\"68\" fill=\"#a5a6aa\"/><path class=\"lnr\" d=\"M1205 377l88 26\"/><ellipse class=\"inkr\" cx=\"1254\" cy=\"434\" rx=\"27\" ry=\"31\"/></g><ellipse class=\"pet-cheek\" cx=\"1264\" cy=\"506\" rx=\"42\" ry=\"21\"/><path class=\"mouth mouth-open\" d=\"M1069 505q16 30 32 0z\" style=\"stroke-width:13\"/><ellipse class=\"mouth mouth-o inkr\" cx=\"1085\" cy=\"512\" rx=\"8\" ry=\"10\"/><path class=\"mouth mouth-wave lnr\" d=\"M1064 512q7 -9 14 0t14 0t14 0\"/><path class=\"mouth mouth-pout lnr\" d=\"M1072 517q13 -14 25 0\"/><g class=\"mouth mouth-tongue\"><path class=\"tongue\" d=\"M1074 512q-3 34 14 35q17 1 14 -35z\" style=\"stroke-width:12\"/></g><ellipse class=\"mouth mouth-yawn\" cx=\"1085\" cy=\"517\" rx=\"14\" ry=\"18\" style=\"stroke-width:11\"/></g></g></g></g></svg>", "width": 62, "ratio": 1.0714285714285714, "chin": 0.7966666666666666, "pivot": [1280, 556]}];
+  const GAP = 4;
 
-  const tilt = pet.querySelector('.pet-tilt');
-  let turn = 0;
-  const looks = pet.querySelectorAll('.pet-look');
+  const TRICKS_DOG = ['winkL', 'winkR', 'blep', 'look', 'yawn', 'ear', 'peek', 'wave', 'goofy', 'tilt'];
+  const TRICK_MS = { winkL: 1300, winkR: 1300, blep: 1800, look: 2400, yawn: 2200, ear: 1600, peek: 1700, wave: 1600, goofy: 1800, tilt: 1800 };
 
-  const W = () => pet.offsetWidth || 96;
-  const Hh = () => pet.offsetHeight || 75;
-  let x = innerWidth - 60, y = 48;
   let px = -1, py = -1;               // last pointer position (-1 = none yet)
   let lastMove = -1e9;                // last time the pointer moved
   let lastActivity = performance.now();
   let pointerSpeed = 0, whirl = 0;
-  let mood = 'idle', moodUntil = 0;
-  let clicks = [];
-  let rub = 0, lastRub = -1e9;        // how much the mouse has stroked it
-  // Little things it does on its own while lying there.
-  const TRICKS = ['winkL', 'winkR', 'blep', 'look', 'yawn', 'ear', 'peek', 'wave', 'goofy', 'tilt'];
-  const TRICK_MS = { winkL: 1300, winkR: 1300, blep: 1800, look: 2400, yawn: 2200, ear: 1600, peek: 1700, wave: 1600, goofy: 1800, tilt: 1800 };
-  let trick = '', trickUntil = 0, nextTrick = performance.now() + 2500;
-  let lastTrick = '';
-  let blinkAt = performance.now() + 2500;
 
-  const setMood = (next, ms = 0) => {
-    if (mood !== next) { mood = next; pet.dataset.mood = next; }
-    moodUntil = ms ? performance.now() + ms : 0;
+  const pets = CREW.map((c, i) => {
+    const el = document.createElement('div');
+    const dog = c.id === 'DOG';
+    el.className = dog ? 'pet' : `pet pet-r pet-${c.id}`;
+    el.dataset.mood = 'idle';
+    el.dataset.trick = '';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = (dog ? DOG_SVG : c.svg) + '<div class="pet-zzz"><span>z</span><span>z</span><span>Z</span></div>';
+    if (!dog) { el.style.width = `${c.width}px`; el.style.height = `${(c.width * c.ratio).toFixed(1)}px`; }
+    document.body.appendChild(el);
+    const eyes = dog ? 2 : (el.querySelectorAll('.wink-R').length ? 2 : 1);
+    let tricks = dog ? TRICKS_DOG : ['winkL', 'blep', 'yawn', 'peek', 'wave', 'goofy', 'tilt'];
+    if (!dog && eyes === 2) tricks.push('winkR');
+    if (!el.querySelector('.p-pawL')) tricks = tricks.filter((t) => t !== 'wave');
+    // What it does when the mouse touches it: a different one each time, never the same twice in a row.
+    const touch = ['shy', 'surprised', 'excited', 'winkL', 'blep', 'goofy', 'tilt', 'peek']
+      .filter((t) => ['shy', 'excited'].includes(t) || tricks.includes(t) || (t === 'surprised' && c.id !== 'doglie'));
+    return {
+      mirrors: c.id === 'doglie' || c.id === 'wolf', flip: 1,
+      tailPad: c.id === 'fox' ? (90 - (795 - 896)) / 810 : 0,   // flipped tail: how far it sticks out left of the box
+      el, dog, tricks, touch, touched: '', lastTouch: '', wasNear: false,
+      chin: dog ? .77 : c.chin,
+      pivot: dog ? [430, 665] : c.pivot,
+      tilt: el.querySelector('.pet-tilt'),
+      looks: el.querySelectorAll('.pet-look'),
+      x: 0, y: 0, turn: 0, travel: null, hop: 0, lean: 0,
+      mood: 'idle', moodUntil: 0, clicks: [], rub: 0, lastRub: -1e9,
+      trick: '', trickUntil: 0, lastTrick: '', nextTrick: performance.now() + 1500 + i * 900 + Math.random() * 3000,
+      blinkAt: performance.now() + 1500 + Math.random() * 3000,
+    };
+  });
+
+  const setMood = (p, next, ms = 0) => {
+    if (p.mood !== next) { p.mood = next; p.el.dataset.mood = next; }
+    p.moodUntil = ms ? performance.now() + ms : 0;
   };
-  const locked = (now) => moodUntil && now < moodUntil;
-  const asleep = () => mood === 'sleepy' || mood === 'asleep';
+  const asleep = (p) => p.mood === 'sleepy' || p.mood === 'asleep';
+  const wakeAll = () => pets.forEach((p) => { if (asleep(p)) setMood(p, 'idle'); });
 
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -84,30 +98,30 @@
     const d = px < 0 ? 0 : Math.hypot(e.clientX - px, e.clientY - py);
     pointerSpeed = pointerSpeed * .8 + (d / dt * 1000) * .2;
     px = e.clientX; py = e.clientY;
-    if (e.target.closest && e.target.closest('.pet')) { rub += d; lastRub = now; }
-    if (d > 2) {
-      if (asleep()) setMood('surprised', 800);
-      lastMove = lastActivity = now;
-    }
+    const over = e.target.closest && e.target.closest('.pet');
+    const p = over && pets.find((q) => q.el === over);
+    if (p) { p.rub += d; p.lastRub = now; }
+    if (d > 2) { wakeAll(); lastMove = lastActivity = now; }
   }, { passive: true });
 
-  // On phones a tap anywhere wakes it and it looks that way.
+  // On phones a tap anywhere wakes them and they look that way.
   addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse') return;
     px = e.clientX; py = e.clientY;
-    if (asleep()) setMood('surprised', 800);
+    wakeAll();
     lastMove = lastActivity = performance.now();
   }, { passive: true });
 
-  const burst = (kind, n) => {
+  const burst = (p, kind, n) => {
+    const r0 = p.el.getBoundingClientRect();
     for (let i = 0; i < n; i++) {
       const s = document.createElement('span');
       s.className = 'pet-spark';
       s.textContent = kind === 'heart' ? '♡' : kind === 'puff' ? '💢' : '✦';
       const a = Math.PI * (.55 + Math.random() * .4);
       const r = 34 + Math.random() * 30;
-      s.style.left = `${x}px`;
-      s.style.top = `${y + Hh() * .1}px`;
+      s.style.left = `${r0.left + r0.width / 2}px`;
+      s.style.top = `${r0.top + r0.height * .6}px`;
       s.style.setProperty('--dx', `${Math.cos(a) * r}px`);
       s.style.setProperty('--dy', `${Math.sin(a) * r}px`);
       s.style.animationDelay = `${i * 60}ms`;
@@ -116,83 +130,148 @@
     }
   };
 
-  pet.addEventListener('click', (e) => {
+  pets.forEach((p) => p.el.addEventListener('click', (e) => {
     e.stopPropagation();
     const now = performance.now();
     lastActivity = now;
-    clicks = clicks.filter((t) => now - t < 2200).concat(now);
-    if (clicks.length >= 5) {
-      clicks = [];
-      setMood('pout', 2200);
-      burst('puff', 1);
+    p.clicks = p.clicks.filter((t) => now - t < 2200).concat(now);
+    if (p.clicks.length >= 5) {
+      p.clicks = [];
+      setMood(p, 'pout', 2200);
+      burst(p, 'puff', 1);
     } else {
-      setMood('happy', 1100);
-      burst(Math.random() < .6 ? 'heart' : 'star', 3);
+      setMood(p, 'happy', 1100);
+      burst(p, Math.random() < .6 ? 'heart' : 'star', 3);
     }
-  });
+  }));
 
-  let edge = { top: 0, right: innerWidth, width: innerWidth }, edgeAt = 0;
+  // Where the row sits depends on the page (Wu's layout): left on the aespa page, centred on the
+  // WINTER page, right everywhere else (home, and the fans page when it exists).
+  const ALIGN = { official: 'left', winter: 'center' };
+  let edge = { top: 0, left: 0, width: innerWidth, align: 'right' }, edgeAt = 0, shownPage = null;
   const findEdge = () => {
-    const stage = document.querySelector('.page:not([hidden]) .stage');
+    const page = document.querySelector('.page:not([hidden])');
+    const stage = page && page.querySelector('.stage');
     const r = stage && stage.getBoundingClientRect();
-    return r && r.width ? { top: r.top, right: r.right, width: r.width } : { top: 0, right: innerWidth, width: innerWidth };
+    const align = (page && ALIGN[page.id]) || 'right';
+    return r && r.width ? { top: r.top, left: r.left, width: r.width, align } : { top: 0, left: 0, width: innerWidth, align };
   };
+
+  // When the row's place changes (another page), they don't jump: one after another they hop over,
+  // the one nearest the new spot setting off first.
+  const moveTo = (p, i, tx, ty, now) => {
+    if (!p.placed || calm.matches) { p.x = tx; p.y = ty; p.placed = true; p.travel = null; p.hop = p.lean = 0; return; }
+    const t = p.travel;
+    if (t && Math.hypot(t.tx - tx, t.ty - ty) < 30) { t.tx = tx; t.ty = ty; }
+    else if (!t && Math.hypot(p.x - tx, p.y - ty) < 30) { p.x = tx; p.y = ty; p.hop = p.lean = 0; return; }
+    else {
+      const dist = Math.hypot(tx - p.x, ty - p.y);
+      const goingLeft = tx < p.x;
+      const order = goingLeft ? i : pets.length - 1 - i;
+      p.travel = { fx: p.x, fy: p.y, tx, ty, t0: now + order * 180, dur: Math.min(2800, 1200 + dist * 1.1), hops: Math.max(3, Math.round(dist / 55)) };
+    }
+    const tr = p.travel;
+    const k = Math.max(0, Math.min(1, (now - tr.t0) / tr.dur));
+    const ease = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    p.x = tr.fx + (tr.tx - tr.fx) * ease;
+    p.y = tr.fy + (tr.ty - tr.fy) * ease;
+    const s = Math.abs(Math.sin(k * Math.PI * tr.hops));
+    p.hop = k > 0 && k < 1 ? s * 6 : 0;
+    p.lean = k > 0 && k < 1 ? Math.sign(tr.tx - tr.fx) * 3 * Math.sin(k * Math.PI) : 0;
+    if (k >= 1) { p.x = tr.tx; p.y = tr.ty; p.travel = null; p.hop = p.lean = 0; }
+  };
+
   let last = performance.now();
   const tick = (now) => {
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
-    const w = W(), h = Hh();
-    // It lies on the top edge of the main picture, near its right end, chin on the edge.
-    // When the picture reaches the top of the window there is no room above it, so it rests
-    // just inside instead.
-    if (now > edgeAt) { edge = findEdge(); edgeAt = now + 400; }
-    x = edge.right - w * .5 - Math.max(16, edge.width * .06);
-    // Chin on the edge (77% down the drawing), paws hanging over it onto the picture.
-    const chin = h * .77;
-    y = Math.max(edge.top, chin + 2) - chin + h / 2;
+    const shown = document.querySelector('.page:not([hidden])');
+    if (now > edgeAt || shown !== shownPage) { edge = findEdge(); edgeAt = now + 400; shownPage = shown; }
 
     pointerSpeed *= Math.pow(.02, dt);
     whirl = pointerSpeed > 2600 ? whirl + dt : Math.max(0, whirl - dt * 2);
-    const near = px >= 0 && Math.abs(px - x) < w * .5 && Math.abs(py - y) < h * .5;
-    const close = px >= 0 && Math.hypot(px - x, py - y) < 190;
-    const watching = px >= 0 && now - lastMove < 1500;
+    const dizzy = whirl > .7;
+    if (dizzy) whirl = 0;
     const idleFor = now - lastActivity;
 
-    rub *= Math.pow(.25, dt);
-    if (!locked(now)) {
-      if (whirl > .7) { setMood('dizzy', 1800); whirl = 0; }
-      else if (near && rub > 50 && now - lastRub < 700) setMood('petted', 900);
-      else if (idleFor > 70000) setMood('asleep');
-      else if (idleFor > 40000) setMood('sleepy');
-      else if (near) setMood('shy');
-      else if (close && watching) setMood('excited');
-      else setMood('idle');
-    }
+    // Lay them out in a row along the top edge, ending near its right end. Chins sit on the edge;
+    // when the picture reaches the top of the window there is no room above it, so they rest
+    // just inside instead.
+    // On the aespa page (row on the left) the lying dog and the wolf are mirrored and the fox's
+    // tail moves to its left side.
+    const flipped = edge.align === 'left';
+    const sizes = pets.map((p) => [p.el.offsetWidth || 68, p.el.offsetHeight || 53]);
+    const pads = pets.map((p, i) => (flipped ? p.tailPad * sizes[i][0] : 0));   // where it will stand once turned
+    const total = sizes.reduce((s, [w]) => s + w + GAP, -GAP);
+    const margin = Math.max(16, edge.width * .05);
+    let left = edge.align === 'left' ? edge.left + margin
+      : edge.align === 'center' ? edge.left + (edge.width - total) / 2
+      : edge.left + edge.width - margin - total;
+    const maxChin = Math.max(...pets.map((p, i) => p.chin * sizes[i][1]));
+    const line = Math.max(edge.top, maxChin + 2);
 
-    // Every few seconds, while nothing else is going on, do a little trick.
-    if (trick && now > trickUntil) { trick = ''; pet.dataset.trick = ''; nextTrick = now + 2000 + Math.random() * 3500; }
-    if (mood !== 'idle' && trick) { trick = ''; pet.dataset.trick = ''; nextTrick = now + 3000; }
-    if (!trick && mood === 'idle' && now > nextTrick) {
-      do trick = TRICKS[Math.floor(Math.random() * TRICKS.length)]; while (trick === lastTrick);
-      lastTrick = trick;
-      pet.dataset.trick = trick;
-      trickUntil = now + TRICK_MS[trick];
-    }
+    pets.forEach((p, i) => {
+      const [w, h] = sizes[i];
+      // The fox's flipped tail sits left of its box and leaves the right of the box empty, so its
+      // box shifts right by that much without taking more room.
+      const tx = left + pads[i] + w / 2; left += w + GAP;
+      const ty = line - p.chin * h + h / 2;
+      moveTo(p, i, tx, ty, now);
+      // Each one turns round only once it has arrived.
+      if (!p.travel && p.el.classList.contains('is-flipped') !== flipped) p.el.classList.toggle('is-flipped', flipped);
+      p.flip = p.el.classList.contains('is-flipped') && p.mirrors ? -1 : 1;
 
-    if (now > blinkAt) {
-      pet.classList.add('is-blinking');
-      setTimeout(() => pet.classList.remove('is-blinking'), 150);
-      blinkAt = now + 2400 + Math.random() * 3200;
-    }
+      // Only the one the mouse is on reacts; the others carry on with their own thing.
+      const near = px >= 0 && Math.abs(px - p.x) < w * .5 && Math.abs(py - p.y) < h * .5;
+      const around = px >= 0 && Math.abs(px - p.x) < w * .9 && Math.abs(py - p.y) < h * .9;
+      if (near && !p.wasNear) {
+        do p.touched = p.touch[Math.floor(Math.random() * p.touch.length)]; while (p.touched === p.lastTouch && p.touch.length > 1);
+        p.lastTouch = p.touched;
+      }
+      if (!near) p.touched = '';
+      p.wasNear = near;
+      const touchMood = ['shy', 'surprised', 'excited'].includes(p.touched) ? p.touched : 'idle';
+      p.rub *= Math.pow(.25, dt);
+      if (!(p.moodUntil && now < p.moodUntil)) {
+        if (dizzy && around) setMood(p, 'dizzy', 1800);
+        else if (near && p.rub > 50 && now - p.lastRub < 700) setMood(p, 'petted', 900);
+        else if (near) setMood(p, touchMood);
+        else if (idleFor > 70000) setMood(p, 'asleep');
+        else if (idleFor > 40000) setMood(p, 'sleepy');
+        else setMood(p, 'idle');
+      }
 
-    // Eyes and head turn toward the pointer.
-    const lx = px < 0 ? 0 : Math.max(-1, Math.min(1, (px - x) / 300));
-    const ly = px < 0 ? 0 : Math.max(-1, Math.min(1, (py - y) / 300));
-    looks.forEach((g) => g.setAttribute('transform', `translate(${(lx * 12).toFixed(1)} ${(ly * 8).toFixed(1)})`));
-    turn += ((asleep() ? 0 : lx * -5) - turn) * Math.min(1, dt * 4);
-    tilt.setAttribute('transform', `rotate(${turn.toFixed(2)} 430 665)`);
+      // Every few seconds, while nothing else is going on, a little trick.
+      // A touch reaction that is a trick (wink, tongue out...) holds while the mouse stays on it.
+      if (p.touched && p.mood === 'idle' && touchMood === 'idle') {
+        if (p.trick !== p.touched) { p.trick = p.touched; p.el.dataset.trick = p.trick; }
+        p.trickUntil = now + 400;
+      }
+      if (p.trick && (now > p.trickUntil || p.mood !== 'idle')) {
+        p.trick = ''; p.el.dataset.trick = '';
+        p.nextTrick = now + 2500 + Math.random() * 5000;
+      }
+      if (!p.trick && p.mood === 'idle' && now > p.nextTrick) {
+        do p.trick = p.tricks[Math.floor(Math.random() * p.tricks.length)]; while (p.trick === p.lastTrick && p.tricks.length > 1);
+        p.lastTrick = p.trick;
+        p.el.dataset.trick = p.trick;
+        p.trickUntil = now + TRICK_MS[p.trick];
+      }
 
-    pet.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(y - h / 2).toFixed(1)}px, 0)`;
+      if (now > p.blinkAt) {
+        p.el.classList.add('is-blinking');
+        setTimeout(() => p.el.classList.remove('is-blinking'), 150);
+        p.blinkAt = now + 2400 + Math.random() * 3600;
+      }
+
+      // Eyes and head turn toward the pointer only on the one being touched.
+      const lx = !near ? 0 : p.flip * Math.max(-1, Math.min(1, (px - p.x) / 300));
+      const ly = !near ? 0 : Math.max(-1, Math.min(1, (py - p.y) / 300));
+      p.looks.forEach((g) => g.setAttribute('transform', `translate(${(lx * 12).toFixed(1)} ${(ly * 8).toFixed(1)})`));
+      p.turn += ((asleep(p) ? 0 : lx * -5) - p.turn) * Math.min(1, dt * 4);
+      p.tilt.setAttribute('transform', `rotate(${p.turn.toFixed(2)} ${p.pivot[0]} ${p.pivot[1]})`);
+      p.el.style.transform = `translate3d(${(p.x - w / 2).toFixed(1)}px, ${(p.y - h / 2 - p.hop).toFixed(1)}px, 0) rotate(${p.lean.toFixed(1)}deg)`;
+    });
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
