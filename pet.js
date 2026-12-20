@@ -168,7 +168,7 @@
       const dist = Math.hypot(tx - p.x, ty - p.y);
       const goingLeft = tx < p.x;
       const order = goingLeft ? i : pets.length - 1 - i;
-      p.travel = { fx: p.x, fy: p.y, tx, ty, t0: now + order * 90, dur: Math.min(1300, 550 + dist * .45), hops: Math.max(2, Math.round(dist / 110)) };
+      p.travel = { fx: p.x, fy: p.y, tx, ty, t0: now + order * 180, dur: Math.min(2800, 1200 + dist * 1.1), hops: Math.max(3, Math.round(dist / 55)) };
     }
     const tr = p.travel;
     const k = Math.max(0, Math.min(1, (now - tr.t0) / tr.dur));
@@ -176,8 +176,8 @@
     p.x = tr.fx + (tr.tx - tr.fx) * ease;
     p.y = tr.fy + (tr.ty - tr.fy) * ease;
     const s = Math.abs(Math.sin(k * Math.PI * tr.hops));
-    p.hop = k > 0 && k < 1 ? s * 16 : 0;
-    p.lean = k > 0 && k < 1 ? Math.sign(tr.tx - tr.fx) * 7 * Math.sin(k * Math.PI) : 0;
+    p.hop = k > 0 && k < 1 ? s * 6 : 0;
+    p.lean = k > 0 && k < 1 ? Math.sign(tr.tx - tr.fx) * 3 * Math.sin(k * Math.PI) : 0;
     if (k >= 1) { p.x = tr.tx; p.y = tr.ty; p.travel = null; p.hop = p.lean = 0; }
   };
 
@@ -200,12 +200,8 @@
     // On the aespa page (row on the left) the lying dog and the wolf are mirrored and the fox's
     // tail moves to its left side.
     const flipped = edge.align === 'left';
-    pets.forEach((p) => {
-      if (p.el.classList.contains('is-flipped') !== flipped) p.el.classList.toggle('is-flipped', flipped);
-      p.flip = flipped && p.mirrors ? -1 : 1;
-    });
     const sizes = pets.map((p) => [p.el.offsetWidth || 68, p.el.offsetHeight || 53]);
-    const pads = pets.map((p, i) => (flipped ? p.tailPad * sizes[i][0] : 0));
+    const pads = pets.map((p, i) => (flipped ? p.tailPad * sizes[i][0] : 0));   // where it will stand once turned
     const total = sizes.reduce((s, [w]) => s + w + GAP, -GAP);
     const margin = Math.max(16, edge.width * .05);
     let left = edge.align === 'left' ? edge.left + margin
@@ -221,6 +217,9 @@
       const tx = left + pads[i] + w / 2; left += w + GAP;
       const ty = line - p.chin * h + h / 2;
       moveTo(p, i, tx, ty, now);
+      // Each one turns round only once it has arrived.
+      if (!p.travel && p.el.classList.contains('is-flipped') !== flipped) p.el.classList.toggle('is-flipped', flipped);
+      p.flip = p.el.classList.contains('is-flipped') && p.mirrors ? -1 : 1;
 
       // Only the one the mouse is on reacts; the others carry on with their own thing.
       const near = px >= 0 && Math.abs(px - p.x) < w * .5 && Math.abs(py - p.y) < h * .5;
