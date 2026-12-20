@@ -362,3 +362,5 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .live-header h1, .live-year h2 { text-shadow: 0 0 2px rgba(150, 128, 205, .55), 0 0 12px #dccfff, 0 0 28px rgba(200, 180, 255, .85); }
 .live-page .back-button { color: var(--ink); text-shadow: 0 0 8px #fff; }
 .live-page::after { background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(246, 236, 250, .14)); }
+/* Wu: the filter bar stays at the top of the list and scrolls away with it, so it never covers the cards. */
+.live-filters { position: relative; top: auto; }
