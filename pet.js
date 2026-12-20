@@ -3,9 +3,10 @@
 // drawing and split into parts: ears, head, paws and eyelids move on their own), then the tomato
 // dog, banana monkey, arctic fox and grey wolf (cut out of Wu's pictures). Each one reacts on its own:
 // idle (with little tricks: wink, tongue out, looking around, yawning...), petted (mouse stroking
-// it: squinty smile), shy (mouse resting on it), excited (mouse moving close by), happy (clicked),
-// pout (clicked 5 times fast), dizzy (mouse whirled around), sleepy / asleep (nothing happening
-// for a while), surprised (woken up).
+// it: squinty smile), touched (only the one under the mouse reacts, a different way each time: shy, surprised,
+// star eyes, wink, tongue out, goofy face, head tilt, peek), happy (clicked),
+// pout (clicked 5 times fast), dizzy (mouse whirled around on it), sleepy / asleep (nothing happening
+// for a while).
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const DOG_SVG = `<svg class="pet-svg" viewBox="40 196 780 610">
@@ -65,8 +66,11 @@
     let tricks = dog ? TRICKS_DOG : ['winkL', 'blep', 'yawn', 'peek', 'wave', 'goofy', 'tilt'];
     if (!dog && eyes === 2) tricks.push('winkR');
     if (!el.querySelector('.p-pawL')) tricks = tricks.filter((t) => t !== 'wave');
+    // What it does when the mouse touches it: a different one each time, never the same twice in a row.
+    const touch = ['shy', 'surprised', 'excited', 'winkL', 'blep', 'goofy', 'tilt', 'peek']
+      .filter((t) => ['shy', 'excited'].includes(t) || tricks.includes(t) || (t === 'surprised' && c.id !== 'doglie'));
     return {
-      el, dog, tricks,
+      el, dog, tricks, touch, touched: '', lastTouch: '', wasNear: false,
       chin: dog ? .77 : c.chin,
       pivot: dog ? [430, 665] : c.pivot,
       tilt: el.querySelector('.pet-tilt'),
@@ -83,7 +87,7 @@
     p.moodUntil = ms ? performance.now() + ms : 0;
   };
   const asleep = (p) => p.mood === 'sleepy' || p.mood === 'asleep';
-  const wakeAll = () => pets.forEach((p) => { if (asleep(p)) setMood(p, 'surprised', 800); });
+  const wakeAll = () => pets.forEach((p) => { if (asleep(p)) setMood(p, 'idle'); });
 
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -156,7 +160,6 @@
     whirl = pointerSpeed > 2600 ? whirl + dt : Math.max(0, whirl - dt * 2);
     const dizzy = whirl > .7;
     if (dizzy) whirl = 0;
-    const watching = px >= 0 && now - lastMove < 1500;
     const idleFor = now - lastActivity;
 
     // Lay them out in a row along the top edge, ending near its right end. Chins sit on the edge;
@@ -173,20 +176,32 @@
       p.x = left + w / 2; left += w + GAP;
       p.y = line - p.chin * h + h / 2;
 
+      // Only the one the mouse is on reacts; the others carry on with their own thing.
       const near = px >= 0 && Math.abs(px - p.x) < w * .5 && Math.abs(py - p.y) < h * .5;
-      const close = px >= 0 && Math.hypot(px - p.x, py - p.y) < 150;
+      const around = px >= 0 && Math.abs(px - p.x) < w * .9 && Math.abs(py - p.y) < h * .9;
+      if (near && !p.wasNear) {
+        do p.touched = p.touch[Math.floor(Math.random() * p.touch.length)]; while (p.touched === p.lastTouch && p.touch.length > 1);
+        p.lastTouch = p.touched;
+      }
+      if (!near) p.touched = '';
+      p.wasNear = near;
+      const touchMood = ['shy', 'surprised', 'excited'].includes(p.touched) ? p.touched : 'idle';
       p.rub *= Math.pow(.25, dt);
       if (!(p.moodUntil && now < p.moodUntil)) {
-        if (dizzy) setMood(p, 'dizzy', 1800);
+        if (dizzy && around) setMood(p, 'dizzy', 1800);
         else if (near && p.rub > 50 && now - p.lastRub < 700) setMood(p, 'petted', 900);
+        else if (near) setMood(p, touchMood);
         else if (idleFor > 70000) setMood(p, 'asleep');
         else if (idleFor > 40000) setMood(p, 'sleepy');
-        else if (near) setMood(p, 'shy');
-        else if (close && watching) setMood(p, 'excited');
         else setMood(p, 'idle');
       }
 
       // Every few seconds, while nothing else is going on, a little trick.
+      // A touch reaction that is a trick (wink, tongue out...) holds while the mouse stays on it.
+      if (p.touched && p.mood === 'idle' && touchMood === 'idle') {
+        if (p.trick !== p.touched) { p.trick = p.touched; p.el.dataset.trick = p.trick; }
+        p.trickUntil = now + 400;
+      }
       if (p.trick && (now > p.trickUntil || p.mood !== 'idle')) {
         p.trick = ''; p.el.dataset.trick = '';
         p.nextTrick = now + 2500 + Math.random() * 5000;
@@ -204,9 +219,9 @@
         p.blinkAt = now + 2400 + Math.random() * 3600;
       }
 
-      // Eyes and head turn toward the pointer.
-      const lx = px < 0 ? 0 : Math.max(-1, Math.min(1, (px - p.x) / 300));
-      const ly = px < 0 ? 0 : Math.max(-1, Math.min(1, (py - p.y) / 300));
+      // Eyes and head turn toward the pointer only on the one being touched.
+      const lx = !near ? 0 : Math.max(-1, Math.min(1, (px - p.x) / 300));
+      const ly = !near ? 0 : Math.max(-1, Math.min(1, (py - p.y) / 300));
       p.looks.forEach((g) => g.setAttribute('transform', `translate(${(lx * 12).toFixed(1)} ${(ly * 8).toFixed(1)})`));
       p.turn += ((asleep(p) ? 0 : lx * -5) - p.turn) * Math.min(1, dt * 4);
       p.tilt.setAttribute('transform', `rotate(${p.turn.toFixed(2)} ${p.pivot[0]} ${p.pivot[1]})`);
