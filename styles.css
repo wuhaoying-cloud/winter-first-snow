@@ -276,3 +276,91 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .live-grid { grid-template-columns: 1fr; gap: 16px; }
   .live-year h2 { font-size: 34px; }
 }
+
+/* LIVE ARCHIVE filter bar: sticks to the top while scrolling. */
+.live-filters { position: sticky; z-index: 3; top: 12px; max-width: 1240px; margin: 0 auto 26px; padding: 12px 16px; display: grid; gap: 8px; border: 1px solid rgba(255, 255, 255, .85); border-radius: 18px; background: rgba(250, 244, 252, .9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 26px rgba(124, 100, 160, .12); }
+.live-filter-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.live-filter-name { flex: none; width: 2.6em; font-size: 13px; letter-spacing: .08em; color: rgba(111, 98, 144, .8); }
+.live-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.live-chip { padding: 4px 12px; border: 1px solid rgba(176, 156, 222, .45); border-radius: 999px; font: inherit; font-size: 13px; line-height: 1.5; color: #6f6290; background: rgba(255, 255, 255, .55); cursor: pointer; transition: background .2s, color .2s, box-shadow .2s, transform .2s; }
+.live-chip:hover, .live-chip:focus-visible { outline: none; transform: translateY(-1px); box-shadow: 0 0 12px rgba(255, 240, 252, .9); }
+.live-chip.is-on { color: #fff; border-color: transparent; background: rgba(150, 128, 205, .88); }
+.live-card[hidden], .live-year[hidden] { display: none; }
+.live-empty { margin: 30px 0; text-align: center; font-size: 15px; color: rgba(111, 98, 144, .8); }
+@media (max-width: 640px) {
+  .live-filters { top: 66px; padding: 10px 12px; border-radius: 14px; }
+  .live-filter-row { align-items: flex-start; }
+  .live-filter-name { padding-top: 4px; }
+  .live-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .live-chips::-webkit-scrollbar { display: none; }
+  .live-chip { flex: none; }
+}
+
+/* STAGE SPOTLIGHT list (behind the second mirror): two tabs, official stages and fan cams. */
+.stage-tabs { display: flex; justify-content: center; gap: 10px; max-width: 1240px; margin: 0 auto 22px; }
+.stage-tab { padding: 9px 26px; border: 1px solid rgba(176, 156, 222, .5); border-radius: 999px; font: inherit; font-size: 16px; letter-spacing: .08em; color: #6f6290; background: rgba(255, 255, 255, .55); cursor: pointer; transition: background .25s, color .25s, box-shadow .25s, transform .25s; }
+.stage-tab small { margin-left: 6px; font-size: 12px; opacity: .8; }
+.stage-tab:hover, .stage-tab:focus-visible { outline: none; transform: translateY(-1px); box-shadow: 0 0 16px rgba(255, 240, 252, .9); }
+.stage-tab.is-on { color: #fff; border-color: transparent; background: rgba(150, 128, 205, .9); box-shadow: 0 6px 20px rgba(150, 120, 200, .3); }
+.stage-block[hidden] { display: none; }
+.stage-cover { aspect-ratio: 16 / 9; }
+.stage-detail { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: rgba(111, 98, 144, .7); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.stage-page .live-filter-name { width: 2.6em; }
+@media (max-width: 640px) { .stage-tab { padding: 8px 18px; font-size: 14px; } .stage-tabs { position: relative; z-index: 4; } }
+
+/* ---------- Frosted-glass look for the LIVE ARCHIVE and STAGE SPOTLIGHT lists ----------
+   Same glass as the buttons in Wu's Framer design: white 20%, blur 20px, a thin warm gold
+   rim (#ebd8a4 at 50%), 12px corners and a soft glow. Chinese text uses LXGW WenKai,
+   English uses the Framer fonts (Gveret Levin, Instrument Serif). */
+.live-page {
+  --glass-bg: rgba(250, 250, 250, .2);
+  --glass-bg-hover: rgba(255, 255, 255, .32);
+  --glass-rim: rgba(235, 216, 164, .5);
+  --glass-blur: blur(20px);
+  --glass-shadow: 0 0 20px rgba(110, 80, 140, .18);
+  --ink: #5a4d7c;
+  --ink-soft: rgba(90, 77, 124, .72);
+  font-family: 'Gveret Levin', 'LXGW WenKai', 'PingFang SC', sans-serif;
+  color: var(--ink);
+}
+.live-page::after { background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(246, 236, 250, .22)); }
+.live-header h1 { color: #fff; text-shadow: 0 0 10px #dccfff, 0 0 28px rgba(220, 207, 255, .9); }
+.live-header p { font-family: 'LXGW WenKai', sans-serif; font-size: 16px; color: var(--ink-soft); text-shadow: 0 0 12px rgba(255, 255, 255, .8); }
+.live-year h2 { color: #fff; border-bottom-color: rgba(235, 216, 164, .55); text-shadow: 0 0 10px #dccfff, 0 0 22px rgba(220, 207, 255, .8); }
+.live-year h2 small { font-family: 'LXGW WenKai', sans-serif; color: var(--ink-soft); text-shadow: none; }
+
+.live-card, .live-filters, .stage-tab, .live-chip, .live-page .back-button {
+  border: 1.5px solid var(--glass-rim);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+.live-card { border-radius: 12px; }
+.live-card:hover, .live-card:focus-visible { background: var(--glass-bg-hover); box-shadow: 0 0 0 1px rgba(255, 255, 255, .6), 0 0 30px rgba(220, 207, 255, .75); }
+.live-cover { border-radius: 10px 10px 0 0; background: rgba(255, 255, 255, .18); }
+.live-badge { font-family: 'Gveret Levin', sans-serif; font-weight: 400; font-size: 14px; letter-spacing: .06em; border: 1px solid var(--glass-rim); background: rgba(255, 255, 255, .25); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); text-shadow: 0 0 8px rgba(120, 90, 170, .6); }
+.live-when { font-family: 'Instrument Serif', 'LXGW WenKai', serif; font-size: 17px; letter-spacing: .03em; color: var(--ink-soft); }
+.live-title { font-family: 'Instrument Serif', 'LXGW WenKai', serif; font-weight: 400; font-size: 25px; line-height: 1.25; letter-spacing: .02em; color: var(--ink); }
+.stage-detail, .live-empty, .live-footnote, .live-filter-name { font-family: 'LXGW WenKai', sans-serif; }
+.live-tag { font-family: 'LXGW WenKai', 'Instrument Serif', sans-serif; font-size: 13px; border: 1px solid var(--glass-rim); border-radius: 12px; background: rgba(255, 255, 255, .22); color: var(--ink-soft); }
+
+.live-filters { border-radius: 12px; background: rgba(250, 250, 250, .28); }
+.live-filter-name { font-size: 14px; color: var(--ink-soft); }
+.live-chip { border-radius: 12px; font-family: 'Gveret Levin', 'LXGW WenKai', sans-serif; font-size: 15px; letter-spacing: .02em; color: var(--ink); box-shadow: none; }
+.live-chip:hover, .live-chip:focus-visible { background: var(--glass-bg-hover); box-shadow: 0 0 14px rgba(220, 207, 255, .8); }
+.live-chip.is-on { color: #fff; border-color: rgba(255, 255, 255, .7); background: rgba(160, 136, 215, .55); text-shadow: 0 0 8px rgba(255, 255, 255, .6); box-shadow: 0 0 16px rgba(200, 180, 255, .7); }
+
+.stage-tab { border-radius: 12px; font-family: 'Gveret Levin', 'LXGW WenKai', sans-serif; font-size: 19px; letter-spacing: .04em; color: var(--ink); }
+.stage-tab:hover, .stage-tab:focus-visible { background: var(--glass-bg-hover); box-shadow: 0 0 22px rgba(220, 207, 255, .85); }
+.stage-tab.is-on { color: #fff; border-color: rgba(255, 255, 255, .75); background: rgba(160, 136, 215, .55); text-shadow: 0 0 10px rgba(255, 255, 255, .7); box-shadow: 0 0 24px rgba(200, 180, 255, .75); }
+.stage-tab small { font-family: 'LXGW WenKai', sans-serif; }
+.live-page .back-button { color: #fff; border-radius: 12px; text-shadow: 0 0 8px rgba(120, 90, 170, .6); }
+/* Gveret Levin's digits read oddly in small sizes, so numbers fall through to Instrument Serif. */
+@font-face { font-family: 'Gveret Letters'; src: url('assets/fonts/gveret-levin-latin.woff2') format('woff2'); font-display: swap; unicode-range: U+0020-002F, U+003A-007E; }
+.live-page, .live-chip, .stage-tab, .live-badge { font-family: 'Gveret Letters', 'Instrument Serif', 'LXGW WenKai', 'PingFang SC', sans-serif; }
+.live-header h1, .live-year h2 { text-shadow: 0 0 2px rgba(150, 128, 205, .55), 0 0 12px #dccfff, 0 0 28px rgba(200, 180, 255, .85); }
+.live-page .back-button { color: var(--ink); text-shadow: 0 0 8px #fff; }
+.live-page::after { background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(246, 236, 250, .14)); }
+/* Wu: the filter bar stays at the top of the list and scrolls away with it, so it never covers the cards. */
+.live-filters { position: relative; top: auto; }

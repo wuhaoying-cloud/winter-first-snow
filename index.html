@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#6f5a72">
   <title>winter studio</title>
   <link rel="preload" href="assets/fonts/gveret-levin-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="wenkai.css">
+  <link rel="stylesheet" href="styles.css?v=glass2">
 </head>
 <body>
   <main class="site-shell">
@@ -61,8 +62,36 @@
           <h1>LIVE ARCHIVE</h1>
           <p>WINTER 的 Weverse 直播存档 · <span id="live-count"></span></p>
         </header>
-        <div id="live-years"></div>
+        <div class="live-filters" role="group" aria-label="筛选直播"></div>
+        <p class="live-empty" hidden>没有符合条件的直播，换个组合试试吧。</p>
+        <div class="live-years"></div>
         <p class="live-footnote">时间均为韩国时间（KST）。锁定的回放可能需要 Weverse Membership 才能观看。</p>
+      </div>
+    </section>
+
+    <section class="page live-page stage-page" id="stage" hidden aria-label="STAGE SPOTLIGHT：WINTER 舞台直拍" style="--page-art: url('assets/winter-b-bg.webp')">
+      <canvas class="snow-canvas live-snow" id="stage-snow" aria-hidden="true"></canvas>
+      <a class="back-button" href="#winter" aria-label="回到镜廊">←</a>
+      <div class="live-scroll" id="stage-scroll">
+        <header class="live-header">
+          <h1>STAGE SPOTLIGHT</h1>
+          <p>WINTER 的舞台直拍 · 从最新往前排</p>
+        </header>
+        <div class="stage-tabs" role="tablist" aria-label="直拍分类">
+          <button class="stage-tab is-on" type="button" role="tab" aria-selected="true" data-kind="official">官方直拍 <small id="stage-count-official"></small></button>
+          <button class="stage-tab" type="button" role="tab" aria-selected="false" data-kind="fan">饭拍 <small id="stage-count-fan"></small></button>
+        </div>
+        <div class="stage-block" id="stage-official">
+          <div class="live-filters" role="group" aria-label="筛选官方直拍"></div>
+          <p class="live-empty" hidden>没有符合条件的直拍，换个组合试试吧。</p>
+          <div class="live-years"></div>
+        </div>
+        <div class="stage-block" id="stage-fan" hidden>
+          <div class="live-filters" role="group" aria-label="筛选饭拍"></div>
+          <p class="live-empty" hidden>没有符合条件的直拍，换个组合试试吧。</p>
+          <div class="live-years"></div>
+        </div>
+        <p class="live-footnote">点卡片会在 YouTube 打开对应视频。</p>
       </div>
     </section>
 
@@ -83,7 +112,8 @@
     <span class="music-title" aria-live="polite"></span>
     <button class="music-next" type="button" aria-label="下一首">⏭︎</button>
   </div>
-  <script src="live-archive.js?v=3"></script>
-  <script src="script.js?v=live3"></script>
+  <script src="live-archive.js?v=8"></script>
+  <script src="stage-archive.js?v=1"></script>
+  <script src="script.js?v=stage2"></script>
 </body>
 </html>
