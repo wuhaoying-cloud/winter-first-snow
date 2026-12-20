@@ -2,8 +2,11 @@ const pages = {
   home: document.querySelector('#home'),
   official: document.querySelector('#official'),
   winter: document.querySelector('#winter'),
-  live: document.querySelector('#live')
+  live: document.querySelector('#live'),
+  stage: document.querySelector('#stage')
 };
+// The list pages and the mirror each one belongs to (scene index on the WINTER page).
+const listPages = { stage: 1, live: 3 };
 let currentPage = null;
 const officialNoise = document.querySelector('.official-noise');
 const winterStage = document.querySelector('#winter-stage');
@@ -28,12 +31,16 @@ function showPage(name) {
   else officialNoise.pause();
 
   if (name === 'live') buildLiveArchive();
-  else pages.live.querySelectorAll('video').forEach(video => video.pause());
+  if (name === 'stage') buildStageArchive();
+  Object.keys(listPages).forEach(key => {
+    if (key !== name) pages[key].querySelectorAll('video').forEach(video => video.pause());
+  });
   liveSnow.set(name === 'live');
+  stageSnow.set(name === 'stage');
 
   if (name === 'winter') {
-    // Coming back from the live list puts you in front of its mirror again.
-    startWinter(previous === 'live' ? scenes.length - 1 : 0);
+    // Coming back from a list puts you in front of its mirror again.
+    startWinter(listPages[previous] ?? 0);
     winterSnow.set(true);
     winterStage.focus({ preventScroll: true });
   } else {
@@ -79,7 +86,7 @@ const scenes = [
   },
   {
     name: 'B', bg: 'assets/winter-b-bg.webp',
-    main: { src: 'assets/winter-b-main.webp', box: [226, 159, 799, 937], frame: [227, 177, 797, 930], label: 'STAGE SPOTLIGHT：出道以来的直拍',
+    main: { src: 'assets/winter-b-main.webp', box: [226, 159, 799, 937], frame: [227, 177, 797, 930], label: 'STAGE SPOTLIGHT：出道以来的直拍', link: '#stage',
       // Fancams played one after another, in order, on a loop.
       glass: { mask: 'assets/winter-b-glass-mask.png', box: [87, 112, 487, 624], videos: [1, 2, 3, 4].map(n => `assets/winter-fancam-${n}.mp4`) } },
     entrance: { src: 'assets/winter-b-entrance.webp', box: [1306, 201, 1862, 635], frame: [1308, 208, 1641, 633], opacity: 1,
@@ -579,184 +586,223 @@ const winterSnow = createSnowfall(winterCanvas, {
 });
 function setSnow(running) { homeSnow.set(running); }
 const liveSnow = createSnowfall(document.querySelector('#live-snow'));
+const stageSnow = createSnowfall(document.querySelector('#stage-snow'));
 
 window.addEventListener('resize', () => {
   if (!pages.home.hidden) homeSnow.resize();
   if (!pages.winter.hidden) winterSnow.resize();
   if (!pages.live.hidden) liveSnow.resize();
+  if (!pages.stage.hidden) stageSnow.resize();
 });
 document.addEventListener('visibilitychange', () => {
   homeSnow.set(!document.hidden && !pages.home.hidden);
   winterSnow.set(!document.hidden && !pages.winter.hidden);
   liveSnow.set(!document.hidden && !pages.live.hidden);
+  stageSnow.set(!document.hidden && !pages.stage.hidden);
 });
 
-/* ---------- LIVE ARCHIVE: the list behind the fourth mirror ----------
-   Cards are grouped by year, newest first: three per row on a computer, one per row on a phone.
-   Each card opens the live on Weverse. */
-let liveBuilt = false;
-const liveClips = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
-  if (isIntersecting && !pages.live.hidden) target.play().catch(() => {});
+/* ---------- Card lists behind the mirrors (LIVE ARCHIVE, STAGE SPOTLIGHT) ----------
+   Cards are grouped by year: three per row on a computer, one per row on a phone. A filter bar on top
+   narrows them down; single-choice rows match one value, multi-choice rows need every chosen tag. */
+const listClips = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
+  if (isIntersecting && !target.closest('.page').hidden) target.play().catch(() => {});
   else target.pause();
 }), { threshold: 0.25 });
 const SNOWFLAKE_SVG = '<svg viewBox="-12 -12 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">'
   + [0, 60, 120].map(a => `<g transform="rotate(${a})"><path d="M0-10V10M-3-7.5 0-5 3-7.5M-3 7.5 0 5 3 7.5"/></g>`).join('')
   + '</g></svg>';
-function buildLiveArchive() {
-  if (liveBuilt) return;
-  liveBuilt = true;
-  document.querySelector('#live-count').textContent = `${LIVE_ARCHIVE.length} 场`;
-  const years = document.querySelector('#live-years');
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// root holds .live-filters, .live-empty and .live-years; count is the element showing "N 场".
+function buildCardList({ root, count, items, unit, makeCard, groups, values }) {
+  const years = root.querySelector('.live-years');
+  const cards = [];
   const byYear = new Map();
-  LIVE_ARCHIVE.forEach(live => {
-    const year = live.date.slice(0, 4);
+  items.forEach(item => {
+    const year = item.date.slice(0, 4);
     if (!byYear.has(year)) byYear.set(year, []);
-    byYear.get(year).push(live);
+    byYear.get(year).push(item);
   });
-  byYear.forEach((lives, year) => {
-    const section = document.createElement('section');
-    section.className = 'live-year';
-    const heading = document.createElement('h2');
-    heading.innerHTML = `<span></span><small></small>`;
-    heading.querySelector('span').textContent = year;
-    heading.querySelector('small').textContent = `${lives.length} 场`;
-    const grid = document.createElement('div');
-    grid.className = 'live-grid';
-    lives.forEach(live => {
-      const card = document.createElement('a');
-      card.className = 'live-card';
-      card.href = live.url;
-      card.target = '_blank';
-      card.rel = 'noopener noreferrer';
-      const no = String(live.no).padStart(2, '0');
-      const cover = document.createElement('div');
-      cover.className = 'live-cover';
-      if (live.cover === 'video') {
-        // A short silent clip that only plays while its card is on screen.
-        const video = document.createElement('video');
-        Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'none', src: `assets/live/${no}.mp4` });
-        video.setAttribute('muted', '');
-        video.setAttribute('aria-hidden', 'true');
-        cover.append(video);
-        liveClips.observe(video);
-      } else if (live.cover) {
-        const img = document.createElement('img');
-        img.src = `assets/live/${no}.webp`;
-        img.alt = '';
-        img.loading = 'lazy';
-        cover.append(img);
-      } else {
-        cover.classList.add('is-placeholder');
-        const mark = document.createElement('span');
-        mark.className = 'live-cover-mark';
-        mark.innerHTML = SNOWFLAKE_SVG;
-        const label = document.createElement('span');
-        label.className = 'live-cover-date';
-        label.textContent = live.date.slice(5).replace('-', '.');
-        cover.append(mark, label);
-      }
-      const badge = document.createElement('span');
-      badge.className = 'live-badge';
-      badge.textContent = 'LIVE';
-      cover.append(badge);
-      const info = document.createElement('div');
-      info.className = 'live-info';
-      const when = document.createElement('p');
-      when.className = 'live-when';
-      when.textContent = `${live.date.replaceAll('-', '.')}  ${live.time}`.trim();
-      const title = document.createElement('h3');
-      title.className = 'live-title';
-      title.textContent = live.title;
-      info.append(when, title);
-      if (live.tag) {
-        const tag = document.createElement('span');
-        tag.className = 'live-tag';
-        tag.textContent = live.tag;
-        info.append(tag);
-      }
-      card.dataset.year = live.date.slice(0, 4);
-      card.dataset.month = String(Number(live.date.slice(5, 7)));
-      card.dataset.outfit = (live.outfit || []).join(' ');
-      card.setAttribute('aria-label', `${live.date} ${live.time} 直播：${live.title}`.replace('  ', ' '));
-      card.append(cover, info);
+  byYear.forEach((list, year) => {
+    const section = el('section', 'live-year');
+    const heading = el('h2');
+    heading.append(el('span', '', year), el('small'));
+    const grid = el('div', 'live-grid');
+    list.forEach(item => {
+      const card = makeCard(item);
+      card.filterValues = values(item);
+      cards.push(card);
       grid.append(card);
     });
     section.append(heading, grid);
     years.append(section);
   });
-  buildLiveFilters();
-}
 
-/* Filter bar: one year, one month, and any number of outfit tags (all must match). */
-const OUTFIT_ORDER = ['白色', '米色', '粉色', '黄色', '棕色', '灰色', '黑色', '蓝色', '绿色',
-  'T恤', '衬衫', '毛衣', '卫衣', '外套', '吊带', '睡衣', '毛领', '帽子', '眼镜'];
-function buildLiveFilters() {
-  const bar = document.querySelector('#live-filters');
-  const filter = { year: '', month: '', outfit: new Set() };
-  const used = new Set(LIVE_ARCHIVE.flatMap(live => live.outfit || []));
-  const groups = [
-    { key: 'year', label: '年份', options: [...new Set(LIVE_ARCHIVE.map(live => live.date.slice(0, 4)))].map(y => [y, y]) },
-    { key: 'month', label: '月份', options: Array.from({ length: 12 }, (_, i) => [String(i + 1), `${i + 1}月`]) },
-    { key: 'outfit', label: '衣服', options: OUTFIT_ORDER.filter(tag => used.has(tag)).map(tag => [tag, tag]) }
-  ];
+  const bar = root.querySelector('.live-filters');
+  const chosen = {};
   groups.forEach(group => {
-    const row = document.createElement('div');
-    row.className = 'live-filter-row';
-    const name = document.createElement('span');
-    name.className = 'live-filter-name';
-    name.textContent = group.label;
-    const chips = document.createElement('div');
-    chips.className = 'live-chips';
-    const all = [['', '全部'], ...group.options].map(([value, text]) => {
-      const chip = document.createElement('button');
+    chosen[group.key] = new Set();
+    const row = el('div', 'live-filter-row');
+    const chips = el('div', 'live-chips');
+    group.chips = [['', '全部'], ...group.options].map(([value, text]) => {
+      const chip = el('button', 'live-chip', text);
       chip.type = 'button';
-      chip.className = 'live-chip';
-      chip.textContent = text;
       chip.dataset.value = value;
       chip.addEventListener('click', () => {
-        if (group.key === 'outfit') {
-          if (!value) filter.outfit.clear();
-          else if (filter.outfit.has(value)) filter.outfit.delete(value);
-          else filter.outfit.add(value);
-        } else {
-          filter[group.key] = filter[group.key] === value ? '' : value;
-        }
+        const set = chosen[group.key];
+        if (!value) set.clear();
+        else if (set.has(value)) set.delete(value);
+        else { if (!group.multi) set.clear(); set.add(value); }
         apply();
       });
       chips.append(chip);
       return chip;
     });
-    group.chips = all;
-    row.append(name, chips);
+    row.append(el('span', 'live-filter-name', group.label), chips);
     bar.append(row);
   });
 
   function apply() {
     groups.forEach(group => group.chips.forEach(chip => {
-      const value = chip.dataset.value;
-      const on = group.key === 'outfit' ? (value ? filter.outfit.has(value) : !filter.outfit.size) : filter[group.key] === value;
+      const set = chosen[group.key];
+      const on = chip.dataset.value ? set.has(chip.dataset.value) : !set.size;
       chip.classList.toggle('is-on', on);
       chip.setAttribute('aria-pressed', String(on));
     }));
+    cards.forEach(card => {
+      card.hidden = !groups.every(group => [...chosen[group.key]].every(value => card.filterValues[group.key].includes(value)));
+    });
     let shown = 0;
-    document.querySelectorAll('.live-year').forEach(section => {
-      let inYear = 0;
-      section.querySelectorAll('.live-card').forEach(card => {
-        const tags = card.dataset.outfit.split(' ');
-        const match = (!filter.year || card.dataset.year === filter.year)
-          && (!filter.month || card.dataset.month === filter.month)
-          && [...filter.outfit].every(tag => tags.includes(tag));
-        card.hidden = !match;
-        if (match) inYear += 1;
-      });
+    years.querySelectorAll('.live-year').forEach(section => {
+      const inYear = section.querySelectorAll('.live-card:not([hidden])').length;
       section.hidden = !inYear;
-      section.querySelector('h2 small').textContent = `${inYear} 场`;
+      section.querySelector('h2 small').textContent = `${inYear} ${unit}`;
       shown += inYear;
     });
-    document.querySelector('#live-count').textContent = shown === LIVE_ARCHIVE.length ? `${shown} 场` : `${shown} / ${LIVE_ARCHIVE.length} 场`;
-    document.querySelector('#live-empty').hidden = shown > 0;
+    count.textContent = shown === items.length ? `${shown} ${unit}` : `${shown} / ${items.length} ${unit}`;
+    root.querySelector('.live-empty').hidden = shown > 0;
   }
   apply();
+}
+
+// Options for a filter row: every value used, in a preferred order when one is given.
+function usedOptions(items, pick, order) {
+  const used = [...new Set(items.flatMap(pick))];
+  if (order) used.sort((a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999));
+  return used.map(value => [value, value]);
+}
+
+/* LIVE ARCHIVE: WINTER's Weverse lives behind the fourth mirror, newest first. */
+let liveBuilt = false;
+const OUTFIT_ORDER = ['白色', '米色', '粉色', '黄色', '棕色', '灰色', '黑色', '蓝色', '绿色',
+  'T恤', '衬衫', '毛衣', '卫衣', '外套', '吊带', '睡衣', '毛领', '帽子', '眼镜'];
+function makeLiveCard(live) {
+  const card = el('a', 'live-card');
+  Object.assign(card, { href: live.url, target: '_blank', rel: 'noopener noreferrer' });
+  const no = String(live.no).padStart(2, '0');
+  const cover = el('div', 'live-cover');
+  if (live.cover === 'video') {
+    // A short silent clip that only plays while its card is on screen.
+    const video = document.createElement('video');
+    Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'none', src: `assets/live/${no}.mp4` });
+    video.setAttribute('muted', '');
+    video.setAttribute('aria-hidden', 'true');
+    cover.append(video);
+    listClips.observe(video);
+  } else if (live.cover) {
+    const img = el('img');
+    Object.assign(img, { src: `assets/live/${no}.webp`, alt: '', loading: 'lazy' });
+    cover.append(img);
+  } else {
+    cover.classList.add('is-placeholder');
+    const mark = el('span', 'live-cover-mark');
+    mark.innerHTML = SNOWFLAKE_SVG;
+    cover.append(mark, el('span', 'live-cover-date', live.date.slice(5).replace('-', '.')));
+  }
+  cover.append(el('span', 'live-badge', 'LIVE'));
+  const info = el('div', 'live-info');
+  info.append(el('p', 'live-when', `${live.date.replaceAll('-', '.')}  ${live.time}`.trim()), el('h3', 'live-title', live.title));
+  if (live.tag) info.append(el('span', 'live-tag', live.tag));
+  card.setAttribute('aria-label', `${live.date} ${live.time} 直播：${live.title}`.replace('  ', ' '));
+  card.append(cover, info);
+  return card;
+}
+function buildLiveArchive() {
+  if (liveBuilt) return;
+  liveBuilt = true;
+  buildCardList({
+    root: document.querySelector('#live-scroll'),
+    count: document.querySelector('#live-count'),
+    items: LIVE_ARCHIVE,
+    unit: '场',
+    makeCard: makeLiveCard,
+    groups: [
+      { key: 'year', label: '年份', options: usedOptions(LIVE_ARCHIVE, live => [live.date.slice(0, 4)]) },
+      { key: 'month', label: '月份', options: Array.from({ length: 12 }, (_, i) => [String(i + 1), `${i + 1}月`]) },
+      { key: 'outfit', label: '衣服', multi: true, options: usedOptions(LIVE_ARCHIVE, live => live.outfit || [], OUTFIT_ORDER) }
+    ],
+    values: live => ({ year: [live.date.slice(0, 4)], month: [String(Number(live.date.slice(5, 7)))], outfit: live.outfit || [] })
+  });
+}
+
+/* STAGE SPOTLIGHT: stage fancams behind the second mirror, oldest first, in two blocks
+   (official channel fancams and fan-shot fancams), each with its own song and stage filters. */
+let stageBuilt = false;
+const STAGE_ORDER = ['音乐银行', '人气歌谣', '音乐中心', 'M COUNTDOWN', 'STUDIO CHOOM', 'KBS 歌谣大祝祭', 'SBS 歌谣大战', 'MBC 歌谣大祭典',
+  '演唱会', '颁奖典礼', '大学庆典', 'SMTOWN', '音乐节/活动'];
+function makeStageCard(cam, kind) {
+  const card = el('a', 'live-card stage-card');
+  Object.assign(card, { href: cam.url, target: '_blank', rel: 'noopener noreferrer' });
+  const cover = el('div', 'live-cover stage-cover');
+  const img = el('img');
+  Object.assign(img, { src: `https://i.ytimg.com/vi/${cam.yt}/hqdefault.jpg`, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' });
+  cover.append(img, el('span', 'live-badge', kind === 'official' ? 'OFFICIAL' : 'FANCAM'));
+  const info = el('div', 'live-info');
+  info.append(
+    el('p', 'live-when', `${cam.date.replaceAll('-', '.')}  ·  ${cam.stage}`),
+    el('h3', 'live-title', cam.songs.join(' + ') || cam.title),
+    el('p', 'stage-detail', cam.title),
+    el('span', 'live-tag', cam.channel)
+  );
+  card.setAttribute('aria-label', `${cam.date} ${cam.stage}：${cam.songs.join(' + ')}（${cam.channel}）`);
+  card.append(cover, info);
+  return card;
+}
+function buildStageArchive() {
+  if (stageBuilt) return;
+  stageBuilt = true;
+  ['official', 'fan'].forEach(kind => {
+    const items = STAGE_ARCHIVE[kind];
+    buildCardList({
+      root: document.querySelector(`#stage-${kind}`),
+      count: document.querySelector(`#stage-count-${kind}`),
+      items,
+      unit: '条',
+      makeCard: cam => makeStageCard(cam, kind),
+      groups: [
+        { key: 'song', label: '歌曲', options: usedOptions(items, cam => cam.songs) },
+        { key: 'stage', label: '舞台', options: usedOptions(items, cam => [cam.stage], STAGE_ORDER) }
+      ],
+      values: cam => ({ song: cam.songs, stage: [cam.stage] })
+    });
+  });
+  // The two blocks are tabs: one shows at a time.
+  const tabs = [...document.querySelectorAll('.stage-tab')];
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    tabs.forEach(other => {
+      const on = other === tab;
+      other.classList.toggle('is-on', on);
+      other.setAttribute('aria-selected', String(on));
+      document.querySelector(`#stage-${other.dataset.kind}`).hidden = !on;
+    });
+    document.querySelector('#stage-scroll').scrollTo({ top: 0 });
+  }));
 }
 
 /* ---------- Background music ----------

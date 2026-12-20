@@ -295,3 +295,15 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .live-chips::-webkit-scrollbar { display: none; }
   .live-chip { flex: none; }
 }
+
+/* STAGE SPOTLIGHT list (behind the second mirror): two tabs, official stages and fan cams. */
+.stage-tabs { display: flex; justify-content: center; gap: 10px; max-width: 1240px; margin: 0 auto 22px; }
+.stage-tab { padding: 9px 26px; border: 1px solid rgba(176, 156, 222, .5); border-radius: 999px; font: inherit; font-size: 16px; letter-spacing: .08em; color: #6f6290; background: rgba(255, 255, 255, .55); cursor: pointer; transition: background .25s, color .25s, box-shadow .25s, transform .25s; }
+.stage-tab small { margin-left: 6px; font-size: 12px; opacity: .8; }
+.stage-tab:hover, .stage-tab:focus-visible { outline: none; transform: translateY(-1px); box-shadow: 0 0 16px rgba(255, 240, 252, .9); }
+.stage-tab.is-on { color: #fff; border-color: transparent; background: rgba(150, 128, 205, .9); box-shadow: 0 6px 20px rgba(150, 120, 200, .3); }
+.stage-block[hidden] { display: none; }
+.stage-cover { aspect-ratio: 16 / 9; }
+.stage-detail { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: rgba(111, 98, 144, .7); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.stage-page .live-filter-name { width: 2.6em; }
+@media (max-width: 640px) { .stage-tab { padding: 8px 18px; font-size: 14px; } .stage-tabs { position: relative; z-index: 4; } }
