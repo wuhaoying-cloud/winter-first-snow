@@ -585,10 +585,10 @@ document.addEventListener('visibilitychange', () => {
    before; that choice is remembered. The videos in the mirrors stay muted. */
 const music = (() => {
   const songs = [
-    { title: 'Lips', src: 'assets/music/1-lips-soft.mp3' },
-    { title: 'Spark', src: 'assets/music/2-spark-soft.mp3' },
-    { title: 'Blue', src: 'assets/music/3-blue-soft.mp3' },
-    { title: 'Saddle Up', src: 'assets/music/4-saddle-up-soft.mp3' }
+    { title: 'Lips', src: 'assets/music/1-lips-quiet.mp3' },
+    { title: 'Spark', src: 'assets/music/2-spark-quiet.mp3' },
+    { title: 'Blue', src: 'assets/music/3-blue-quiet.mp3' },
+    { title: 'Saddle Up', src: 'assets/music/4-saddle-up-quiet.mp3' }
   ];
   const player = document.querySelector('#music-player');
   const toggle = player.querySelector('.music-toggle');
@@ -596,7 +596,7 @@ const music = (() => {
   const title = player.querySelector('.music-title');
   const audio = new Audio();
   audio.preload = 'none';
-  // The quiet level is baked into the files (-14 dB), because iPhones ignore audio.volume.
+  // The quiet level is baked into the files (-20 dB), because iPhones ignore audio.volume.
   audio.volume = 1;
   // Only one tab plays: starting here pauses the site in any other open tab.
   const channel = 'BroadcastChannel' in window ? new BroadcastChannel('winter-music') : null;
