@@ -815,9 +815,10 @@ function buildStageArchive() {
 /* ON SCREEN: variety shows behind the third mirror, newest first. Filters: year, who is on screen,
    kind of show, and the series with several episodes. Shows with no official replay are cards without a link. */
 let varietyBuilt = false;
+// 个人 = WINTER without any aespa member; 成员 = with one or two members; 全员 = the whole group.
 const VARIETY_CAST = [['全员', 'aespa 全员'], ['成员', '和成员'], ['个人', 'WINTER 个人']];
-const VARIETY_KIND = [['自制', 'aespa 自制'], ['网综', '网络综艺'], ['电视', '电视 / 平台'], ['音乐', '音乐']];
-const VARIETY_BADGE = { 自制: 'ORIGINAL', 网综: 'WEB', 电视: 'TV', 音乐: 'MUSIC' };
+const VARIETY_KIND = [['自制', 'aespa 自制'], ['网综', '网络综艺'], ['电视', '电视 / 平台'], ['电台', '电台'], ['音乐', '音乐']];
+const VARIETY_BADGE = { 自制: 'ORIGINAL', 网综: 'WEB', 电视: 'TV', 电台: 'RADIO', 音乐: 'MUSIC' };
 function makeVarietyCard(show) {
   const card = el(show.url ? 'a' : 'div', 'live-card stage-card variety-card');
   if (show.url) Object.assign(card, { href: show.url, target: '_blank', rel: 'noopener noreferrer' });
@@ -837,7 +838,7 @@ function makeVarietyCard(show) {
   cover.append(el('span', 'live-badge', VARIETY_BADGE[show.kind]));
   const info = el('div', 'live-info');
   info.append(el('p', 'live-when', `${show.date.replaceAll('-', '.')}  ·  ${show.show}`), el('h3', 'live-title variety-title', show.title));
-  if (show.cast !== '全员' || show.who !== '全员') info.append(el('p', 'stage-detail', show.cast === '个人' ? `同台：${show.who}` : show.who));
+  if (show.who && show.who !== '全员') info.append(el('p', 'stage-detail', show.cast === '个人' ? `同台：${show.who}` : show.who));
   const note = show.url ? show.note : (show.note || '暂无官方回放');
   if (note) info.append(el('span', 'live-tag', note));
   card.setAttribute('aria-label', `${show.date} ${show.show}：${show.title}${show.url ? '' : '（暂无官方回放）'}`);
