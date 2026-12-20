@@ -690,10 +690,10 @@ function buildLiveArchive() {
    before; that choice is remembered. The videos in the mirrors stay muted. */
 const music = (() => {
   const songs = [
-    { title: 'Lips', src: 'assets/music/1-lips-v5.mp3' },
-    { title: 'Spark', src: 'assets/music/2-spark-v5.mp3' },
-    { title: 'Blue', src: 'assets/music/3-blue-v5.mp3' },
-    { title: 'Saddle Up', src: 'assets/music/4-saddle-up-v5.mp3' }
+    { title: 'Lips', src: 'assets/music/1-lips-inst.mp3' },
+    { title: 'Spark', src: 'assets/music/2-spark-inst.mp3' },
+    { title: 'Blue', src: 'assets/music/3-blue-inst.mp3' },
+    { title: 'Saddle Up', src: 'assets/music/4-saddle-up-inst.mp3' }
   ];
   // The files carry the quiet level (-32 dB) and a 3 s fade-in / 5 s fade-out, because iPhones
   // ignore audio.volume. Two players take turns: the next song starts while the last one fades out.
