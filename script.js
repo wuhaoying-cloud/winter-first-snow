@@ -6,10 +6,11 @@ const pages = {
   stage: document.querySelector('#stage'),
   variety: document.querySelector('#variety'),
   fans: document.querySelector('#fans'),
-  fansList: document.querySelector('#fans-list')
+  fansList: document.querySelector('#fans-list'),
+  ig: document.querySelector('#ig')
 };
 // The list pages and the mirror each one belongs to (scene index on the WINTER page).
-const listPages = { stage: 1, variety: 2, live: 3 };
+const listPages = { ig: 0, stage: 1, variety: 2, live: 3 };
 let currentPage = null;
 const officialNoise = document.querySelector('.official-noise');
 const winterStage = document.querySelector('#winter-stage');
@@ -34,6 +35,7 @@ function showPage(name) {
   if (name === 'stage') buildStageArchive();
   if (name === 'variety') buildVarietyArchive();
   if (name === 'fansList') buildFanArchive();
+  if (name === 'ig') buildIgArchive();
   fanOrbit.set(name === 'fans');
   Object.keys(listPages).forEach(key => {
     if (key !== name) pages[key].querySelectorAll('video').forEach(video => video.pause());
@@ -43,6 +45,7 @@ function showPage(name) {
   varietySnow.set(name === 'variety');
   fansSnow.set(name === 'fans');
   fansListSnow.set(name === 'fansList');
+  igSnow.set(name === 'ig');
 
   if (name === 'winter') {
     // Coming back from a list puts you in front of its mirror again.
@@ -75,9 +78,9 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') pend
 const scenes = [
   {
     name: 'A', bg: 'assets/winter-a-bg.webp',
-    main: { src: 'assets/winter-a-main.webp', box: [259, 151, 771, 887], frame: [259, 157, 768, 885], label: 'INSTAGRAM：打开 WINTER 的 ins 账号 imwinter', link: 'https://www.instagram.com/imwinter/',
-      // Photos that take turns in the glass; `glass` is the opening of the frame in the frame image's pixels.
-      glass: { mask: 'assets/winter-a-glass-mask.png', box: [57, 177, 453, 629], photos: [1, 2, 3, 4].map(n => `assets/winter-ins-${n}.webp`) } },
+    main: { src: 'assets/winter-a-main.webp', box: [259, 151, 771, 887], frame: [259, 157, 768, 885], label: 'INSTAGRAM：imwinter 的 ins 分类', link: '#ig',
+      // All of imwinter's posts take turns in the glass; `glass` is the opening of the frame in the frame image's pixels.
+      glass: { mask: 'assets/winter-a-glass-mask.png', box: [57, 177, 453, 629], ig: true } },
     entrance: { src: 'assets/winter-a-entrance.webp', box: [1305, 203, 1651, 673], frame: [1307, 217, 1649, 657], opacity: 0.69,
       glass: { mask: 'assets/winter-a-entrance-glass-mask.png', box: [52, 67, 294, 377] } },
     texts: [{ text: 'imwinter', color: 'rgba(172, 156, 216, .9)' }]
@@ -190,7 +193,7 @@ scenes.forEach((scene, index) => {
   main.setAttribute('aria-label', scene.main.label);
   Object.assign(main.style, { left: u(scene.main.box[0]), top: u(scene.main.box[1]), width: u(scene.main.box[2] - scene.main.box[0]), height: u(scene.main.box[3] - scene.main.box[1]) });
   if (scene.main.glass) {
-    const { mask, box, photos, videos } = scene.main.glass;
+    const { mask, box, ig, videos } = scene.main.glass;
     const [w, h] = [scene.main.box[2] - scene.main.box[0], scene.main.box[3] - scene.main.box[1]];
     const glass = document.createElement('div');
     glass.className = 'mirror-glass';
@@ -220,22 +223,14 @@ scenes.forEach((scene, index) => {
       glass.append(sharp);
       winterScreens.push(screen);
       scene.screen = screen;
-    } else {
-    glass.style.setProperty('--count', photos.length);
-    for (const kind of ['is-sharp']) {
-      const set = document.createElement('div');
-      set.className = `glass-set ${kind}`;
-      photos.forEach((src, n) => {
-        const photo = layer('', src);
-        Object.assign(photo.style, {
-          left: `${box[0] / w * 100}%`, top: `${box[1] / h * 100}%`,
-          width: `${(box[2] - box[0]) / w * 100}%`, height: `${(box[3] - box[1]) / h * 100}%`,
-          animationDelay: `${n * 4}s`
-        });
-        set.append(photo);
-      });
-      glass.append(set);
-    }
+    } else if (ig) {
+      const sharp = document.createElement('div');
+      sharp.className = 'glass-set is-sharp';
+      const show = el('div', 'ig-show');
+      place(show);
+      sharp.append(show);
+      glass.append(sharp);
+      igSlideshow(show, () => !pages.winter.hidden);
     }
     main.append(glass);
     scene.glassNode = glass;
@@ -588,6 +583,7 @@ const stageSnow = createSnowfall(document.querySelector('#stage-snow'));
 const varietySnow = createSnowfall(document.querySelector('#variety-snow'));
 const fansSnow = createSnowfall(document.querySelector('#fans-snow'));
 const fansListSnow = createSnowfall(document.querySelector('#fans-list-snow'));
+const igSnow = createSnowfall(document.querySelector('#ig-snow'));
 
 window.addEventListener('resize', () => {
   if (!pages.home.hidden) homeSnow.resize();
@@ -597,6 +593,7 @@ window.addEventListener('resize', () => {
   if (!pages.variety.hidden) varietySnow.resize();
   if (!pages.fans.hidden) fansSnow.resize();
   if (!pages.fansList.hidden) fansListSnow.resize();
+  if (!pages.ig.hidden) igSnow.resize();
 });
 document.addEventListener('visibilitychange', () => {
   homeSnow.set(!document.hidden && !pages.home.hidden);
@@ -606,6 +603,7 @@ document.addEventListener('visibilitychange', () => {
   varietySnow.set(!document.hidden && !pages.variety.hidden);
   fansSnow.set(!document.hidden && !pages.fans.hidden);
   fansListSnow.set(!document.hidden && !pages.fansList.hidden);
+  igSnow.set(!document.hidden && !pages.ig.hidden);
   fanOrbit.set(!document.hidden && !pages.fans.hidden);
 });
 
@@ -917,6 +915,95 @@ function buildFanArchive() {
   });
 }
 
+/* imwinter's posts taking turns (WINTER's first mirror and the middle of the Fan Archive page): newest first, every
+   post once, then round again. Two layers cross-fade; each has a blurred copy on top for the soft glow. Runs only
+   while visible() says its page is on screen. */
+function igSlideshow(root, visible, every = 3600) {
+  root.classList.add('ig-show');
+  const layers = [0, 1].map(() => {
+    const layer = el('div', 'ig-slide');
+    const photo = el('img'), glow = el('img', 'ig-glow');
+    [photo, glow].forEach(img => { img.alt = ''; img.decoding = 'async'; });
+    layer.append(photo, glow);
+    root.append(layer);
+    return { layer, imgs: [photo, glow] };
+  });
+  let at = 0, front = 0;
+  const src = index => `assets/ig/${IG_POSTS[index % IG_POSTS.length].c}.webp`;
+  function show() {
+    const next = layers[front ^ 1];
+    const url = src(at);
+    const ready = new Image();
+    ready.src = url;
+    (ready.decode ? ready.decode() : Promise.resolve()).catch(() => {}).then(() => {
+      next.imgs.forEach(img => { img.src = url; });
+      next.layer.classList.add('is-on');
+      layers[front].layer.classList.remove('is-on');
+      front ^= 1;
+      at = (at + 1) % IG_POSTS.length;
+      new Image().src = src(at); // warm up the next one
+    });
+  }
+  setTimeout(show, 0);
+  setInterval(() => { if (!document.hidden && visible()) show(); }, every);
+}
+
+/* imwinter: every Instagram post behind the first mirror, newest first, with the official account on top. */
+let igBuilt = false;
+const IG_ORDERS = {
+  t: ['自拍', '日常', '写真', '旅行', '舞台后台', '商务', '宠物', '风景'],
+  h: ['金', '橘', '棕', '红棕', '黑', '银灰', '彩色'],
+  cl: ['白', '米棕', '灰', '黑', '粉', '红', '黄', '绿', '蓝', '紫', '花色'],
+  s: ['吊带背心', 'T恤', '衬衫', '针织', '卫衣', '毛绒', '外套夹克', '皮衣', '西装', '大衣', '羽绒', '裙子', '牛仔', '运动', '舞台装'],
+  n: ['韩国', '日本', '中国香港', '中国澳门', '中国台湾', '泰国', '新加坡', '印度尼西亚', '越南', '澳大利亚', '美国', '加拿大', '墨西哥', '巴西', '智利', '秘鲁', '英国', '法国', '德国', '荷兰', '西班牙', '摩洛哥'],
+  tr: ['SYNK: HYPER LINE', 'SYNK: PARALLEL LINE', 'SYNK: aeXIS LINE', 'SYNK: COMPLæXITY'],
+  se: ['春', '夏', '秋', '冬']
+};
+const HAIR_NAMES = { 金: '金发', 橘: '橘发', 棕: '棕发', 红棕: '红棕发', 黑: '黑发', 银灰: '银灰发', 彩色: '彩色发' };
+function makeIgCard(post) {
+  const card = el('a', 'live-card ig-card');
+  Object.assign(card, { href: `https://www.instagram.com/p/${post.c}/`, target: '_blank', rel: 'noopener noreferrer' });
+  const cover = el('div', 'live-cover');
+  const img = el('img');
+  Object.assign(img, { src: `assets/ig/${post.c}.webp`, alt: '', loading: 'lazy', decoding: 'async' });
+  cover.append(img, el('span', 'live-badge', post.v ? '视频' : 'INS'));
+  const info = el('div', 'live-info');
+  info.append(el('p', 'live-when', post.d.replaceAll('-', '.')));
+  const place = post.p ? `${post.n} · ${post.p}` : post.n;
+  if (place) info.append(el('p', 'ig-place', place));
+  const tags = el('div', 'ig-tags');
+  [post.t, post.b, post.tr, post.h && HAIR_NAMES[post.h]].filter(Boolean).forEach(tag => tags.append(el('span', 'live-tag', tag)));
+  info.append(tags);
+  card.setAttribute('aria-label', `${post.d} 的 ins${post.v ? '视频' : ''}${place ? `，${place}` : ''}`);
+  card.append(cover, info);
+  return card;
+}
+function buildIgArchive() {
+  if (igBuilt) return;
+  igBuilt = true;
+  const one = key => post => post[key] ? [post[key]] : [];
+  buildCardList({
+    root: document.querySelector('#ig-scroll'),
+    count: document.querySelector('#ig-count'),
+    items: IG_POSTS.map(post => ({ ...post, date: post.d })),
+    unit: '条',
+    makeCard: makeIgCard,
+    groups: [
+      { key: 'year', label: '年份', options: usedOptions(IG_POSTS, post => [post.d.slice(0, 4)]) },
+      { key: 'se', label: '季节', options: usedOptions(IG_POSTS, one('se'), IG_ORDERS.se) },
+      { key: 't', label: '类型', options: usedOptions(IG_POSTS, one('t'), IG_ORDERS.t) },
+      { key: 'b', label: '商务', options: usedOptions(IG_POSTS, one('b')) },
+      { key: 'tr', label: '巡演', options: usedOptions(IG_POSTS, one('tr'), IG_ORDERS.tr) },
+      { key: 'n', label: '地点', options: usedOptions(IG_POSTS, one('n'), IG_ORDERS.n) },
+      { key: 'h', label: '发色', options: usedOptions(IG_POSTS, one('h'), IG_ORDERS.h).map(([v]) => [v, HAIR_NAMES[v]]) },
+      { key: 'cl', label: '衣服颜色', options: usedOptions(IG_POSTS, one('cl'), IG_ORDERS.cl) },
+      { key: 's', label: '衣服款式', options: usedOptions(IG_POSTS, one('s'), IG_ORDERS.s) }
+    ],
+    values: post => ({ year: [post.d.slice(0, 4)], se: one('se')(post), t: one('t')(post), b: one('b')(post), tr: one('tr')(post),
+      n: one('n')(post), h: one('h')(post), cl: one('cl')(post), s: one('s')(post) })
+  });
+}
+
 /* Fan Archive front page: WINTER is the planet in the middle (her photos and clips take turns on it), and the fans' memory orbs
    circle her on a tilted ring, passing behind the planet at the back and in front of it at the bottom.
    Hovering an orb stops the ring; now and then a spark drifts from an orb to her. */
@@ -927,33 +1014,9 @@ const fanOrbit = (() => {
   const sparks = document.querySelector('#orbit-sparks');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const TILT = -6 * Math.PI / 180;
-  const media = [
-    { photo: 'assets/winter-ins-1.webp' }, { photo: 'assets/winter-ins-2.webp' }, { video: 'assets/winter-fancam-1.mp4' },
-    { photo: 'assets/winter-ins-3.webp' }, { photo: 'assets/winter-ins-4.webp' }, { video: 'assets/winter-live-1.mp4' }
-  ].map(item => {
-    let node;
-    if (item.photo) { node = el('img'); Object.assign(node, { src: item.photo, alt: '', loading: 'lazy' }); }
-    else {
-      node = document.createElement('video');
-      Object.assign(node, { src: item.video, muted: true, playsInline: true, preload: 'none' });
-      node.setAttribute('muted', '');
-    }
-    glass.append(node);
-    return node;
-  });
-  let shown = -1, mediaTimer = 0, running = false, frame = 0, last = 0, angle = 0, paused = false, sparkAt = 0;
-  function nextMedia() {
-    if (shown >= 0) { media[shown].classList.remove('is-on'); if (media[shown].pause) media[shown].pause(); }
-    shown = (shown + 1) % media.length;
-    const node = media[shown];
-    node.classList.add('is-on');
-    clearTimeout(mediaTimer);
-    if (node.tagName === 'VIDEO') {
-      node.currentTime = 0;
-      node.play().catch(() => {});
-      mediaTimer = setTimeout(nextMedia, 8000);
-    } else mediaTimer = setTimeout(nextMedia, 4000);
-  }
+  // All of imwinter's posts take turns in the middle.
+  igSlideshow(glass, () => running);
+  let running = false, frame = 0, last = 0, angle = 0, paused = false, sparkAt = 0;
   function geometry() {
     const r = stage.getBoundingClientRect();
     const narrow = r.width < 640;
@@ -1011,8 +1074,8 @@ const fanOrbit = (() => {
     set(on) {
       if (on === running) return;
       running = on;
-      if (on) { last = 0; nextMedia(); frame = requestAnimationFrame(tick); }
-      else { cancelAnimationFrame(frame); clearTimeout(mediaTimer); if (shown >= 0 && media[shown].pause) media[shown].pause(); }
+      if (on) { last = 0; frame = requestAnimationFrame(tick); }
+      else cancelAnimationFrame(frame);
     }
   };
 })();
