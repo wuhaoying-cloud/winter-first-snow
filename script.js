@@ -7,7 +7,8 @@ const pages = {
   variety: document.querySelector('#variety'),
   fans: document.querySelector('#fans'),
   fansList: document.querySelector('#fans-list'),
-  ig: document.querySelector('#ig')
+  ig: document.querySelector('#ig'),
+  fanWorks: document.querySelector('#fan-works')
 };
 // The list pages and the mirror each one belongs to (scene index on the WINTER page).
 const listPages = { ig: 0, stage: 1, variety: 2, live: 3 };
@@ -20,6 +21,9 @@ const pendingMessage = document.querySelector('#pending-message');
 /* ---------- Pages (hash routes) ---------- */
 function showPage(name) {
   if (name === 'fans-list') name = 'fansList';
+  // Fan Archive levels: #fans/<group> keeps the orbit page, #fans/<group>/<orb> opens that orb's works.
+  const fanPath = name.startsWith('fans/') ? name.split('/').slice(1) : [];
+  if (fanPath.length) name = fanPath.length > 1 ? 'fanWorks' : 'fans';
   if (!pages[name]) name = 'home';
   const previous = currentPage;
   currentPage = name;
@@ -36,6 +40,8 @@ function showPage(name) {
   if (name === 'variety') buildVarietyArchive();
   if (name === 'fansList') buildFanArchive();
   if (name === 'ig') buildIgArchive();
+  if (name === 'fans') fanOrbit.show(fanPath[0]);
+  if (name === 'fanWorks') buildFanWorks(fanPath[0], fanPath[1]);
   fanOrbit.set(name === 'fans');
   Object.keys(listPages).forEach(key => {
     if (key !== name) pages[key].querySelectorAll('video').forEach(video => video.pause());
@@ -45,6 +51,7 @@ function showPage(name) {
   varietySnow.set(name === 'variety');
   fansSnow.set(name === 'fans');
   fansListSnow.set(name === 'fansList');
+  fanWorksSnow.set(name === 'fanWorks');
   igSnow.set(name === 'ig');
 
   if (name === 'winter') {
@@ -610,6 +617,7 @@ const varietySnow = createSnowfall(document.querySelector('#variety-snow'));
 const fansSnow = createSnowfall(document.querySelector('#fans-snow'));
 const fansListSnow = createSnowfall(document.querySelector('#fans-list-snow'));
 const igSnow = createSnowfall(document.querySelector('#ig-snow'));
+const fanWorksSnow = createSnowfall(document.querySelector('#fan-works-snow'));
 
 window.addEventListener('resize', () => {
   if (!pages.home.hidden) homeSnow.resize();
@@ -620,6 +628,7 @@ window.addEventListener('resize', () => {
   if (!pages.fans.hidden) fansSnow.resize();
   if (!pages.fansList.hidden) fansListSnow.resize();
   if (!pages.ig.hidden) igSnow.resize();
+  if (!pages.fanWorks.hidden) fanWorksSnow.resize();
 });
 document.addEventListener('visibilitychange', () => {
   homeSnow.set(!document.hidden && !pages.home.hidden);
@@ -630,6 +639,7 @@ document.addEventListener('visibilitychange', () => {
   fansSnow.set(!document.hidden && !pages.fans.hidden);
   fansListSnow.set(!document.hidden && !pages.fansList.hidden);
   igSnow.set(!document.hidden && !pages.ig.hidden);
+  fanWorksSnow.set(!document.hidden && !pages.fanWorks.hidden);
   fanOrbit.set(!document.hidden && !pages.fans.hidden);
 });
 
@@ -1030,19 +1040,129 @@ function buildIgArchive() {
   });
 }
 
-/* Fan Archive front page: WINTER is the planet in the middle (her photos and clips take turns on it), and the fans' memory orbs
-   circle her on a tilted ring, passing behind the planet at the back and in front of it at the bottom.
-   Hovering an orb stops the ring; now and then a spark drifts from an orb to her. */
+/* Fan Archive has three levels.
+   1. #fans: imwinter's posts take turns in the middle, and four big orbs (站姐 / 大粉 / 二创 / 粉丝站) circle her on a tilted
+      ring. Each big orb has its own small moons, one per orb inside it, so you can see there is more behind it.
+   2. #fans/<group>: the chosen orb sits in the middle and its smaller orbs circle it.
+   3. #fans/<group>/<orb>: the list of that orb's best works (see buildFanWorks). */
+const ORB_ICONS = {
+  camera: '<svg viewBox="0 0 48 48"><path d="M6 17a3 3 0 0 1 3-3h6l3-5h12l3 5h6a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3Z"/><circle cx="24" cy="25" r="7.5"/></svg>',
+  heart: '<svg viewBox="0 0 48 48"><path d="M24 40S7 30 7 18.5A8.5 8.5 0 0 1 24 14a8.5 8.5 0 0 1 17 4.5C41 30 24 40 24 40Z"/></svg>',
+  palette: '<svg viewBox="0 0 48 48"><path d="M24 6C13 6 6 13.5 6 22.5 6 31 12 36 18 36c3 0 3.5 2 3 4-.6 2.6 1 4 4 4 11 0 17-9 17-19S35 6 24 6Z"/><circle cx="15" cy="21" r="2.6"/><circle cx="21" cy="13.5" r="2.6"/><circle cx="30" cy="13.5" r="2.6"/><circle cx="35.5" cy="21" r="2.6"/></svg>',
+  flag: '<svg viewBox="0 0 48 48"><path d="M12 42V7"/><path d="M12 9c8-4 12 4 24 0v16c-12 4-16-4-24 0"/></svg>',
+  edit: '<svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="26" rx="3"/><path d="M6 32V9a3 3 0 0 1 3-3h24"/><circle cx="18" cy="20" r="3"/><path d="m11 35 8-8 5 5 5-6 8 9"/></svg>',
+  video: '<svg viewBox="0 0 48 48"><rect x="6" y="16" width="36" height="24" rx="3"/><path d="m6 16 4-8 32 0-4 8M16 8l-4 8M26 8l-4 8M36 8l-4 8"/><path d="m21 23 9 5-9 5Z" class="fill"/></svg>'
+};
+const PLATFORM_ORBS = [
+  { key: 'x', label: 'X', en: 'TWITTER', text: '𝕏', hue: 220 },
+  { key: 'weibo', label: '微博', en: 'WEIBO', text: '微', hue: 10 },
+  { key: 'xhs', label: '小红书', en: 'REDNOTE', text: '红', hue: 345 },
+  { key: 'ins', label: 'Instagram', en: 'INSTAGRAM', text: 'IG', hue: 300 }
+];
+const FAN_TREE = [
+  { key: 'zj', label: '站姐', en: 'FANSITE MASTERS', icon: 'camera', hue: 205, subs: PLATFORM_ORBS },
+  { key: 'df', label: '大粉', en: 'BIG FANS', icon: 'heart', hue: 330, subs: PLATFORM_ORBS },
+  { key: 'ec', label: '二创', en: 'FAN CREATIONS', icon: 'palette', hue: 270, subs: [
+    { key: 'edit', label: '修图', en: 'PHOTO EDITS', icon: 'edit', hue: 250 },
+    { key: 'draw', label: '画画', en: 'DRAWINGS', icon: 'palette', hue: 320 },
+    { key: 'video', label: '剪视频', en: 'VIDEO EDITS', icon: 'video', hue: 200 },
+    { key: 'gif', label: 'GIF', en: 'GIFS', text: 'GIF', hue: 285 }
+  ] },
+  { key: 'fs', label: '粉丝站', en: 'FAN CLUBS', icon: 'flag', hue: 40, subs: [
+    { key: 'kr', label: '韩国', en: 'KOREA', text: 'KR', hue: 210 },
+    { key: 'cn', label: '中国', en: 'CHINA', text: 'CN', hue: 0 },
+    { key: 'th', label: '泰国', en: 'THAILAND', text: 'TH', hue: 260 },
+    { key: 'global', label: '国际', en: 'GLOBAL', text: 'GLOBAL', hue: 180 }
+  ] }
+];
+const fanWorksOf = (group, sub) => FAN_WORKS.filter(work => work.g === group && work.s === sub);
+function makeOrb({ label, en, icon, text, hue }, href) {
+  const orb = el('a', 'memory-orb');
+  orb.href = href;
+  orb.style.setProperty('--hue', hue);
+  orb.setAttribute('aria-label', `${label} ${en}`);
+  const system = el('span', 'orb-system');
+  const ball = el('span', 'orb-ball');
+  if (icon) ball.innerHTML = ORB_ICONS[icon];
+  else ball.append(el('b', 'orb-text', text));
+  system.append(ball);
+  const name = el('span', 'orb-label', label);
+  name.append(el('small', '', en));
+  orb.append(system, name);
+  orb.moons = [];
+  return orb;
+}
+function fillOrbBall(ball, { icon, text }) {
+  ball.textContent = '';
+  if (icon) ball.innerHTML = ORB_ICONS[icon];
+  else ball.append(el('b', 'orb-text', text));
+}
+
 const fanOrbit = (() => {
   const stage = document.querySelector('#orbit-stage');
   const glass = document.querySelector('#core-glass');
-  const orbs = [...stage.querySelectorAll('.memory-orb')];
+  const nav = stage.querySelector('.orbit-orbs');
+  const coreOrb = document.querySelector('#core-orb');
+  const back = document.querySelector('#fans-back');
   const sparks = document.querySelector('#orbit-sparks');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const TILT = -6 * Math.PI / 180;
   // All of imwinter's posts take turns in the middle.
-  igSlideshow(glass, () => running);
-  let running = false, frame = 0, last = 0, angle = 0, paused = false, sparkAt = 0;
+  igSlideshow(glass, () => running && !group);
+  let running = false, frame = 0, last = 0, angle = 0, paused = false, sparkAt = 0, group = null, orbs = [];
+
+  function build(groupKey) {
+    group = FAN_TREE.find(g => g.key === groupKey) || null;
+    nav.textContent = '';
+    stage.classList.toggle('is-inner', !!group);
+    back.href = group ? '#fans' : '#home';
+    back.setAttribute('aria-label', group ? '回到 Fan Archive' : '返回主页');
+    if (group) {
+      fillOrbBall(coreOrb.querySelector('.orb-ball'), group);
+      const name = coreOrb.querySelector('.orb-label');
+      name.textContent = group.label;
+      name.append(el('small', '', group.en));
+      coreOrb.style.setProperty('--hue', group.hue);
+      orbs = group.subs.map(sub => {
+        const orb = makeOrb(sub, `#fans/${group.key}/${sub.key}`);
+        const works = fanWorksOf(group.key, sub.key);
+        if (!works.length) {
+          orb.classList.add('is-empty');
+          orb.addEventListener('click', event => {
+            event.preventDefault();
+            showPending(['xhs', 'ins'].includes(sub.key)
+              ? `${sub.label}要登录才能看，还在收集${group.label}的作品，之后放进这颗球里。`
+              : `还在收集${group.label} · ${sub.label}的作品，之后放进这颗球里。`);
+          });
+        }
+        return orb;
+      });
+    } else {
+      orbs = FAN_TREE.map(g => {
+        const orb = makeOrb(g, `#fans/${g.key}`);
+        const system = orb.querySelector('.orb-system');
+        // One small moon for each orb inside this one.
+        orb.moons = g.subs.map(sub => {
+          const moon = el('i', 'orb-moon');
+          moon.style.setProperty('--hue', sub.hue);
+          system.append(moon);
+          return moon;
+        });
+        return orb;
+      });
+    }
+    orbs.forEach((orb, i) => {
+      orb.style.setProperty('--i', i);
+      orb.addEventListener('pointerenter', () => { paused = true; stage.classList.add('is-paused'); });
+      orb.addEventListener('pointerleave', () => { paused = false; stage.classList.remove('is-paused'); });
+      orb.addEventListener('focus', () => { paused = true; });
+      orb.addEventListener('blur', () => { paused = false; });
+      nav.append(orb);
+    });
+    paused = false;
+    stage.classList.remove('is-paused');
+    place(performance.now());
+  }
   function geometry() {
     const r = stage.getBoundingClientRect();
     const narrow = r.width < 640;
@@ -1064,10 +1184,17 @@ const fanOrbit = (() => {
       orb.style.zIndex = depth > 0 ? 20 + Math.round(depth * 10) : 2 + Math.round((depth + 1) * 5);
       orb.style.setProperty('--depth', ((depth + 1) / 2).toFixed(3));
       orb.orbitPoint = [g.cx + sx, g.cy + sy];
+      // The small moons circle their orb on a little tilted ring of their own, behind it at the back.
+      orb.moons.forEach((moon, j) => {
+        const b = (calm.matches ? 0 : now * 0.0007) + i * 0.9 + j * 2 * Math.PI / orb.moons.length;
+        const d = Math.sin(b);
+        moon.style.transform = `translate(-50%, -50%) rotate(-14deg) translate(calc(var(--size) * ${(Math.cos(b) * 0.74).toFixed(3)}), calc(var(--size) * ${(d * 0.2).toFixed(3)})) rotate(14deg) scale(${(0.75 + 0.25 * (d + 1) / 2).toFixed(3)})`;
+        moon.style.zIndex = d > 0 ? 3 : 0;
+      });
     });
   }
   function spark() {
-    const from = orbs[Math.floor(Math.random() * orbs.length)].orbitPoint;
+    const from = orbs[Math.floor(Math.random() * orbs.length)]?.orbitPoint;
     if (!from) return;
     const g = geometry();
     const dot = el('i');
@@ -1089,14 +1216,9 @@ const fanOrbit = (() => {
     if (!calm.matches && now > sparkAt) { spark(); sparkAt = now + 900 + Math.random() * 900; }
     frame = requestAnimationFrame(tick);
   }
-  orbs.forEach(orb => {
-    orb.addEventListener('pointerenter', () => { paused = true; stage.classList.add('is-paused'); });
-    orb.addEventListener('pointerleave', () => { paused = false; stage.classList.remove('is-paused'); });
-    orb.addEventListener('focus', () => { paused = true; });
-    orb.addEventListener('blur', () => { paused = false; });
-    if (orb.dataset.pending) orb.addEventListener('click', event => { event.preventDefault(); showPending(orb.dataset.pending); });
-  });
+  build(null);
   return {
+    show(groupKey) { if ((group?.key || null) !== (groupKey || null) || !orbs.length) build(groupKey); },
     set(on) {
       if (on === running) return;
       running = on;
@@ -1105,6 +1227,84 @@ const fanOrbit = (() => {
     }
   };
 })();
+
+/* Level 3: one orb's works, best first (likes on the day they were checked). Each card shows the work, the creator's
+   avatar, name and @id, and opens the creator's page. Moving clips (GIFs, edits) play while on screen. */
+function formatCount(n) { return n >= 10000 ? `${+(n / 10000).toFixed(1)}万` : n.toLocaleString('en'); }
+function makeFanWorkCard(work) {
+  const card = el('a', 'live-card fw-card');
+  Object.assign(card, { href: work.u, target: '_blank', rel: 'noopener noreferrer' });
+  const cover = el('div', 'live-cover');
+  const img = el('img');
+  Object.assign(img, { src: `assets/fans/w/${work.id}.webp`, alt: '', loading: 'lazy', decoding: 'async' });
+  cover.append(img);
+  if (work.clip) {
+    const video = el('video');
+    Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'none', src: `assets/fans/w/${work.id}.mp4` });
+    video.setAttribute('muted', '');
+    video.setAttribute('aria-hidden', 'true');
+    cover.append(video);
+    listClips.observe(video);
+  }
+  if (work.k !== 'img') cover.append(el('span', 'live-badge', work.k === 'gif' ? 'GIF' : '视频'));
+  const who = el('div', 'fw-creator');
+  const avatar = el('span', 'fw-avatar');
+  if (work.av) {
+    const face = el('img');
+    Object.assign(face, { src: `assets/fans/av/${work.av}.webp`, alt: '', loading: 'lazy' });
+    avatar.append(face);
+  } else avatar.textContent = (work.n || work.h)[0];
+  const names = el('span', 'fw-names');
+  names.append(el('b', '', work.n), el('small', '', `@${work.h}`));
+  who.append(avatar, names);
+  const info = el('div', 'live-info');
+  const stats = el('p', 'fw-stats');
+  stats.append(el('span', 'fw-likes', `♥ ${formatCount(work.l)}`));
+  if (work.v) stats.append(el('span', 'fw-views', `${work.k === 'img' ? '浏览' : '播放'} ${formatCount(work.v)}`));
+  info.append(who, stats, el('p', 'live-when', work.d.replaceAll('-', '.')));
+  if (work.t) info.append(el('p', 'fw-text', work.t));
+  card.setAttribute('aria-label', `${work.n}（@${work.h}）的作品，${formatCount(work.l)} 个赞，打开老师的主页`);
+  card.append(cover, info);
+  return card;
+}
+function buildFanWorks(groupKey, subKey) {
+  const page = pages.fanWorks;
+  const group = FAN_TREE.find(g => g.key === groupKey);
+  const sub = group?.subs.find(s => s.key === subKey);
+  page.querySelector('#fan-works-back').href = group ? `#fans/${group.key}` : '#fans';
+  const grid = page.querySelector('.fw-grid');
+  const bar = page.querySelector('.fw-filters');
+  const empty = page.querySelector('.fw-empty');
+  grid.textContent = '';
+  bar.textContent = '';
+  if (!sub) { location.hash = '#fans'; return; }
+  const works = fanWorksOf(group.key, sub.key).sort((a, b) => b.l - a.l);
+  const creators = [...new Set(works.map(w => w.h))];
+  page.querySelector('#fan-works-title').textContent = `${group.label} · ${sub.label}`;
+  page.querySelector('#fan-works-sub').textContent = works.length ? `${creators.length} 位老师 · ${works.length} 个作品 · 按点赞排序` : '';
+  empty.hidden = !!works.length;
+  empty.textContent = `还在收集${group.label} · ${sub.label}的作品。`;
+  const cards = works.map(work => { const card = makeFanWorkCard(work); card.creator = work.h; grid.append(card); return card; });
+  if (creators.length > 1) {
+    const row = el('div', 'live-filter-row');
+    const chips = el('div', 'live-chips');
+    const names = Object.fromEntries(works.map(w => [w.h, w.n]));
+    const chipList = [['', '全部老师'], ...creators.map(h => [h, names[h]])].map(([value, text]) => {
+      const chip = el('button', 'live-chip', text);
+      chip.type = 'button';
+      chip.addEventListener('click', () => {
+        chipList.forEach(c => c.classList.toggle('is-on', c === chip));
+        cards.forEach(card => { card.hidden = !!value && card.creator !== value; });
+      });
+      return chip;
+    });
+    chipList[0].classList.add('is-on');
+    chips.append(...chipList);
+    row.append(el('span', 'live-filter-name', '老师'), chips);
+    bar.append(row);
+  }
+  page.querySelector('#fan-works-scroll').scrollTop = 0;
+}
 
 /* ---------- Background music ----------
    Four songs play in order and loop for the whole visit (the site is one page, so changing

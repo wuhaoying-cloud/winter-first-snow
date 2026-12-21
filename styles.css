@@ -664,3 +664,34 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .ig-tags .live-tag { margin: 0; }
 @media (max-width: 1100px) and (min-width: 641px) { .ig-page .live-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .ig-page .live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .ig-official { font-size: 15px; padding: 10px 16px; } }
+
+/* Fan Archive levels: big orbs with their own small moons; inside one, it sits in the middle with its smaller orbs around it. */
+.orb-system { position: relative; display: grid; place-items: center; }
+.orb-system .orb-ball { z-index: 1; }
+.orb-moon { position: absolute; left: 50%; top: 50%; width: calc(var(--size) * .17); height: calc(var(--size) * .17); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #fff 0 22%, hsla(var(--hue), 90%, 88%, .95) 48%, hsla(var(--hue), 70%, 72%, .85));
+  box-shadow: 0 0 10px hsla(var(--hue), 95%, 85%, .95), 0 0 22px hsla(var(--hue), 90%, 85%, .55); }
+.orb-text { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: calc(var(--size) * .34); line-height: 1; color: #fff; letter-spacing: .02em; text-shadow: 0 0 8px hsla(var(--hue), 80%, 60%, .95); }
+.orb-text:where(:not(:empty)) { white-space: nowrap; }
+.memory-orb.is-empty { opacity: .6; }
+.core-orb { --size: calc(var(--planet) * .5); position: absolute; z-index: 10; left: 50%; top: 53%; display: none; flex-direction: column; align-items: center; gap: 12px; color: #fff; transform: translate(-50%, -50%); pointer-events: none; }
+.core-orb .orb-ball { animation-duration: 5.5s; }
+.core-orb .orb-label { font-size: clamp(22px, 2.6vmin, 30px); }
+.orbit-stage.is-inner .orbit-core { display: none; }
+.orbit-stage.is-inner .core-orb { display: flex; }
+.orbit-stage.is-inner .core-orb .orb-text { font-size: calc(var(--size) * .3); }
+
+/* Level 3: the works inside a small orb. */
+.fw-grid { margin-top: 18px; }
+.fw-card .live-cover { aspect-ratio: 4 / 5; }
+.fw-card .live-cover video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fw-creator { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.fw-avatar { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; border: 1.5px solid rgba(235, 216, 164, .7); background: rgba(160, 136, 215, .5); color: #fff; font-family: 'LXGW WenKai', sans-serif; }
+.fw-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.fw-names { display: flex; flex-direction: column; min-width: 0; }
+.fw-names b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-names small { opacity: .7; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-stats { display: flex; gap: 12px; margin: 0 0 2px; font-size: 14px; }
+.fw-likes { color: #c8508a; font-weight: 600; }
+.fw-text { margin: 4px 0 0; font-size: 13px; opacity: .8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fw-filters .live-chips { flex-wrap: wrap; }
