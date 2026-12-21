@@ -1013,8 +1013,7 @@ function buildIgArchive() {
    3. #fans/<group>/<orb>: the list of that orb's best works (see buildFanWorks). */
 const PLATFORM_ORBS = [
   { key: 'x', emoji: '🕊️', label: 'X', hue: 220 },
-  { key: 'weibo', emoji: '👁️', label: 'WEIBO', hue: 10 },
-  { key: 'xhs', emoji: '📕', label: 'REDNOTE', hue: 345 }
+  { key: 'weibo', emoji: '👁️', label: 'WEIBO', hue: 10 }
 ];
 const FAN_TREE = [
   { key: 'zj', emoji: '📸', label: 'FANSITES', hue: 205, subs: PLATFORM_ORBS },
