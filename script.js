@@ -4,10 +4,14 @@ const pages = {
   winter: document.querySelector('#winter'),
   live: document.querySelector('#live'),
   stage: document.querySelector('#stage'),
-  variety: document.querySelector('#variety')
+  variety: document.querySelector('#variety'),
+  fans: document.querySelector('#fans'),
+  fansList: document.querySelector('#fans-list'),
+  ig: document.querySelector('#ig'),
+  fanWorks: document.querySelector('#fan-works')
 };
 // The list pages and the mirror each one belongs to (scene index on the WINTER page).
-const listPages = { stage: 1, variety: 2, live: 3 };
+const listPages = { ig: 0, stage: 1, variety: 2, live: 3 };
 let currentPage = null;
 const officialNoise = document.querySelector('.official-noise');
 const winterStage = document.querySelector('#winter-stage');
@@ -16,10 +20,10 @@ const pendingMessage = document.querySelector('#pending-message');
 
 /* ---------- Pages (hash routes) ---------- */
 function showPage(name) {
-  if (name === 'fans') {
-    showPending('Fan Archive 的页面等你发来对应设计后再继续。');
-    return;
-  }
+  if (name === 'fans-list') name = 'fansList';
+  // Fan Archive levels: #fans/<group> keeps the orbit page, #fans/<group>/<orb> opens that orb's works.
+  const fanPath = name.startsWith('fans/') ? name.split('/').slice(1) : [];
+  if (fanPath.length) name = fanPath.length > 1 ? 'fanWorks' : 'fans';
   if (!pages[name]) name = 'home';
   const previous = currentPage;
   currentPage = name;
@@ -34,12 +38,21 @@ function showPage(name) {
   if (name === 'live') buildLiveArchive();
   if (name === 'stage') buildStageArchive();
   if (name === 'variety') buildVarietyArchive();
+  if (name === 'fansList') buildFanArchive();
+  if (name === 'ig') buildIgArchive();
+  if (name === 'fans') fanOrbit.show(fanPath[0]);
+  if (name === 'fanWorks') buildFanWorks(fanPath[0], fanPath[1]);
+  fanOrbit.set(name === 'fans');
   Object.keys(listPages).forEach(key => {
     if (key !== name) pages[key].querySelectorAll('video').forEach(video => video.pause());
   });
   liveSnow.set(name === 'live');
   stageSnow.set(name === 'stage');
   varietySnow.set(name === 'variety');
+  fansSnow.set(name === 'fans');
+  fansListSnow.set(name === 'fansList');
+  fanWorksSnow.set(name === 'fanWorks');
+  igSnow.set(name === 'ig');
 
   if (name === 'winter') {
     // Coming back from a list puts you in front of its mirror again.
@@ -57,15 +70,7 @@ function showPending(message) {
   pending.hidden = false;
 }
 
-window.addEventListener('hashchange', () => {
-  const name = location.hash.slice(1);
-  if (name === 'fans') {
-    showPending('Fan Archive 的页面等你发来对应设计后再继续。');
-    history.replaceState(null, '', '#home');
-    return;
-  }
-  showPage(name);
-});
+window.addEventListener('hashchange', () => showPage(location.hash.slice(1)));
 
 document.querySelector('.pending-close').addEventListener('click', () => { pending.hidden = true; });
 pending.addEventListener('click', event => { if (event.target === pending) pending.hidden = true; });
@@ -80,9 +85,9 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape') pend
 const scenes = [
   {
     name: 'A', bg: 'assets/winter-a-bg.webp',
-    main: { src: 'assets/winter-a-main.webp', box: [259, 151, 771, 887], frame: [259, 157, 768, 885], label: 'INSTAGRAM：打开 WINTER 的 ins 账号 imwinter', link: 'https://www.instagram.com/imwinter/',
-      // Photos that take turns in the glass; `glass` is the opening of the frame in the frame image's pixels.
-      glass: { mask: 'assets/winter-a-glass-mask.png', box: [57, 177, 453, 629], photos: [1, 2, 3, 4].map(n => `assets/winter-ins-${n}.webp`) } },
+    main: { src: 'assets/winter-a-main.webp', box: [259, 151, 771, 887], frame: [259, 157, 768, 885], label: 'INSTAGRAM：imwinter 的 ins 分类', link: '#ig',
+      // imwinter's newest post fills the glass; `glass` is the opening of the frame in the frame image's pixels.
+      glass: { mask: 'assets/winter-a-glass-mask.png', box: [57, 177, 453, 629], ig: true } },
     entrance: { src: 'assets/winter-a-entrance.webp', box: [1305, 203, 1651, 673], frame: [1307, 217, 1649, 657], opacity: 0.69,
       glass: { mask: 'assets/winter-a-entrance-glass-mask.png', box: [52, 67, 294, 377] } },
     texts: [{ text: 'imwinter', color: 'rgba(172, 156, 216, .9)' }]
@@ -128,32 +133,7 @@ scenes.forEach((scene, index) => {
   scene.origin = [previous.origin[0] + previous.scale * local[0], previous.origin[1] + previous.scale * local[1]];
 });
 
-const winterScreens = [];
-function screenCanvas(screen, place) {
-  const canvas = document.createElement('canvas');
-  place(canvas);
-  screen.canvases.push(canvas);
-  return canvas;
-}
-function paintScreen(screen) {
-  const { video, canvases } = screen;
-  if (video.readyState < 2 || !video.videoWidth) return;
-  for (const canvas of canvases) {
-    if (canvas.width !== video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
-    canvas.getContext('2d').drawImage(video, 0, 0);
-  }
-}
-function runScreen(screen) {
-  const { video } = screen;
-  const step = () => {
-    paintScreen(screen);
-    if (video.paused) return;
-    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(step);
-    else requestAnimationFrame(step);
-  };
-  video.addEventListener('playing', step);
-  video.addEventListener('loadeddata', () => paintScreen(screen));
-}
+const winterScreens = [];   // every mirror video on the WINTER page, so leaving the page can pause them all
 const longPicture = document.createElement('div');
 longPicture.className = 'long-picture';
 winterStage.insertBefore(longPicture, winterStage.querySelector('.back-button'));
@@ -195,7 +175,7 @@ scenes.forEach((scene, index) => {
   main.setAttribute('aria-label', scene.main.label);
   Object.assign(main.style, { left: u(scene.main.box[0]), top: u(scene.main.box[1]), width: u(scene.main.box[2] - scene.main.box[0]), height: u(scene.main.box[3] - scene.main.box[1]) });
   if (scene.main.glass) {
-    const { mask, box, photos, videos } = scene.main.glass;
+    const { mask, box, ig, videos } = scene.main.glass;
     const [w, h] = [scene.main.box[2] - scene.main.box[0], scene.main.box[3] - scene.main.box[1]];
     const glass = document.createElement('div');
     glass.className = 'mirror-glass';
@@ -207,40 +187,47 @@ scenes.forEach((scene, index) => {
     if (videos) {
       // One video plays the clips in turn. Each frame is also copied onto a canvas in the
       // previous scene's distant entrance mirror, so that mirror is never empty.
+      // While the next clip loads, the finished clip's last frame stays on a still canvas behind
+      // the video, so the mirror never shows the background between clips.
       const video = document.createElement('video');
       Object.assign(video, { muted: true, playsInline: true, preload: 'auto', src: videos[0] });
       video.setAttribute('muted', '');
       video.setAttribute('playsinline', '');
       place(video);
+      const still = document.createElement('canvas');
+      place(still);
+      still.style.visibility = 'hidden';
       let clip = 0;
       video.addEventListener('ended', () => {
+        if (video.videoWidth) {
+          still.width = video.videoWidth;
+          still.height = video.videoHeight;
+          still.getContext('2d').drawImage(video, 0, 0);
+          still.style.visibility = 'visible';
+        }
         clip = (clip + 1) % videos.length;
         video.src = videos[clip];
         video.play().catch(() => {});
       });
-      const screen = { video, canvases: [] };
+      video.addEventListener('playing', () => {
+        const hide = () => { still.style.visibility = 'hidden'; };
+        if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(hide); else hide();
+      });
+      const screen = { video };
       const sharp = document.createElement('div');
       sharp.className = 'glass-set is-sharp';
-      sharp.append(video);
+      sharp.append(still, video);
       glass.append(sharp);
       winterScreens.push(screen);
       scene.screen = screen;
-    } else {
-    glass.style.setProperty('--count', photos.length);
-    for (const kind of ['is-sharp']) {
-      const set = document.createElement('div');
-      set.className = `glass-set ${kind}`;
-      photos.forEach((src, n) => {
-        const photo = layer('', src);
-        Object.assign(photo.style, {
-          left: `${box[0] / w * 100}%`, top: `${box[1] / h * 100}%`,
-          width: `${(box[2] - box[0]) / w * 100}%`, height: `${(box[3] - box[1]) / h * 100}%`,
-          animationDelay: `${n * 4}s`
-        });
-        set.append(photo);
-      });
-      glass.append(set);
-    }
+    } else if (ig) {
+      const sharp = document.createElement('div');
+      sharp.className = 'glass-set is-sharp';
+      const show = el('div', 'ig-show');
+      place(show);
+      sharp.append(show);
+      glass.append(sharp);
+      igLatest(show);
     }
     main.append(glass);
     scene.glassNode = glass;
@@ -286,7 +273,8 @@ scenes.forEach((scene, index) => {
   longPicture.append(element);
 });
 
-// A distant entrance mirror shows what plays in the mirror it leads to.
+// A distant entrance mirror shows what plays in the mirror it leads to: a small, already blurred copy of
+// those clips (assets/winter-far-*.mp4). Copying the big video into a canvas every frame made the page stutter.
 scenes.forEach((scene, index) => {
   const next = scenes[index + 1];
   if (!scene.entrance || !scene.entrance.glass || !next || !next.screen) return;
@@ -296,15 +284,22 @@ scenes.forEach((scene, index) => {
   glass.className = 'mirror-glass';
   glass.style.setProperty('--mask', `url('${mask}')`);
   const set = document.createElement('div');
-  set.className = 'glass-set is-blurred';
-  set.append(screenCanvas(next.screen, element => Object.assign(element.style, {
+  set.className = 'glass-set';
+  const kind = next.main.glass.videos[0].match(/winter-(\w+)-\d/)[1];
+  const far = document.createElement('video');
+  Object.assign(far, { muted: true, loop: true, playsInline: true, preload: 'auto', src: `assets/winter-far-${kind}.mp4` });
+  far.setAttribute('muted', '');
+  far.setAttribute('playsinline', '');
+  Object.assign(far.style, {
     left: `${box[0] / w * 100}%`, top: `${box[1] / h * 100}%`,
     width: `${(box[2] - box[0]) / w * 100}%`, height: `${(box[3] - box[1]) / h * 100}%`
-  })));
+  });
+  set.append(far);
   glass.append(set);
   scene.entranceNode.prepend(glass);
+  scene.far = { video: far };
+  winterScreens.push(scene.far);
 });
-winterScreens.forEach(runScreen);
 
 /* Camera: `travel` 0 shows scene A as designed, 1 scene B, and so on. Between two stops it
    zooms about the one point that both framings share, so the motion is a single glide. */
@@ -345,14 +340,18 @@ function renderWinter(time) {
     const y = (scene.origin[1] - view.origin[1]) / view.scale;
     // How far this scene is from the one you are standing in (0 = this one).
     const d = index - travel;
-    const visible = d > -1.2 && d < 1.05;
+    // Once you stand in the next scene, its unfeathered background covers this one completely,
+    // so it is not drawn at all (it is hugely magnified by then, which was the most expensive thing to draw).
+    const visible = d > -0.9995 && d < 1.05;
     scene.node.style.visibility = visible ? 'visible' : 'hidden';
-    // Only play videos you can see, here or in the previous scene's distant mirror.
-    if (scene.screen) {
-      const { video } = scene.screen;
-      if (visible && video.paused && winterFrame) video.play().catch(() => {});
-      else if (!visible && !video.paused) video.pause();
-    }
+    // Only play videos you can see: the main mirror while it is shown (it is invisible while still far
+    // away or once walked past), the small distant one while this scene is on screen and not itself far away.
+    [[scene.screen, d > -0.9 && d < 0.85], [scene.far, visible && d < 0.5]].forEach(([screen, shown]) => {
+      if (!screen) return;
+      const { video } = screen;
+      if (shown && video.paused && winterFrame) video.play().catch(() => {});
+      else if (!shown && !video.paused) video.pause();
+    });
     if (!visible) return;
     scene.node.style.transform = `translate3d(${u(x)}, ${u(y)}, 0) scale(${zoom})`;
 
@@ -381,7 +380,15 @@ function renderWinter(time) {
     const mainOut = d < 0 ? 1 - smooth(0.35, 0.9, -d) : 1;
     scene.mainNode.style.opacity = (mainIn * mainOut).toFixed(3);
     // Like a camera focusing: a mirror is soft while it is still far away and sharp once you stand before it.
-    if (scene.glassNode) scene.glassNode.style.setProperty('--defocus', (9 * (1 - smooth(0.35, 1, arriving))).toFixed(2));
+    if (scene.glassNode) {
+      // Set only when it changes (a new value restyles the whole mirror), and no filter at all once sharp.
+      const defocus = (9 * (1 - smooth(0.35, 1, arriving))).toFixed(2);
+      if (defocus !== scene.defocus) {
+        scene.defocus = defocus;
+        scene.glassNode.style.setProperty('--defocus', defocus);
+        scene.glassNode.classList.toggle('is-focused', defocus === '0.00');
+      }
+    }
     scene.textNodes.forEach(node => {
       const shown = smooth(0.6, 1, arriving) * (d < 0 ? 1 - smooth(0, 0.4, -d) : 1);
       node.style.opacity = shown.toFixed(3);
@@ -591,6 +598,10 @@ function setSnow(running) { homeSnow.set(running); }
 const liveSnow = createSnowfall(document.querySelector('#live-snow'));
 const stageSnow = createSnowfall(document.querySelector('#stage-snow'));
 const varietySnow = createSnowfall(document.querySelector('#variety-snow'));
+const fansSnow = createSnowfall(document.querySelector('#fans-snow'));
+const fansListSnow = createSnowfall(document.querySelector('#fans-list-snow'));
+const igSnow = createSnowfall(document.querySelector('#ig-snow'));
+const fanWorksSnow = createSnowfall(document.querySelector('#fan-works-snow'));
 
 window.addEventListener('resize', () => {
   if (!pages.home.hidden) homeSnow.resize();
@@ -598,6 +609,10 @@ window.addEventListener('resize', () => {
   if (!pages.live.hidden) liveSnow.resize();
   if (!pages.stage.hidden) stageSnow.resize();
   if (!pages.variety.hidden) varietySnow.resize();
+  if (!pages.fans.hidden) fansSnow.resize();
+  if (!pages.fansList.hidden) fansListSnow.resize();
+  if (!pages.ig.hidden) igSnow.resize();
+  if (!pages.fanWorks.hidden) fanWorksSnow.resize();
 });
 document.addEventListener('visibilitychange', () => {
   homeSnow.set(!document.hidden && !pages.home.hidden);
@@ -605,6 +620,11 @@ document.addEventListener('visibilitychange', () => {
   liveSnow.set(!document.hidden && !pages.live.hidden);
   stageSnow.set(!document.hidden && !pages.stage.hidden);
   varietySnow.set(!document.hidden && !pages.variety.hidden);
+  fansSnow.set(!document.hidden && !pages.fans.hidden);
+  fansListSnow.set(!document.hidden && !pages.fansList.hidden);
+  igSnow.set(!document.hidden && !pages.ig.hidden);
+  fanWorksSnow.set(!document.hidden && !pages.fanWorks.hidden);
+  fanOrbit.set(!document.hidden && !pages.fans.hidden);
 });
 
 /* ---------- Card lists behind the mirrors (LIVE ARCHIVE, STAGE SPOTLIGHT) ----------
@@ -626,12 +646,13 @@ function el(tag, className, text) {
 }
 
 // root holds .live-filters, .live-empty and .live-years; count is the element showing "N 场".
-function buildCardList({ root, count, items, unit, makeCard, groups, values }) {
+// Cards are grouped by year unless sectionOf names another heading for each item.
+function buildCardList({ root, count, items, unit, makeCard, groups, values, sectionOf = item => item.date.slice(0, 4) }) {
   const years = root.querySelector('.live-years');
   const cards = [];
   const byYear = new Map();
   items.forEach(item => {
-    const year = item.date.slice(0, 4);
+    const year = sectionOf(item);
     if (!byYear.has(year)) byYear.set(year, []);
     byYear.get(year).push(item);
   });
@@ -867,6 +888,374 @@ function buildVarietyArchive() {
     ],
     values: show => ({ year: [show.date.slice(0, 4)], cast: [show.cast], kind: [show.kind], series: [show.show] })
   });
+}
+
+/* Fan Archive: WINTER-only fan accounts (fan-archive.js, checked one by one), in sections by platform, then
+   category (站姐 = own event photos, 粉丝站 = fanbases, 二创 = edits/art, 搬运粉 = updates and archives, 大粉 = big personal
+   accounts). Accounts with no posts in the last two months are dimmed, the ones with none this year more so. */
+let fansBuilt = false;
+const FAN_STATUS = [['活跃', '近两个月活跃'], ['今年有更新', '今年有更新'], ['停更', '停更']];
+function makeFanCard(fan) {
+  const card = el('a', 'live-card fan-card');
+  Object.assign(card, { href: fan.url, target: '_blank', rel: 'noopener noreferrer' });
+  if (fan.status === '今年有更新') card.classList.add('is-quiet');
+  if (fan.status === '停更') card.classList.add('is-quiet', 'is-stopped');
+  const top = el('div', 'fan-top');
+  top.append(el('span', 'live-badge fan-badge', fan.platform), el('span', 'fan-status', fan.status));
+  const info = el('div', 'live-info');
+  info.append(top, el('h3', 'live-title', fan.name));
+  if (fan.platform === 'X') info.append(el('p', 'live-when', `@${fan.handle}`));
+  const meta = [fan.followers && `${fan.followers} 粉丝`, fan.last && `最近 ${fan.last.replaceAll('-', '.')}`].filter(Boolean).join(' · ');
+  if (meta) info.append(el('p', 'stage-detail', meta));
+  if (fan.note) info.append(el('span', 'live-tag', fan.note));
+  card.setAttribute('aria-label', `${fan.platform} ${fan.cat} ${fan.name}，${fan.status}`);
+  card.append(info);
+  return card;
+}
+function buildFanArchive() {
+  if (fansBuilt) return;
+  fansBuilt = true;
+  const platforms = ['X', '微博', '小红书', 'Instagram'];
+  const cats = ['站姐', '粉丝站', '二创', '搬运粉', '大粉'];
+  const rank = (list, value) => list.indexOf(value) + 1 || 99;
+  const items = [...FAN_CREATORS].sort((a, b) => rank(platforms, a.platform) - rank(platforms, b.platform) || rank(cats, a.cat) - rank(cats, b.cat));
+  buildCardList({
+    root: document.querySelector('#fans-scroll'),
+    count: document.querySelector('#fans-count'),
+    items,
+    unit: '个',
+    makeCard: makeFanCard,
+    sectionOf: fan => `${fan.platform} · ${fan.cat}`,
+    groups: [
+      { key: 'platform', label: '平台', options: usedOptions(items, fan => [fan.platform], platforms) },
+      { key: 'cat', label: '分类', options: usedOptions(items, fan => [fan.cat], cats) },
+      { key: 'status', label: '状态', options: FAN_STATUS }
+    ],
+    values: fan => ({ platform: [fan.platform], cat: [fan.cat], status: [fan.status] })
+  });
+}
+
+/* imwinter's posts taking turns (WINTER's first mirror and the middle of the Fan Archive page): newest first, every
+   post once, then round again. Two layers cross-fade; each has a blurred copy on top for the soft glow. Runs only
+   while visible() says its page is on screen. */
+// Shows imwinter's newest post (IG_POSTS is newest first), as one still photo: no rotation, so nothing redraws.
+function igLatest(root) {
+  root.classList.add('ig-show');
+  const layer = el('div', 'ig-slide is-on');
+  const url = `assets/ig/${IG_POSTS[0].c}.webp`;
+  // No blurred glow copy on top: blending it in cost frames on the WINTER page.
+  const photo = el('img');
+  Object.assign(photo, { alt: '', decoding: 'async', src: url });
+  layer.append(photo);
+  root.append(layer);
+}
+
+/* imwinter: every Instagram post behind the first mirror, newest first, with the official account on top. */
+let igBuilt = false;
+const IG_ORDERS = {
+  t: ['自拍', '日常', '写真', '旅行', '舞台后台', '商务', '宠物', '风景'],
+  h: ['金', '橘', '棕', '红棕', '黑', '银灰', '彩色'],
+  cl: ['白', '米棕', '灰', '黑', '粉', '红', '黄', '绿', '蓝', '紫', '花色'],
+  s: ['吊带背心', 'T恤', '衬衫', '针织', '卫衣', '毛绒', '外套夹克', '皮衣', '西装', '大衣', '羽绒', '裙子', '牛仔', '运动', '舞台装'],
+  n: ['韩国', '日本', '中国香港', '中国澳门', '中国台湾', '泰国', '新加坡', '印度尼西亚', '越南', '澳大利亚', '美国', '加拿大', '墨西哥', '巴西', '智利', '秘鲁', '英国', '法国', '德国', '荷兰', '西班牙', '摩洛哥'],
+  tr: ['SYNK: HYPER LINE', 'SYNK: PARALLEL LINE', 'SYNK: aeXIS LINE', 'SYNK: COMPLæXITY'],
+  se: ['春', '夏', '秋', '冬']
+};
+const HAIR_NAMES = { 金: '金发', 橘: '橘发', 棕: '棕发', 红棕: '红棕发', 黑: '黑发', 银灰: '银灰发', 彩色: '彩色发' };
+function makeIgCard(post) {
+  const card = el('a', 'live-card ig-card');
+  Object.assign(card, { href: `https://www.instagram.com/p/${post.c}/`, target: '_blank', rel: 'noopener noreferrer' });
+  const cover = el('div', 'live-cover');
+  const img = el('img');
+  Object.assign(img, { src: `assets/ig/${post.c}.webp`, alt: '', loading: 'lazy', decoding: 'async' });
+  cover.append(img, el('span', 'live-badge', post.v ? '视频' : 'INS'));
+  const info = el('div', 'live-info');
+  info.append(el('p', 'live-when', post.d.replaceAll('-', '.')));
+  const place = post.p ? `${post.n} · ${post.p}` : post.n;
+  if (place) info.append(el('p', 'ig-place', place));
+  const tags = el('div', 'ig-tags');
+  [post.t, post.b, post.tr, post.h && HAIR_NAMES[post.h]].filter(Boolean).forEach(tag => tags.append(el('span', 'live-tag', tag)));
+  info.append(tags);
+  card.setAttribute('aria-label', `${post.d} 的 ins${post.v ? '视频' : ''}${place ? `，${place}` : ''}`);
+  card.append(cover, info);
+  return card;
+}
+function buildIgArchive() {
+  if (igBuilt) return;
+  igBuilt = true;
+  const one = key => post => post[key] ? [post[key]] : [];
+  buildCardList({
+    root: document.querySelector('#ig-scroll'),
+    count: document.querySelector('#ig-count'),
+    items: IG_POSTS.map(post => ({ ...post, date: post.d })),
+    unit: '条',
+    makeCard: makeIgCard,
+    groups: [
+      { key: 'year', label: '年份', options: usedOptions(IG_POSTS, post => [post.d.slice(0, 4)]) },
+      { key: 'se', label: '季节', options: usedOptions(IG_POSTS, one('se'), IG_ORDERS.se) },
+      { key: 't', label: '类型', options: usedOptions(IG_POSTS, one('t'), IG_ORDERS.t) },
+      { key: 'b', label: '商务', options: usedOptions(IG_POSTS, one('b')) },
+      { key: 'tr', label: '巡演', options: usedOptions(IG_POSTS, one('tr'), IG_ORDERS.tr) },
+      { key: 'n', label: '地点', options: usedOptions(IG_POSTS, one('n'), IG_ORDERS.n) },
+      { key: 'h', label: '发色', options: usedOptions(IG_POSTS, one('h'), IG_ORDERS.h).map(([v]) => [v, HAIR_NAMES[v]]) },
+      { key: 'cl', label: '衣服颜色', options: usedOptions(IG_POSTS, one('cl'), IG_ORDERS.cl) },
+      { key: 's', label: '衣服款式', options: usedOptions(IG_POSTS, one('s'), IG_ORDERS.s) }
+    ],
+    values: post => ({ year: [post.d.slice(0, 4)], se: one('se')(post), t: one('t')(post), b: one('b')(post), tr: one('tr')(post),
+      n: one('n')(post), h: one('h')(post), cl: one('cl')(post), s: one('s')(post) })
+  });
+}
+
+/* Fan Archive has three levels.
+   1. #fans: imwinter's posts take turns in the middle, and four big orbs (站姐 / 大粉 / 二创 / 粉丝站) circle her on a tilted
+      ring. Each big orb has its own small moons, one per orb inside it, so you can see there is more behind it.
+   2. #fans/<group>: the chosen orb sits in the middle and its smaller orbs circle it.
+   3. #fans/<group>/<orb>: the list of that orb's best works (see buildFanWorks). */
+const PLATFORM_ORBS = [
+  { key: 'x', emoji: '🕊️', label: 'X', hue: 220 },
+  { key: 'weibo', emoji: '👁️', label: 'WEIBO', hue: 10 },
+  { key: 'xhs', emoji: '📕', label: 'REDNOTE', hue: 345 },
+  { key: 'ins', emoji: '📷', label: 'INSTAGRAM', hue: 300 }
+];
+const FAN_TREE = [
+  { key: 'zj', emoji: '📸', label: 'FANSITES', hue: 205, subs: PLATFORM_ORBS },
+  { key: 'df', emoji: '💖', label: 'DEVOTED FANS', hue: 330, subs: PLATFORM_ORBS },
+  { key: 'ec', emoji: '🎨', label: 'FAN CREATIONS', hue: 270, subs: [
+    { key: 'edit', emoji: '🖼️', label: 'PHOTO EDITS', hue: 250 },
+    { key: 'draw', emoji: '🖌️', label: 'ILLUSTRATIONS', hue: 320 },
+    { key: 'video', emoji: '🎬', label: 'VIDEO EDITS', hue: 200 },
+    { key: 'gif', emoji: '🎞️', label: 'GIFS', hue: 285 }
+  ] },
+  { key: 'fs', emoji: '🏰', label: 'FAN CLUBS', hue: 40, subs: [
+    { key: 'kr', emoji: '🏙️', label: 'KOREA', hue: 210 },
+    { key: 'cn', emoji: '🏮', label: 'CHINA', hue: 0 },
+    { key: 'th', emoji: '🐘', label: 'THAILAND', hue: 260 },
+    { key: 'global', emoji: '🌍', label: 'GLOBAL', hue: 180 }
+  ] }
+];
+const fanWorksOf = (group, sub) => FAN_WORKS.filter(work => work.g === group && work.s === sub);
+function makeOrb({ label, emoji, hue }, href) {
+  const orb = el('a', 'memory-orb');
+  orb.href = href;
+  orb.style.setProperty('--hue', hue);
+  orb.setAttribute('aria-label', label);
+  const system = el('span', 'orb-system');
+  const ball = el('span', 'orb-ball');
+  ball.append(el('span', 'orb-emoji', emoji));
+  system.append(ball);
+  const name = el('span', 'orb-label', label);
+  orb.append(system, name);
+  orb.moons = [];
+  return orb;
+}
+function fillOrbBall(ball, { emoji }) {
+  ball.textContent = '';
+  ball.append(el('span', 'orb-emoji', emoji));
+}
+
+const fanOrbit = (() => {
+  const stage = document.querySelector('#orbit-stage');
+  const glass = document.querySelector('#core-glass');
+  const nav = stage.querySelector('.orbit-orbs');
+  const coreOrb = document.querySelector('#core-orb');
+  const back = document.querySelector('#fans-back');
+  const sparks = document.querySelector('#orbit-sparks');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const TILT = -6 * Math.PI / 180;
+  // imwinter's newest post sits in the middle.
+  igLatest(glass);
+  let running = false, frame = 0, last = 0, angle = 0, paused = false, sparkAt = 0, group = null, orbs = [];
+
+  function build(groupKey) {
+    group = FAN_TREE.find(g => g.key === groupKey) || null;
+    nav.textContent = '';
+    stage.classList.toggle('is-inner', !!group);
+    back.href = group ? '#fans' : '#home';
+    back.setAttribute('aria-label', group ? 'Back to Fan Archive' : 'Back home');
+    if (group) {
+      fillOrbBall(coreOrb.querySelector('.orb-ball'), group);
+      const name = coreOrb.querySelector('.orb-label');
+      name.textContent = group.label;
+      coreOrb.style.setProperty('--hue', group.hue);
+      orbs = group.subs.map(sub => {
+        const orb = makeOrb(sub, `#fans/${group.key}/${sub.key}`);
+        const works = fanWorksOf(group.key, sub.key);
+        if (!works.length) {
+          orb.classList.add('is-empty');
+          orb.addEventListener('click', event => {
+            event.preventDefault();
+            showPending(`${group.label} · ${sub.label} — coming soon.`);
+          });
+        }
+        return orb;
+      });
+    } else {
+      orbs = FAN_TREE.map(g => {
+        const orb = makeOrb(g, `#fans/${g.key}`);
+        const system = orb.querySelector('.orb-system');
+        // One small moon for each orb inside this one.
+        orb.moons = g.subs.map(sub => {
+          const moon = el('i', 'orb-moon');
+          moon.style.setProperty('--hue', sub.hue);
+          system.append(moon);
+          return moon;
+        });
+        return orb;
+      });
+    }
+    orbs.forEach((orb, i) => {
+      orb.style.setProperty('--i', i);
+      orb.addEventListener('pointerenter', () => { paused = true; stage.classList.add('is-paused'); });
+      orb.addEventListener('pointerleave', () => { paused = false; stage.classList.remove('is-paused'); });
+      orb.addEventListener('focus', () => { paused = true; });
+      orb.addEventListener('blur', () => { paused = false; });
+      nav.append(orb);
+    });
+    paused = false;
+    stage.classList.remove('is-paused');
+    place(performance.now());
+  }
+  function geometry() {
+    const r = stage.getBoundingClientRect();
+    const narrow = r.width < 640;
+    const rx = narrow ? r.width * 0.4 : Math.min(r.width * 0.42, r.height * 0.95);
+    const ry = narrow ? r.height * 0.24 : Math.min(rx * 0.34, r.height * 0.24);
+    return { cx: r.width / 2, cy: r.height * 0.6, rx, ry, size: Math.min(r.width, r.height) };
+  }
+  function place(now) {
+    const g = geometry();
+    stage.style.setProperty('--rx', `${g.rx}px`);
+    stage.style.setProperty('--ry', `${g.ry}px`);
+    orbs.forEach((orb, i) => {
+      const a = angle + i * 2 * Math.PI / orbs.length;
+      const x = g.rx * Math.cos(a), y = g.ry * Math.sin(a);
+      const depth = Math.sin(a); // -1 back, 1 front
+      const sx = x * Math.cos(TILT) - y * Math.sin(TILT), sy = x * Math.sin(TILT) + y * Math.cos(TILT);
+      const scale = 0.72 + 0.28 * (depth + 1) / 2;
+      orb.style.transform = `translate(${g.cx + sx}px, ${g.cy + sy}px) translate(-50%, -50%) scale(${scale})`;
+      orb.style.zIndex = depth > 0 ? 20 + Math.round(depth * 10) : 2 + Math.round((depth + 1) * 5);
+      orb.style.setProperty('--depth', ((depth + 1) / 2).toFixed(3));
+      orb.orbitPoint = [g.cx + sx, g.cy + sy];
+      // The small moons circle their orb on a little tilted ring of their own, behind it at the back.
+      orb.moons.forEach((moon, j) => {
+        const b = (calm.matches ? 0 : now * 0.0007) + i * 0.9 + j * 2 * Math.PI / orb.moons.length;
+        const d = Math.sin(b);
+        moon.style.transform = `translate(-50%, -50%) rotate(-14deg) translate(calc(var(--size) * ${(Math.cos(b) * 0.74).toFixed(3)}), calc(var(--size) * ${(d * 0.2).toFixed(3)})) rotate(14deg) scale(${(0.75 + 0.25 * (d + 1) / 2).toFixed(3)})`;
+        moon.style.zIndex = d > 0 ? 3 : 0;
+      });
+    });
+  }
+  function spark() {
+    const from = orbs[Math.floor(Math.random() * orbs.length)]?.orbitPoint;
+    if (!from) return;
+    const g = geometry();
+    const dot = el('i');
+    sparks.append(dot);
+    const to = [g.cx + (Math.random() - 0.5) * g.size * 0.12, g.cy - g.size * 0.12 + (Math.random() - 0.5) * g.size * 0.15];
+    const mid = [(from[0] + to[0]) / 2 + (Math.random() - 0.5) * 80, Math.min(from[1], to[1]) - 40];
+    dot.animate([
+      { transform: `translate(${from[0]}px, ${from[1]}px) scale(.4)`, opacity: 0 },
+      { transform: `translate(${mid[0]}px, ${mid[1]}px) scale(1)`, opacity: 1, offset: .45 },
+      { transform: `translate(${to[0]}px, ${to[1]}px) scale(.2)`, opacity: 0 }
+    ], { duration: 2600, easing: 'ease-in-out' }).onfinish = () => dot.remove();
+  }
+  function tick(now) {
+    if (!running) return;
+    const dt = Math.min(64, now - (last || now));
+    last = now;
+    if (!paused && !calm.matches) angle += dt * 0.00011;
+    place(now);
+    if (!calm.matches && now > sparkAt) { spark(); sparkAt = now + 900 + Math.random() * 900; }
+    frame = requestAnimationFrame(tick);
+  }
+  build(null);
+  return {
+    show(groupKey) { if ((group?.key || null) !== (groupKey || null) || !orbs.length) build(groupKey); },
+    set(on) {
+      if (on === running) return;
+      running = on;
+      if (on) { last = 0; frame = requestAnimationFrame(tick); }
+      else cancelAnimationFrame(frame);
+    }
+  };
+})();
+
+/* Level 3: one orb's works, best first (likes on the day they were checked). Each card shows the work, the creator's
+   avatar, name and @id, and opens the creator's page. Moving clips (GIFs, edits) play while on screen. */
+function formatCount(n) { return n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${+(n / 1000).toFixed(1)}K` : `${n}`; }
+function makeFanWorkCard(work) {
+  const card = el('a', 'live-card fw-card');
+  Object.assign(card, { href: work.u, target: '_blank', rel: 'noopener noreferrer' });
+  const cover = el('div', 'live-cover');
+  const img = el('img');
+  Object.assign(img, { src: `assets/fans/w/${work.id}.webp`, alt: '', loading: 'lazy', decoding: 'async' });
+  cover.append(img);
+  if (work.clip) {
+    const video = el('video');
+    Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'none', src: `assets/fans/w/${work.id}.mp4` });
+    video.setAttribute('muted', '');
+    video.setAttribute('aria-hidden', 'true');
+    cover.append(video);
+    listClips.observe(video);
+  }
+  if (work.k !== 'img') cover.append(el('span', 'live-badge', work.k === 'gif' ? 'GIF' : 'VIDEO'));
+  const who = el('div', 'fw-creator');
+  const avatar = el('span', 'fw-avatar');
+  if (work.av) {
+    const face = el('img');
+    Object.assign(face, { src: `assets/fans/av/${work.av}.webp`, alt: '', loading: 'lazy' });
+    avatar.append(face);
+  } else avatar.textContent = (work.n || work.h)[0];
+  const names = el('span', 'fw-names');
+  names.append(el('b', '', work.n), el('small', '', `@${work.h}`));
+  who.append(avatar, names);
+  const info = el('div', 'live-info');
+  const stats = el('p', 'fw-stats');
+  stats.append(el('span', 'fw-likes', `♥ ${formatCount(work.l)}`));
+  if (work.v) stats.append(el('span', 'fw-views', `${work.k === 'img' ? 'VIEWS' : 'PLAYS'} ${formatCount(work.v)}`));
+  info.append(who, stats, el('p', 'live-when', work.d.replaceAll('-', '.')));
+  if (work.t) info.append(el('p', 'fw-text', work.t));
+  card.setAttribute('aria-label', `${work.n} (@${work.h}), ${formatCount(work.l)} likes, open profile`);
+  card.append(cover, info);
+  return card;
+}
+function buildFanWorks(groupKey, subKey) {
+  const page = pages.fanWorks;
+  const group = FAN_TREE.find(g => g.key === groupKey);
+  const sub = group?.subs.find(s => s.key === subKey);
+  page.querySelector('#fan-works-back').href = group ? `#fans/${group.key}` : '#fans';
+  const grid = page.querySelector('.fw-grid');
+  const bar = page.querySelector('.fw-filters');
+  const empty = page.querySelector('.fw-empty');
+  grid.textContent = '';
+  bar.textContent = '';
+  if (!sub) { location.hash = '#fans'; return; }
+  const works = fanWorksOf(group.key, sub.key).sort((a, b) => b.l - a.l);
+  const creators = [...new Set(works.map(w => w.h))];
+  page.querySelector('#fan-works-title').textContent = `${group.label} · ${sub.label}`;
+  page.querySelector('#fan-works-sub').textContent = works.length ? `${creators.length} CREATORS · ${works.length} WORKS · BY LIKES` : '';
+  empty.hidden = !!works.length;
+  empty.textContent = 'Coming soon.';
+  const cards = works.map(work => { const card = makeFanWorkCard(work); card.creator = work.h; grid.append(card); return card; });
+  if (creators.length > 1) {
+    const row = el('div', 'live-filter-row');
+    const chips = el('div', 'live-chips');
+    const names = Object.fromEntries(works.map(w => [w.h, w.n]));
+    const chipList = [['', 'ALL'], ...creators.map(h => [h, names[h]])].map(([value, text]) => {
+      const chip = el('button', 'live-chip', text);
+      chip.type = 'button';
+      chip.addEventListener('click', () => {
+        chipList.forEach(c => c.classList.toggle('is-on', c === chip));
+        cards.forEach(card => { card.hidden = !!value && card.creator !== value; });
+      });
+      return chip;
+    });
+    chipList[0].classList.add('is-on');
+    chips.append(...chipList);
+    row.append(el('span', 'live-filter-name', 'CREATOR'), chips);
+    bar.append(row);
+  }
+  page.querySelector('#fan-works-scroll').scrollTop = 0;
 }
 
 /* ---------- Background music ----------
