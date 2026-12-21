@@ -149,15 +149,20 @@ function paintScreen(screen) {
   }
 }
 function runScreen(screen) {
+  // One copy loop per clip at a time (a stall fires 'playing' again), at most ~24 copies a second:
+  // the distant mirror is small and blurred, so it doesn't need every frame.
   (screen.pair || [screen.video]).forEach(video => {
-    const step = () => {
-      if (video !== screen.video) return;
-      paintScreen(screen);
-      if (video.paused) return;
+    let looping = false, lastPaint = 0;
+    const step = now => {
+      if (video !== screen.video || video.paused) { looping = false; return; }
+      const t = typeof now === 'number' ? now : performance.now();
+      if (t - lastPaint > 40) { paintScreen(screen); lastPaint = t; }
       if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(step);
       else requestAnimationFrame(step);
     };
-    video.addEventListener('playing', step);
+    const begin = () => { if (!looping && video === screen.video && !video.paused) { looping = true; step(); } };
+    video.addEventListener('playing', begin);
+    video.addEventListener('mirror-current', begin);
     video.addEventListener('loadeddata', () => { if (video === screen.video) paintScreen(screen); });
   });
 }
@@ -228,23 +233,31 @@ scenes.forEach((scene, index) => {
       pair[1].classList.add('is-hidden');
       const screen = { pair, cur: 0, canvases: [], get video() { return this.pair[this.cur]; } };
       let clip = 0, switching = false;
+      // Switch only once the next clip can really play; until then the current one holds its last frame.
       const next = () => {
         if (switching) return;
         switching = true;
         const from = pair[screen.cur], to = pair[1 - screen.cur];
-        to.currentTime = 0;
-        to.play().catch(() => {});
-        screen.cur = 1 - screen.cur;
-        to.classList.remove('is-hidden');
-        to.style.zIndex = 2; from.style.zIndex = 1;
-        setTimeout(() => {
-          from.pause();
-          from.classList.add('is-hidden');
-          clip = (clip + 1) % videos.length;
-          from.src = videos[(clip + 1) % videos.length];
-          from.load();
-          switching = false;
-        }, 700);
+        const start = () => {
+          to.currentTime = 0;
+          to.addEventListener('playing', () => {
+            screen.cur = pair.indexOf(to);
+            to.dispatchEvent(new Event('mirror-current'));
+            to.style.zIndex = 2; from.style.zIndex = 1;
+            to.classList.remove('is-hidden');
+            setTimeout(() => {
+              from.pause();
+              from.classList.add('is-hidden');
+              clip = (clip + 1) % videos.length;
+              from.src = videos[(clip + 1) % videos.length];
+              from.load();
+              switching = false;
+            }, 700);
+          }, { once: true });
+          to.play().catch(() => { switching = false; });
+        };
+        if (to.readyState >= 3) start();
+        else to.addEventListener('canplay', start, { once: true });
       };
       pair.forEach(v => {
         v.addEventListener('timeupdate', () => { if (v === screen.video && v.duration && v.duration - v.currentTime < 0.7) next(); });
