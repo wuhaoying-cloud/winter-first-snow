@@ -144,19 +144,21 @@ function paintScreen(screen) {
   const { video, canvases } = screen;
   if (video.readyState < 2 || !video.videoWidth) return;
   for (const canvas of canvases) {
-    if (canvas.width !== video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
-    canvas.getContext('2d').drawImage(video, 0, 0);
+    // The distant mirror is small and blurred, so a quarter-size copy is plenty and much cheaper to blur.
+    const w = Math.round(video.videoWidth / 4), h = Math.round(video.videoHeight / 4);
+    if (canvas.width !== w) { canvas.width = w; canvas.height = h; }
+    canvas.getContext('2d').drawImage(video, 0, 0, w, h);
   }
 }
 function runScreen(screen) {
-  // One copy loop per clip at a time (a stall fires 'playing' again), at most ~24 copies a second:
+  // One copy loop per clip at a time (a stall fires 'playing' again), at most ~16 copies a second:
   // the distant mirror is small and blurred, so it doesn't need every frame.
   (screen.pair || [screen.video]).forEach(video => {
     let looping = false, lastPaint = 0;
     const step = now => {
       if (video !== screen.video || video.paused) { looping = false; return; }
       const t = typeof now === 'number' ? now : performance.now();
-      if (t - lastPaint > 40) { paintScreen(screen); lastPaint = t; }
+      if (t - lastPaint > 60) { paintScreen(screen); lastPaint = t; }
       if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(step);
       else requestAnimationFrame(step);
     };
@@ -385,9 +387,11 @@ function renderWinter(time) {
     scene.node.style.visibility = visible ? 'visible' : 'hidden';
     // Only play videos you can see, here or in the previous scene's distant mirror.
     if (scene.screen) {
+      // A mirror you have walked past (faded out) stops too, so only the clips on screen are decoded.
       const { video } = scene.screen;
-      if (visible && video.paused && winterFrame) video.play().catch(() => {});
-      else if (!visible && !video.paused) scene.screen.pair.forEach(v => v.pause());
+      const playing = visible && d > -0.85;
+      if (playing && video.paused && winterFrame) video.play().catch(() => {});
+      else if (!playing && !video.paused) scene.screen.pair.forEach(v => v.pause());
     }
     if (!visible) return;
     scene.node.style.transform = `translate3d(${u(x)}, ${u(y)}, 0) scale(${zoom})`;
@@ -417,7 +421,12 @@ function renderWinter(time) {
     const mainOut = d < 0 ? 1 - smooth(0.35, 0.9, -d) : 1;
     scene.mainNode.style.opacity = (mainIn * mainOut).toFixed(3);
     // Like a camera focusing: a mirror is soft while it is still far away and sharp once you stand before it.
-    if (scene.glassNode) scene.glassNode.style.setProperty('--defocus', (9 * (1 - smooth(0.35, 1, arriving))).toFixed(2));
+    if (scene.glassNode) {
+      const defocus = 9 * (1 - smooth(0.35, 1, arriving));
+      scene.glassNode.style.setProperty('--defocus', defocus.toFixed(2));
+      // No filter at all once it is sharp: a blur(0) filter on a playing video still costs a redraw every frame.
+      scene.glassNode.classList.toggle('is-focused', defocus < 0.05);
+    }
     scene.textNodes.forEach(node => {
       const shown = smooth(0.6, 1, arriving) * (d < 0 ? 1 - smooth(0, 0.4, -d) : 1);
       node.style.opacity = shown.toFixed(3);

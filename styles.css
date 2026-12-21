@@ -191,6 +191,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .glass-set.is-blurred { filter: blur(calc(var(--u) * 9)) saturate(.9); }
 .mirror-glass { --defocus: 0; }
 .glass-set.is-sharp { filter: blur(calc(var(--u) * var(--defocus))); }
+.mirror-glass.is-focused .glass-set.is-sharp { filter: none; }
 .scene-mirror.is-main { transition: filter .35s ease, scale .45s cubic-bezier(.2, .8, .2, 1); }
 .scene-mirror.is-main:hover, .scene-mirror.is-main:focus-visible { scale: 1.025; }
 .scene-mirror .mirror-glass video, .scene-mirror .mirror-glass canvas { position: absolute; display: block; object-fit: cover; pointer-events: none; }
