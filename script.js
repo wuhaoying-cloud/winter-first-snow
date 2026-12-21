@@ -133,32 +133,7 @@ scenes.forEach((scene, index) => {
   scene.origin = [previous.origin[0] + previous.scale * local[0], previous.origin[1] + previous.scale * local[1]];
 });
 
-const winterScreens = [];
-function screenCanvas(screen, place) {
-  const canvas = document.createElement('canvas');
-  place(canvas);
-  screen.canvases.push(canvas);
-  return canvas;
-}
-function paintScreen(screen) {
-  const { video, canvases } = screen;
-  if (video.readyState < 2 || !video.videoWidth) return;
-  for (const canvas of canvases) {
-    if (canvas.width !== video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
-    canvas.getContext('2d').drawImage(video, 0, 0);
-  }
-}
-function runScreen(screen) {
-  const { video } = screen;
-  const step = () => {
-    paintScreen(screen);
-    if (video.paused) return;
-    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(step);
-    else requestAnimationFrame(step);
-  };
-  video.addEventListener('playing', step);
-  video.addEventListener('loadeddata', () => paintScreen(screen));
-}
+const winterScreens = [];   // every mirror video on the WINTER page, so leaving the page can pause them all
 const longPicture = document.createElement('div');
 longPicture.className = 'long-picture';
 winterStage.insertBefore(longPicture, winterStage.querySelector('.back-button'));
@@ -238,7 +213,7 @@ scenes.forEach((scene, index) => {
         const hide = () => { still.style.visibility = 'hidden'; };
         if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(hide); else hide();
       });
-      const screen = { video, canvases: [] };
+      const screen = { video };
       const sharp = document.createElement('div');
       sharp.className = 'glass-set is-sharp';
       sharp.append(still, video);
@@ -298,7 +273,8 @@ scenes.forEach((scene, index) => {
   longPicture.append(element);
 });
 
-// A distant entrance mirror shows what plays in the mirror it leads to.
+// A distant entrance mirror shows what plays in the mirror it leads to: a small, already blurred copy of
+// those clips (assets/winter-far-*.mp4). Copying the big video into a canvas every frame made the page stutter.
 scenes.forEach((scene, index) => {
   const next = scenes[index + 1];
   if (!scene.entrance || !scene.entrance.glass || !next || !next.screen) return;
@@ -308,15 +284,22 @@ scenes.forEach((scene, index) => {
   glass.className = 'mirror-glass';
   glass.style.setProperty('--mask', `url('${mask}')`);
   const set = document.createElement('div');
-  set.className = 'glass-set is-blurred';
-  set.append(screenCanvas(next.screen, element => Object.assign(element.style, {
+  set.className = 'glass-set';
+  const kind = next.main.glass.videos[0].match(/winter-(\w+)-\d/)[1];
+  const far = document.createElement('video');
+  Object.assign(far, { muted: true, loop: true, playsInline: true, preload: 'auto', src: `assets/winter-far-${kind}.mp4` });
+  far.setAttribute('muted', '');
+  far.setAttribute('playsinline', '');
+  Object.assign(far.style, {
     left: `${box[0] / w * 100}%`, top: `${box[1] / h * 100}%`,
     width: `${(box[2] - box[0]) / w * 100}%`, height: `${(box[3] - box[1]) / h * 100}%`
-  })));
+  });
+  set.append(far);
   glass.append(set);
   scene.entranceNode.prepend(glass);
+  scene.far = { video: far };
+  winterScreens.push(scene.far);
 });
-winterScreens.forEach(runScreen);
 
 /* Camera: `travel` 0 shows scene A as designed, 1 scene B, and so on. Between two stops it
    zooms about the one point that both framings share, so the motion is a single glide. */
@@ -357,14 +340,18 @@ function renderWinter(time) {
     const y = (scene.origin[1] - view.origin[1]) / view.scale;
     // How far this scene is from the one you are standing in (0 = this one).
     const d = index - travel;
-    const visible = d > -1.2 && d < 1.05;
+    // Once you stand in the next scene, its unfeathered background covers this one completely,
+    // so it is not drawn at all (it is hugely magnified by then, which was the most expensive thing to draw).
+    const visible = d > -0.9995 && d < 1.05;
     scene.node.style.visibility = visible ? 'visible' : 'hidden';
-    // Only play videos you can see, here or in the previous scene's distant mirror.
-    if (scene.screen) {
-      const { video } = scene.screen;
-      if (visible && video.paused && winterFrame) video.play().catch(() => {});
-      else if (!visible && !video.paused) video.pause();
-    }
+    // Only play videos you can see: the main mirror while it is shown (it is invisible while still far
+    // away or once walked past), the small distant one while this scene is on screen and not itself far away.
+    [[scene.screen, d > -0.9 && d < 0.85], [scene.far, visible && d < 0.5]].forEach(([screen, shown]) => {
+      if (!screen) return;
+      const { video } = screen;
+      if (shown && video.paused && winterFrame) video.play().catch(() => {});
+      else if (!shown && !video.paused) video.pause();
+    });
     if (!visible) return;
     scene.node.style.transform = `translate3d(${u(x)}, ${u(y)}, 0) scale(${zoom})`;
 
@@ -393,7 +380,15 @@ function renderWinter(time) {
     const mainOut = d < 0 ? 1 - smooth(0.35, 0.9, -d) : 1;
     scene.mainNode.style.opacity = (mainIn * mainOut).toFixed(3);
     // Like a camera focusing: a mirror is soft while it is still far away and sharp once you stand before it.
-    if (scene.glassNode) scene.glassNode.style.setProperty('--defocus', (9 * (1 - smooth(0.35, 1, arriving))).toFixed(2));
+    if (scene.glassNode) {
+      // Set only when it changes (a new value restyles the whole mirror), and no filter at all once sharp.
+      const defocus = (9 * (1 - smooth(0.35, 1, arriving))).toFixed(2);
+      if (defocus !== scene.defocus) {
+        scene.defocus = defocus;
+        scene.glassNode.style.setProperty('--defocus', defocus);
+        scene.glassNode.classList.toggle('is-focused', defocus === '0.00');
+      }
+    }
     scene.textNodes.forEach(node => {
       const shown = smooth(0.6, 1, arriving) * (d < 0 ? 1 - smooth(0, 0.4, -d) : 1);
       node.style.opacity = shown.toFixed(3);
