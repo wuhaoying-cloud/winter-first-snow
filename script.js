@@ -1032,6 +1032,9 @@ const FAN_TREE = [
   ] }
 ];
 const fanWorksOf = (group, sub) => FAN_WORKS.filter(work => work.g === group && work.s === sub);
+// Only orbs that hold works are shown: drop empty small orbs, then big orbs left with none.
+FAN_TREE.forEach(group => { group.subs = group.subs.filter(sub => fanWorksOf(group.key, sub.key).length); });
+FAN_TREE.splice(0, FAN_TREE.length, ...FAN_TREE.filter(group => group.subs.length));
 function makeOrb({ label, emoji, hue }, href) {
   const orb = el('a', 'memory-orb');
   orb.href = href;
@@ -1229,7 +1232,7 @@ function buildFanWorks(groupKey, subKey) {
   bar.textContent = '';
   if (!sub) { location.hash = '#fans'; return; }
   const works = fanWorksOf(group.key, sub.key).sort((a, b) => b.l - a.l);
-  const who = w => w.h || w.u;
+  const who = w => w.h || w.av;
   const creators = [...new Set(works.map(who))];
   page.querySelector('#fan-works-title').textContent = `${group.label} · ${sub.label}`;
   page.querySelector('#fan-works-sub').textContent = works.length ? `${creators.length} CREATORS · ${works.length} WORKS · BY LIKES` : '';
