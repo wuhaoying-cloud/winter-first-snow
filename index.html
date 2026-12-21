@@ -7,7 +7,7 @@
   <title>winter studio</title>
   <link rel="preload" href="assets/fonts/gveret-levin-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="wenkai.css">
-  <link rel="stylesheet" href="styles.css?v=fan3">
+  <link rel="stylesheet" href="styles.css?v=fan5">
 </head>
 <body>
   <main class="site-shell">
@@ -132,9 +132,9 @@
       </div>
     </section>
 
-    <section class="page live-page fans-page orbit-page" id="fans" hidden aria-label="Fan Archive：粉丝为 WINTER 留下的回忆" style="--page-art: url('assets/home-bg.webp')">
+    <section class="page live-page fans-page orbit-page" id="fans" hidden aria-label="Fan Archive" style="--page-art: url('assets/home-bg.webp')">
       <canvas class="snow-canvas live-snow" id="fans-snow" aria-hidden="true"></canvas>
-      <a class="back-button" id="fans-back" href="#home" aria-label="返回主页">←</a>
+      <a class="back-button" id="fans-back" href="#home" aria-label="Back home">←</a>
       <!-- WINTER as the planet in the middle (her photos and clips taking turns on it), fans' memory orbs circling her. -->
       <div class="orbit-stage" id="orbit-stage">
         <header class="orbit-title"><h1>Fan Archive</h1></header>
@@ -145,7 +145,7 @@
         <div class="core-orb" id="core-orb" aria-hidden="true"><span class="orb-ball"></span><span class="orb-label"></span></div>
         <div class="orbit-ring is-front" aria-hidden="true"><i></i></div>
         <!-- The orbs are made by script.js (FAN_TREE): four big ones, each with its own small moons, and inside each big one its smaller orbs. -->
-        <nav class="orbit-orbs" aria-label="粉丝分类"></nav>
+        <nav class="orbit-orbs" aria-label="Fan categories"></nav>
         <div class="orbit-sparks" id="orbit-sparks" aria-hidden="true"></div>
       </div>
     </section>
@@ -165,18 +165,18 @@
       </div>
     </section>
 
-    <section class="page live-page fans-page fan-works-page" id="fan-works" hidden aria-label="粉丝作品" style="--page-art: url('assets/home-bg.webp')">
+    <section class="page live-page fans-page fan-works-page" id="fan-works" hidden aria-label="Fan works" style="--page-art: url('assets/home-bg.webp')">
       <canvas class="snow-canvas live-snow" id="fan-works-snow" aria-hidden="true"></canvas>
-      <a class="back-button" id="fan-works-back" href="#fans" aria-label="返回上一层">←</a>
+      <a class="back-button" id="fan-works-back" href="#fans" aria-label="Back">←</a>
       <div class="live-scroll" id="fan-works-scroll">
         <header class="live-header">
           <h1 id="fan-works-title"></h1>
           <p id="fan-works-sub"></p>
         </header>
-        <div class="live-filters fw-filters" role="group" aria-label="按老师筛选"></div>
+        <div class="live-filters fw-filters" role="group" aria-label="Filter by creator"></div>
         <p class="live-empty fw-empty" hidden></p>
         <div class="live-grid fw-grid"></div>
-        <p class="live-footnote">数据是 2026.12.21 当天看到的点赞 / 播放（浏览）数，只算老师自己发的、和 WINTER 有关的帖子，每位老师取最近能看到的帖子里数据最好的几条。点卡片会打开老师的主页。</p>
+        <p class="live-footnote">Likes and views as of 2026.12.21 · original WINTER posts only · tap a card to open the creator's profile</p>
       </div>
     </section>
 
@@ -202,8 +202,8 @@
   <script src="variety-archive.js?v=9"></script>
   <script src="fan-archive.js?v=2"></script>
   <script src="ig-archive.js?v=1"></script>
-  <script src="fan-works.js?v=1"></script>
-  <script src="script.js?v=fan3"></script>
+  <script src="fan-works.js?v=2"></script>
+  <script src="script.js?v=fan5"></script>
   <script src="pet.js?v=21"></script>
 </body>
 </html>

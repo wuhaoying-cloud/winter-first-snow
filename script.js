@@ -1045,57 +1045,46 @@ function buildIgArchive() {
       ring. Each big orb has its own small moons, one per orb inside it, so you can see there is more behind it.
    2. #fans/<group>: the chosen orb sits in the middle and its smaller orbs circle it.
    3. #fans/<group>/<orb>: the list of that orb's best works (see buildFanWorks). */
-const ORB_ICONS = {
-  camera: '<svg viewBox="0 0 48 48"><path d="M6 17a3 3 0 0 1 3-3h6l3-5h12l3 5h6a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3Z"/><circle cx="24" cy="25" r="7.5"/></svg>',
-  heart: '<svg viewBox="0 0 48 48"><path d="M24 40S7 30 7 18.5A8.5 8.5 0 0 1 24 14a8.5 8.5 0 0 1 17 4.5C41 30 24 40 24 40Z"/></svg>',
-  palette: '<svg viewBox="0 0 48 48"><path d="M24 6C13 6 6 13.5 6 22.5 6 31 12 36 18 36c3 0 3.5 2 3 4-.6 2.6 1 4 4 4 11 0 17-9 17-19S35 6 24 6Z"/><circle cx="15" cy="21" r="2.6"/><circle cx="21" cy="13.5" r="2.6"/><circle cx="30" cy="13.5" r="2.6"/><circle cx="35.5" cy="21" r="2.6"/></svg>',
-  flag: '<svg viewBox="0 0 48 48"><path d="M12 42V7"/><path d="M12 9c8-4 12 4 24 0v16c-12 4-16-4-24 0"/></svg>',
-  edit: '<svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="26" rx="3"/><path d="M6 32V9a3 3 0 0 1 3-3h24"/><circle cx="18" cy="20" r="3"/><path d="m11 35 8-8 5 5 5-6 8 9"/></svg>',
-  video: '<svg viewBox="0 0 48 48"><rect x="6" y="16" width="36" height="24" rx="3"/><path d="m6 16 4-8 32 0-4 8M16 8l-4 8M26 8l-4 8M36 8l-4 8"/><path d="m21 23 9 5-9 5Z" class="fill"/></svg>'
-};
 const PLATFORM_ORBS = [
-  { key: 'x', label: 'X', en: 'TWITTER', text: '𝕏', hue: 220 },
-  { key: 'weibo', label: '微博', en: 'WEIBO', text: '微', hue: 10 },
-  { key: 'xhs', label: '小红书', en: 'REDNOTE', text: '红', hue: 345 },
-  { key: 'ins', label: 'Instagram', en: 'INSTAGRAM', text: 'IG', hue: 300 }
+  { key: 'x', emoji: '🕊️', label: 'X', hue: 220 },
+  { key: 'weibo', emoji: '👁️', label: 'WEIBO', hue: 10 },
+  { key: 'xhs', emoji: '📕', label: 'REDNOTE', hue: 345 },
+  { key: 'ins', emoji: '📷', label: 'INSTAGRAM', hue: 300 }
 ];
 const FAN_TREE = [
-  { key: 'zj', label: '站姐', en: 'FANSITE MASTERS', icon: 'camera', hue: 205, subs: PLATFORM_ORBS },
-  { key: 'df', label: '大粉', en: 'BIG FANS', icon: 'heart', hue: 330, subs: PLATFORM_ORBS },
-  { key: 'ec', label: '二创', en: 'FAN CREATIONS', icon: 'palette', hue: 270, subs: [
-    { key: 'edit', label: '修图', en: 'PHOTO EDITS', icon: 'edit', hue: 250 },
-    { key: 'draw', label: '画画', en: 'DRAWINGS', icon: 'palette', hue: 320 },
-    { key: 'video', label: '剪视频', en: 'VIDEO EDITS', icon: 'video', hue: 200 },
-    { key: 'gif', label: 'GIF', en: 'GIFS', text: 'GIF', hue: 285 }
+  { key: 'zj', emoji: '📸', label: 'FANSITES', hue: 205, subs: PLATFORM_ORBS },
+  { key: 'df', emoji: '💖', label: 'DEVOTED FANS', hue: 330, subs: PLATFORM_ORBS },
+  { key: 'ec', emoji: '🎨', label: 'FAN CREATIONS', hue: 270, subs: [
+    { key: 'edit', emoji: '🖼️', label: 'PHOTO EDITS', hue: 250 },
+    { key: 'draw', emoji: '🖌️', label: 'ILLUSTRATIONS', hue: 320 },
+    { key: 'video', emoji: '🎬', label: 'VIDEO EDITS', hue: 200 },
+    { key: 'gif', emoji: '🎞️', label: 'GIFS', hue: 285 }
   ] },
-  { key: 'fs', label: '粉丝站', en: 'FAN CLUBS', icon: 'flag', hue: 40, subs: [
-    { key: 'kr', label: '韩国', en: 'KOREA', text: 'KR', hue: 210 },
-    { key: 'cn', label: '中国', en: 'CHINA', text: 'CN', hue: 0 },
-    { key: 'th', label: '泰国', en: 'THAILAND', text: 'TH', hue: 260 },
-    { key: 'global', label: '国际', en: 'GLOBAL', text: 'GLOBAL', hue: 180 }
+  { key: 'fs', emoji: '🏰', label: 'FAN CLUBS', hue: 40, subs: [
+    { key: 'kr', emoji: '🏙️', label: 'KOREA', hue: 210 },
+    { key: 'cn', emoji: '🏮', label: 'CHINA', hue: 0 },
+    { key: 'th', emoji: '🐘', label: 'THAILAND', hue: 260 },
+    { key: 'global', emoji: '🌍', label: 'GLOBAL', hue: 180 }
   ] }
 ];
 const fanWorksOf = (group, sub) => FAN_WORKS.filter(work => work.g === group && work.s === sub);
-function makeOrb({ label, en, icon, text, hue }, href) {
+function makeOrb({ label, emoji, hue }, href) {
   const orb = el('a', 'memory-orb');
   orb.href = href;
   orb.style.setProperty('--hue', hue);
-  orb.setAttribute('aria-label', `${label} ${en}`);
+  orb.setAttribute('aria-label', label);
   const system = el('span', 'orb-system');
   const ball = el('span', 'orb-ball');
-  if (icon) ball.innerHTML = ORB_ICONS[icon];
-  else ball.append(el('b', 'orb-text', text));
+  ball.append(el('span', 'orb-emoji', emoji));
   system.append(ball);
   const name = el('span', 'orb-label', label);
-  name.append(el('small', '', en));
   orb.append(system, name);
   orb.moons = [];
   return orb;
 }
-function fillOrbBall(ball, { icon, text }) {
+function fillOrbBall(ball, { emoji }) {
   ball.textContent = '';
-  if (icon) ball.innerHTML = ORB_ICONS[icon];
-  else ball.append(el('b', 'orb-text', text));
+  ball.append(el('span', 'orb-emoji', emoji));
 }
 
 const fanOrbit = (() => {
@@ -1116,12 +1105,11 @@ const fanOrbit = (() => {
     nav.textContent = '';
     stage.classList.toggle('is-inner', !!group);
     back.href = group ? '#fans' : '#home';
-    back.setAttribute('aria-label', group ? '回到 Fan Archive' : '返回主页');
+    back.setAttribute('aria-label', group ? 'Back to Fan Archive' : 'Back home');
     if (group) {
       fillOrbBall(coreOrb.querySelector('.orb-ball'), group);
       const name = coreOrb.querySelector('.orb-label');
       name.textContent = group.label;
-      name.append(el('small', '', group.en));
       coreOrb.style.setProperty('--hue', group.hue);
       orbs = group.subs.map(sub => {
         const orb = makeOrb(sub, `#fans/${group.key}/${sub.key}`);
@@ -1130,9 +1118,7 @@ const fanOrbit = (() => {
           orb.classList.add('is-empty');
           orb.addEventListener('click', event => {
             event.preventDefault();
-            showPending(['xhs', 'ins'].includes(sub.key)
-              ? `${sub.label}要登录才能看，还在收集${group.label}的作品，之后放进这颗球里。`
-              : `还在收集${group.label} · ${sub.label}的作品，之后放进这颗球里。`);
+            showPending(`${group.label} · ${sub.label} — coming soon.`);
           });
         }
         return orb;
@@ -1230,7 +1216,7 @@ const fanOrbit = (() => {
 
 /* Level 3: one orb's works, best first (likes on the day they were checked). Each card shows the work, the creator's
    avatar, name and @id, and opens the creator's page. Moving clips (GIFs, edits) play while on screen. */
-function formatCount(n) { return n >= 10000 ? `${+(n / 10000).toFixed(1)}万` : n.toLocaleString('en'); }
+function formatCount(n) { return n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${+(n / 1000).toFixed(1)}K` : `${n}`; }
 function makeFanWorkCard(work) {
   const card = el('a', 'live-card fw-card');
   Object.assign(card, { href: work.u, target: '_blank', rel: 'noopener noreferrer' });
@@ -1246,7 +1232,7 @@ function makeFanWorkCard(work) {
     cover.append(video);
     listClips.observe(video);
   }
-  if (work.k !== 'img') cover.append(el('span', 'live-badge', work.k === 'gif' ? 'GIF' : '视频'));
+  if (work.k !== 'img') cover.append(el('span', 'live-badge', work.k === 'gif' ? 'GIF' : 'VIDEO'));
   const who = el('div', 'fw-creator');
   const avatar = el('span', 'fw-avatar');
   if (work.av) {
@@ -1260,10 +1246,10 @@ function makeFanWorkCard(work) {
   const info = el('div', 'live-info');
   const stats = el('p', 'fw-stats');
   stats.append(el('span', 'fw-likes', `♥ ${formatCount(work.l)}`));
-  if (work.v) stats.append(el('span', 'fw-views', `${work.k === 'img' ? '浏览' : '播放'} ${formatCount(work.v)}`));
+  if (work.v) stats.append(el('span', 'fw-views', `${work.k === 'img' ? 'VIEWS' : 'PLAYS'} ${formatCount(work.v)}`));
   info.append(who, stats, el('p', 'live-when', work.d.replaceAll('-', '.')));
   if (work.t) info.append(el('p', 'fw-text', work.t));
-  card.setAttribute('aria-label', `${work.n}（@${work.h}）的作品，${formatCount(work.l)} 个赞，打开老师的主页`);
+  card.setAttribute('aria-label', `${work.n} (@${work.h}), ${formatCount(work.l)} likes, open profile`);
   card.append(cover, info);
   return card;
 }
@@ -1281,15 +1267,15 @@ function buildFanWorks(groupKey, subKey) {
   const works = fanWorksOf(group.key, sub.key).sort((a, b) => b.l - a.l);
   const creators = [...new Set(works.map(w => w.h))];
   page.querySelector('#fan-works-title').textContent = `${group.label} · ${sub.label}`;
-  page.querySelector('#fan-works-sub').textContent = works.length ? `${creators.length} 位老师 · ${works.length} 个作品 · 按点赞排序` : '';
+  page.querySelector('#fan-works-sub').textContent = works.length ? `${creators.length} CREATORS · ${works.length} WORKS · BY LIKES` : '';
   empty.hidden = !!works.length;
-  empty.textContent = `还在收集${group.label} · ${sub.label}的作品。`;
+  empty.textContent = 'Coming soon.';
   const cards = works.map(work => { const card = makeFanWorkCard(work); card.creator = work.h; grid.append(card); return card; });
   if (creators.length > 1) {
     const row = el('div', 'live-filter-row');
     const chips = el('div', 'live-chips');
     const names = Object.fromEntries(works.map(w => [w.h, w.n]));
-    const chipList = [['', '全部老师'], ...creators.map(h => [h, names[h]])].map(([value, text]) => {
+    const chipList = [['', 'ALL'], ...creators.map(h => [h, names[h]])].map(([value, text]) => {
       const chip = el('button', 'live-chip', text);
       chip.type = 'button';
       chip.addEventListener('click', () => {
@@ -1300,7 +1286,7 @@ function buildFanWorks(groupKey, subKey) {
     });
     chipList[0].classList.add('is-on');
     chips.append(...chipList);
-    row.append(el('span', 'live-filter-name', '老师'), chips);
+    row.append(el('span', 'live-filter-name', 'CREATOR'), chips);
     bar.append(row);
   }
   page.querySelector('#fan-works-scroll').scrollTop = 0;
