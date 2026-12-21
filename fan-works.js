@@ -3,6 +3,8 @@
    g = big orb (zj 站姐 / df 大粉 / ec 二创 / fs 粉丝站), s = small orb inside it (platform, kind of work or region),
    h/n = the creator's @id and name, av = avatar file in assets/fans/av, id = cover in assets/fans/w (clip = also a short mp4),
    k = img / video / gif, u = the creator's page. Inputs and generator: project files fan-archive/works/. */
+/* Weibo rows (p = WEIBO, no @id): best posts of WINTER-only Weibo accounts, read 2026-12-21 through the public sina.cn mirror
+   (www.sina.cn/media/<uid>); l = likes that day. Generator notes: project files fan-archive/works/weibo/. */
 const FAN_WORKS = [
   {"g":"zj","s":"x","h":"iberiswinter","n":"Iberis","av":"iberiswinter","u":"https://x.com/iberiswinter","id":"iberiswinter-1","d":"2026-11-14","l":8000,"v":384000,"k":"video","t":"261114 MMA 오랜만이에용"},
   {"g":"zj","s":"x","h":"iberiswinter","n":"Iberis","av":"iberiswinter","u":"https://x.com/iberiswinter","id":"iberiswinter-2","d":"2026-12-01","l":4000,"v":40000,"k":"img","t":"261201 ralph lauren"},
@@ -120,5 +122,31 @@ const FAN_WORKS = [
   {"g":"ec","s":"video","h":"_winter_face","n":"김민정 얼굴","av":"","u":"https://x.com/_winter_face","id":"_winter_face-3","d":"2026-11-26","l":904,"v":18000,"k":"video","t":"","clip":1},
   {"g":"ec","s":"gif","h":"winterne_zip","n":"민정이네집🍋","av":"winterne_zip","u":"https://x.com/winterne_zip","id":"winterne_zip-1","d":"2026-01-01","l":59,"v":3000,"k":"gif","t":"민정아! 생일 축하해!","clip":1},
   {"g":"ec","s":"gif","h":"winterne_zip","n":"민정이네집🍋","av":"winterne_zip","u":"https://x.com/winterne_zip","id":"winterne_zip-2","d":"2025-12","l":42,"v":6000,"k":"gif","t":"⛄️⛄️⛄️⛄️","clip":1},
-  {"g":"ec","s":"gif","h":"winterne_zip","n":"민정이네집🍋","av":"winterne_zip","u":"https://x.com/winterne_zip","id":"winterne_zip-3","d":"2025-12","l":37,"v":2000,"k":"gif","t":"","clip":1}
+  {"g":"ec","s":"gif","h":"winterne_zip","n":"민정이네집🍋","av":"winterne_zip","u":"https://x.com/winterne_zip","id":"winterne_zip-3","d":"2025-12","l":37,"v":2000,"k":"gif","t":"","clip":1},
+  {"g":"zj","s":"weibo","h":"","p":"WEIBO","n":"冬聆烟-","av":"wb6254490809","u":"https://weibo.com/u/6254490809","id":"wb5330303242470240","d":"2026-08-10","l":544,"v":0,"k":"img","t":"Saddle Up, Seoul Day 1: my own shots from the floor"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"来罐品客","av":"wb3502626041","u":"https://weibo.com/u/3502626041","id":"wb5375021878870384","d":"2026-12-11","l":6244,"v":0,"k":"img","t":"imwinter update, 2026-12-11"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"来罐品客","av":"wb3502626041","u":"https://weibo.com/u/3502626041","id":"wb5374348870812145","d":"2026-12-09","l":5502,"v":0,"k":"img","t":"imwinter update, 2026-12-09"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"来罐品客","av":"wb3502626041","u":"https://weibo.com/u/3502626041","id":"wb5375464246087307","d":"2026-12-13","l":3238,"v":0,"k":"img","t":"imwinter update, 2026-12-13"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"炡的多元宇宙","av":"wb7410669082","u":"https://weibo.com/u/7410669082","id":"wb5375022715634637","d":"2026-12-11","l":1853,"v":0,"k":"img","t":"imwinter, 2026-12-11"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"炡的多元宇宙","av":"wb7410669082","u":"https://weibo.com/u/7410669082","id":"wb5371394028209732","d":"2026-12-01","l":1516,"v":0,"k":"img","t":"Ralph Lauren x WINTER"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"winterevol","av":"wb6493219685","u":"https://weibo.com/u/6493219685","id":"wb5371735746806774","d":"2026-12-02","l":1503,"v":0,"k":"img","t":"Too cute"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"winterevol","av":"wb6493219685","u":"https://weibo.com/u/6493219685","id":"wb5358418060642042","d":"2026-10-26","l":1007,"v":0,"k":"img","t":"A few favourites"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"winterevol","av":"wb6493219685","u":"https://weibo.com/u/6493219685","id":"wb5374352222324985","d":"2026-12-09","l":837,"v":0,"k":"img","t":"imwinter, 2026-12-09"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"冬国密探零零狗","av":"wb3973167823","u":"https://weibo.com/u/3973167823","id":"wb5327805325510476","d":"2026-08-03","l":5420,"v":0,"k":"img","t":"Lollapalooza: her Like Zip fancam hit 10K reposts in 3 hours"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"冬国密探零零狗","av":"wb3973167823","u":"https://weibo.com/u/3973167823","id":"wb5315951899443751","d":"2026-07-01","l":4706,"v":0,"k":"img","t":"Airport photos everyone talked about"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"未訡铃曲","av":"wb7781132366","u":"https://weibo.com/u/7781132366","id":"wb5376522982524350","d":"2026-12-15","l":3431,"v":0,"k":"img","t":"If these were photocards I would be broke"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"球糕富人","av":"wb7658954416","u":"https://weibo.com/u/7658954416","id":"wb5371405350995737","d":"2026-12-01","l":1889,"v":0,"k":"img","t":"Christmas look"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"球糕富人","av":"wb7658954416","u":"https://weibo.com/u/7658954416","id":"wb5374366273507098","d":"2026-12-10","l":1035,"v":0,"k":"img","t":"The cutest"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"糖罐麻子","av":"wb5488967195","u":"https://weibo.com/u/5488967195","id":"wb5371737663342489","d":"2026-12-02","l":503,"v":0,"k":"img","t":"\"My baby\" with Bonnie"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"糖罐麻子","av":"wb5488967195","u":"https://weibo.com/u/5488967195","id":"wb5370294061760797","d":"2026-11-28","l":466,"v":0,"k":"img","t":"Childhood photo"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"旼炡局","av":"wb7609133230","u":"https://weibo.com/u/7609133230","id":"wb5369873947693413","d":"2026-11-27","l":657,"v":0,"k":"img","t":"Fancam history update"},
+  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"不摆烂的七七","av":"wb7709872207","u":"https://weibo.com/u/7709872207","id":"wb5376498107680322","d":"2026-12-15","l":434,"v":0,"k":"img","t":"Found the cutest puppy"},
+  {"g":"ec","s":"edit","h":"","p":"WEIBO","n":"_呆咖","av":"wb7906850513","u":"https://weibo.com/u/7906850513","id":"wb5375089981787587","d":"2026-12-11","l":424,"v":0,"k":"img","t":"Weverse live, a blueberry"},
+  {"g":"ec","s":"edit","h":"","p":"WEIBO","n":"_呆咖","av":"wb7906850513","u":"https://weibo.com/u/7906850513","id":"wb5375272745436096","d":"2026-12-12","l":192,"v":0,"k":"img","t":"Jasmine rain"},
+  {"g":"ec","s":"edit","h":"","p":"WEIBO","n":"刻骨旼星","av":"wb8019296427","u":"https://weibo.com/u/8019296427","id":"wb5377989174364027","d":"2026-12-20","l":19,"v":0,"k":"img","t":"Merry Christmas edit"},
+  {"g":"ec","s":"edit","h":"","p":"WEIBO","n":"刻骨旼星","av":"wb8019296427","u":"https://weibo.com/u/8019296427","id":"wb5377626786239405","d":"2026-12-19","l":7,"v":0,"k":"img","t":"Little Red Riding Hood edit"},
+  {"g":"ec","s":"edit","h":"","p":"WEIBO","n":"刻骨旼星","av":"wb8019296427","u":"https://weibo.com/u/8019296427","id":"wb5375407702676967","d":"2026-12-12","l":8,"v":0,"k":"img","t":"Year-end stage edit"},
+  {"g":"fs","s":"cn","h":"","p":"WEIBO","n":"金玟庭_TeamWinter","av":"wb2457081180","u":"https://weibo.com/u/2457081180","id":"wb5377610014261734","d":"2026-12-18","l":4398,"v":0,"k":"img","t":"2027 birthday support project"},
+  {"g":"fs","s":"cn","h":"","p":"WEIBO","n":"金玟庭_TeamWinter","av":"wb2457081180","u":"https://weibo.com/u/2457081180","id":"wb5377492372424360","d":"2026-12-18","l":1831,"v":0,"k":"img","t":"GQ Korea January issue"},
+  {"g":"fs","s":"cn","h":"","p":"WEIBO","n":"金玟庭_TeamWinter","av":"wb2457081180","u":"https://weibo.com/u/2457081180","id":"wb5378224611923446","d":"2026-12-20","l":1358,"v":0,"k":"img","t":"imwinter update, 2026-12-20"}
 ];

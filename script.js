@@ -1014,8 +1014,7 @@ function buildIgArchive() {
 const PLATFORM_ORBS = [
   { key: 'x', emoji: '🕊️', label: 'X', hue: 220 },
   { key: 'weibo', emoji: '👁️', label: 'WEIBO', hue: 10 },
-  { key: 'xhs', emoji: '📕', label: 'REDNOTE', hue: 345 },
-  { key: 'ins', emoji: '📷', label: 'INSTAGRAM', hue: 300 }
+  { key: 'xhs', emoji: '📕', label: 'REDNOTE', hue: 345 }
 ];
 const FAN_TREE = [
   { key: 'zj', emoji: '📸', label: 'FANSITES', hue: 205, subs: PLATFORM_ORBS },
@@ -1207,7 +1206,7 @@ function makeFanWorkCard(work) {
     avatar.append(face);
   } else avatar.textContent = (work.n || work.h)[0];
   const names = el('span', 'fw-names');
-  names.append(el('b', '', work.n), el('small', '', `@${work.h}`));
+  names.append(el('b', '', work.n), el('small', '', work.h ? `@${work.h}` : work.p || ''));
   who.append(avatar, names);
   const info = el('div', 'live-info');
   const stats = el('p', 'fw-stats');
@@ -1215,7 +1214,7 @@ function makeFanWorkCard(work) {
   if (work.v) stats.append(el('span', 'fw-views', `${work.k === 'img' ? 'VIEWS' : 'PLAYS'} ${formatCount(work.v)}`));
   info.append(who, stats, el('p', 'live-when', work.d.replaceAll('-', '.')));
   if (work.t) info.append(el('p', 'fw-text', work.t));
-  card.setAttribute('aria-label', `${work.n} (@${work.h}), ${formatCount(work.l)} likes, open profile`);
+  card.setAttribute('aria-label', `${work.n} (${work.h ? '@' + work.h : work.p}), ${formatCount(work.l)} likes, open profile`);
   card.append(cover, info);
   return card;
 }
@@ -1231,16 +1230,17 @@ function buildFanWorks(groupKey, subKey) {
   bar.textContent = '';
   if (!sub) { location.hash = '#fans'; return; }
   const works = fanWorksOf(group.key, sub.key).sort((a, b) => b.l - a.l);
-  const creators = [...new Set(works.map(w => w.h))];
+  const who = w => w.h || w.u;
+  const creators = [...new Set(works.map(who))];
   page.querySelector('#fan-works-title').textContent = `${group.label} · ${sub.label}`;
   page.querySelector('#fan-works-sub').textContent = works.length ? `${creators.length} CREATORS · ${works.length} WORKS · BY LIKES` : '';
   empty.hidden = !!works.length;
   empty.textContent = 'Coming soon.';
-  const cards = works.map(work => { const card = makeFanWorkCard(work); card.creator = work.h; grid.append(card); return card; });
+  const cards = works.map(work => { const card = makeFanWorkCard(work); card.creator = who(work); grid.append(card); return card; });
   if (creators.length > 1) {
     const row = el('div', 'live-filter-row');
     const chips = el('div', 'live-chips');
-    const names = Object.fromEntries(works.map(w => [w.h, w.n]));
+    const names = Object.fromEntries(works.map(w => [who(w), w.n]));
     const chipList = [['', 'ALL'], ...creators.map(h => [h, names[h]])].map(([value, text]) => {
       const chip = el('button', 'live-chip', text);
       chip.type = 'button';
