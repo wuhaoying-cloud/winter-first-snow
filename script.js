@@ -86,7 +86,7 @@ const scenes = [
   {
     name: 'A', bg: 'assets/winter-a-bg.webp',
     main: { src: 'assets/winter-a-main.webp', box: [259, 151, 771, 887], frame: [259, 157, 768, 885], label: 'INSTAGRAM：imwinter 的 ins 分类', link: '#ig',
-      // All of imwinter's posts take turns in the glass; `glass` is the opening of the frame in the frame image's pixels.
+      // imwinter's newest post fills the glass; `glass` is the opening of the frame in the frame image's pixels.
       glass: { mask: 'assets/winter-a-glass-mask.png', box: [57, 177, 453, 629], ig: true } },
     entrance: { src: 'assets/winter-a-entrance.webp', box: [1305, 203, 1651, 673], frame: [1307, 217, 1649, 657], opacity: 0.69,
       glass: { mask: 'assets/winter-a-entrance-glass-mask.png', box: [52, 67, 294, 377] } },
@@ -252,7 +252,7 @@ scenes.forEach((scene, index) => {
       place(show);
       sharp.append(show);
       glass.append(sharp);
-      igSlideshow(show, () => !pages.winter.hidden);
+      igLatest(show);
     }
     main.append(glass);
     scene.glassNode = glass;
@@ -943,34 +943,16 @@ function buildFanArchive() {
 /* imwinter's posts taking turns (WINTER's first mirror and the middle of the Fan Archive page): newest first, every
    post once, then round again. Two layers cross-fade; each has a blurred copy on top for the soft glow. Runs only
    while visible() says its page is on screen. */
-function igSlideshow(root, visible, every = 3600) {
+// Shows imwinter's newest post (IG_POSTS is newest first), as one still photo: no rotation, so nothing redraws.
+function igLatest(root) {
   root.classList.add('ig-show');
-  const layers = [0, 1].map(() => {
-    const layer = el('div', 'ig-slide');
-    const photo = el('img'), glow = el('img', 'ig-glow');
-    [photo, glow].forEach(img => { img.alt = ''; img.decoding = 'async'; });
-    layer.append(photo, glow);
-    root.append(layer);
-    return { layer, imgs: [photo, glow] };
-  });
-  let at = 0, front = 0;
-  const src = index => `assets/ig/${IG_POSTS[index % IG_POSTS.length].c}.webp`;
-  function show() {
-    const next = layers[front ^ 1];
-    const url = src(at);
-    const ready = new Image();
-    ready.src = url;
-    (ready.decode ? ready.decode() : Promise.resolve()).catch(() => {}).then(() => {
-      next.imgs.forEach(img => { img.src = url; });
-      next.layer.classList.add('is-on');
-      layers[front].layer.classList.remove('is-on');
-      front ^= 1;
-      at = (at + 1) % IG_POSTS.length;
-      new Image().src = src(at); // warm up the next one
-    });
-  }
-  setTimeout(show, 0);
-  setInterval(() => { if (!document.hidden && visible()) show(); }, every);
+  const layer = el('div', 'ig-slide is-on');
+  const url = `assets/ig/${IG_POSTS[0].c}.webp`;
+  // No blurred glow copy on top: blending it in cost frames on the WINTER page.
+  const photo = el('img');
+  Object.assign(photo, { alt: '', decoding: 'async', src: url });
+  layer.append(photo);
+  root.append(layer);
 }
 
 /* imwinter: every Instagram post behind the first mirror, newest first, with the official account on top. */
@@ -1085,8 +1067,8 @@ const fanOrbit = (() => {
   const sparks = document.querySelector('#orbit-sparks');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const TILT = -6 * Math.PI / 180;
-  // All of imwinter's posts take turns in the middle.
-  igSlideshow(glass, () => running && !group);
+  // imwinter's newest post sits in the middle.
+  igLatest(glass);
   let running = false, frame = 0, last = 0, angle = 0, paused = false, sparkAt = 0, group = null, orbs = [];
 
   function build(groupKey) {
