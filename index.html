@@ -7,7 +7,7 @@
   <title>winter studio</title>
   <link rel="preload" href="assets/fonts/gveret-levin-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="wenkai.css">
-  <link rel="stylesheet" href="styles.css?v=crew4">
+  <link rel="stylesheet" href="styles.css?v=fans1">
 </head>
 <body>
   <main class="site-shell">
@@ -22,7 +22,7 @@
 
         <a class="mirror-hit official-mirror" href="#official" aria-label="打开 aespa official"></a>
         <a class="mirror-hit winter-mirror" href="#winter" aria-label="进入 WINTER 김민정"></a>
-        <a class="mirror-hit fans-mirror" href="#fans" aria-label="Fan Archive（页面待设计）"></a>
+        <a class="mirror-hit fans-mirror" href="#fans" aria-label="打开 Fan Archive"></a>
 
         <a class="glass-label official-label" href="#official"><span>aespa official</span></a>
         <a class="glass-label fans-label" href="#fans"><span>Fan Archive</span></a>
@@ -113,6 +113,21 @@
       </div>
     </section>
 
+    <section class="page live-page fans-page" id="fans" hidden aria-label="Fan Archive：WINTER 粉丝创作者" style="--page-art: url('assets/home-bg.webp')">
+      <canvas class="snow-canvas live-snow" id="fans-snow" aria-hidden="true"></canvas>
+      <a class="back-button" href="#home" aria-label="返回主页">←</a>
+      <div class="live-scroll" id="fans-scroll">
+        <header class="live-header">
+          <h1>Fan Archive</h1>
+          <p>只发 WINTER 的 X 粉丝账号 · <span id="fans-count"></span></p>
+        </header>
+        <div class="live-filters" role="group" aria-label="筛选账号"></div>
+        <p class="live-empty" hidden>没有符合条件的账号，换个组合试试吧。</p>
+        <div class="live-years"></div>
+        <p class="live-footnote">2026.12.21 逐个核实：粉丝数是当天前后的近似值；“活跃”= 11–12 月有发帖。点卡片会在 X 打开账号。</p>
+      </div>
+    </section>
+
     <div class="pending-note" id="pending-note" role="status" aria-live="polite" hidden>
       <div class="pending-card">
         <button class="pending-close" type="button" aria-label="关闭">×</button>
@@ -133,7 +148,8 @@
   <script src="live-archive.js?v=8"></script>
   <script src="stage-archive.js?v=1"></script>
   <script src="variety-archive.js?v=9"></script>
-  <script src="script.js?v=variety4"></script>
+  <script src="fan-archive.js?v=1"></script>
+  <script src="script.js?v=fans1"></script>
   <script src="pet.js?v=21"></script>
 </body>
 </html>

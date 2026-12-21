@@ -4,7 +4,8 @@ const pages = {
   winter: document.querySelector('#winter'),
   live: document.querySelector('#live'),
   stage: document.querySelector('#stage'),
-  variety: document.querySelector('#variety')
+  variety: document.querySelector('#variety'),
+  fans: document.querySelector('#fans')
 };
 // The list pages and the mirror each one belongs to (scene index on the WINTER page).
 const listPages = { stage: 1, variety: 2, live: 3 };
@@ -16,10 +17,6 @@ const pendingMessage = document.querySelector('#pending-message');
 
 /* ---------- Pages (hash routes) ---------- */
 function showPage(name) {
-  if (name === 'fans') {
-    showPending('Fan Archive 的页面等你发来对应设计后再继续。');
-    return;
-  }
   if (!pages[name]) name = 'home';
   const previous = currentPage;
   currentPage = name;
@@ -34,12 +31,14 @@ function showPage(name) {
   if (name === 'live') buildLiveArchive();
   if (name === 'stage') buildStageArchive();
   if (name === 'variety') buildVarietyArchive();
+  if (name === 'fans') buildFanArchive();
   Object.keys(listPages).forEach(key => {
     if (key !== name) pages[key].querySelectorAll('video').forEach(video => video.pause());
   });
   liveSnow.set(name === 'live');
   stageSnow.set(name === 'stage');
   varietySnow.set(name === 'variety');
+  fansSnow.set(name === 'fans');
 
   if (name === 'winter') {
     // Coming back from a list puts you in front of its mirror again.
@@ -57,15 +56,7 @@ function showPending(message) {
   pending.hidden = false;
 }
 
-window.addEventListener('hashchange', () => {
-  const name = location.hash.slice(1);
-  if (name === 'fans') {
-    showPending('Fan Archive 的页面等你发来对应设计后再继续。');
-    history.replaceState(null, '', '#home');
-    return;
-  }
-  showPage(name);
-});
+window.addEventListener('hashchange', () => showPage(location.hash.slice(1)));
 
 document.querySelector('.pending-close').addEventListener('click', () => { pending.hidden = true; });
 pending.addEventListener('click', event => { if (event.target === pending) pending.hidden = true; });
@@ -591,6 +582,7 @@ function setSnow(running) { homeSnow.set(running); }
 const liveSnow = createSnowfall(document.querySelector('#live-snow'));
 const stageSnow = createSnowfall(document.querySelector('#stage-snow'));
 const varietySnow = createSnowfall(document.querySelector('#variety-snow'));
+const fansSnow = createSnowfall(document.querySelector('#fans-snow'));
 
 window.addEventListener('resize', () => {
   if (!pages.home.hidden) homeSnow.resize();
@@ -598,6 +590,7 @@ window.addEventListener('resize', () => {
   if (!pages.live.hidden) liveSnow.resize();
   if (!pages.stage.hidden) stageSnow.resize();
   if (!pages.variety.hidden) varietySnow.resize();
+  if (!pages.fans.hidden) fansSnow.resize();
 });
 document.addEventListener('visibilitychange', () => {
   homeSnow.set(!document.hidden && !pages.home.hidden);
@@ -605,6 +598,7 @@ document.addEventListener('visibilitychange', () => {
   liveSnow.set(!document.hidden && !pages.live.hidden);
   stageSnow.set(!document.hidden && !pages.stage.hidden);
   varietySnow.set(!document.hidden && !pages.variety.hidden);
+  fansSnow.set(!document.hidden && !pages.fans.hidden);
 });
 
 /* ---------- Card lists behind the mirrors (LIVE ARCHIVE, STAGE SPOTLIGHT) ----------
@@ -626,12 +620,13 @@ function el(tag, className, text) {
 }
 
 // root holds .live-filters, .live-empty and .live-years; count is the element showing "N 场".
-function buildCardList({ root, count, items, unit, makeCard, groups, values }) {
+// Cards are grouped by year unless sectionOf names another heading for each item.
+function buildCardList({ root, count, items, unit, makeCard, groups, values, sectionOf = item => item.date.slice(0, 4) }) {
   const years = root.querySelector('.live-years');
   const cards = [];
   const byYear = new Map();
   items.forEach(item => {
-    const year = item.date.slice(0, 4);
+    const year = sectionOf(item);
     if (!byYear.has(year)) byYear.set(year, []);
     byYear.get(year).push(item);
   });
@@ -866,6 +861,43 @@ function buildVarietyArchive() {
       { key: 'series', label: '系列', options: series.map(name => [name, name]) }
     ],
     values: show => ({ year: [show.date.slice(0, 4)], cast: [show.cast], kind: [show.kind], series: [show.show] })
+  });
+}
+
+/* Fan Archive: X accounts that post only WINTER (fan-archive.js, checked one by one), in sections
+   by kind (站姐 = own event photos, 搬运 = updates and archives, GIF). Accounts quiet for two months are dimmed. */
+let fansBuilt = false;
+const FAN_BADGE = { 站姐: 'MASTER', 搬运: 'UPDATES', GIF: 'GIF' };
+function makeFanCard(fan) {
+  const card = el('a', 'live-card fan-card');
+  Object.assign(card, { href: `https://x.com/${encodeURIComponent(fan.handle)}`, target: '_blank', rel: 'noopener noreferrer' });
+  if (fan.status !== '活跃') card.classList.add('is-quiet');
+  const top = el('div', 'fan-top');
+  top.append(el('span', 'live-badge fan-badge', FAN_BADGE[fan.kind] || fan.kind), el('span', 'fan-status', fan.status));
+  const info = el('div', 'live-info');
+  info.append(top, el('h3', 'live-title', fan.name), el('p', 'live-when', `@${fan.handle}`));
+  const meta = [fan.followers && `${fan.followers} 粉丝`, fan.last && `最近 ${fan.last.replaceAll('-', '.')}`].filter(Boolean).join(' · ');
+  if (meta) info.append(el('p', 'stage-detail', meta));
+  if (fan.note) info.append(el('span', 'live-tag', fan.note));
+  card.setAttribute('aria-label', `${fan.kind} ${fan.name}（@${fan.handle}），${fan.status}`);
+  card.append(info);
+  return card;
+}
+function buildFanArchive() {
+  if (fansBuilt) return;
+  fansBuilt = true;
+  buildCardList({
+    root: document.querySelector('#fans-scroll'),
+    count: document.querySelector('#fans-count'),
+    items: FAN_CREATORS,
+    unit: '个',
+    makeCard: makeFanCard,
+    sectionOf: fan => fan.kind,
+    groups: [
+      { key: 'kind', label: '类型', options: usedOptions(FAN_CREATORS, fan => [fan.kind]) },
+      { key: 'status', label: '状态', options: [['活跃', '近两个月活跃'], ['今年有更新', '今年有更新']] }
+    ],
+    values: fan => ({ kind: [fan.kind], status: [fan.status] })
   });
 }
 

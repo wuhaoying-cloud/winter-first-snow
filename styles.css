@@ -550,3 +550,17 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .pet-doglie.is-flipped .pet-svg, .pet-wolf.is-flipped .pet-svg { transform: scaleX(-1); }
 .pet-fox .tail-l, .pet-fox.is-flipped .tail-r { display: none; }
 .pet-fox.is-flipped .tail-l { display: inline; }
+
+/* ---------- Fan Archive: account cards without covers, four per row ---------- */
+.fans-page .live-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fan-card .live-info { display: flex; flex-direction: column; align-items: flex-start; height: 100%; padding: 16px 18px 18px; }
+.fan-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.fan-badge { position: static; }
+.fan-status { font-family: 'LXGW WenKai', sans-serif; font-size: 13px; color: var(--ink-soft); }
+.fan-card .live-title { margin-top: 0; }
+.fan-card .live-when { margin-top: 2px; overflow-wrap: anywhere; }
+.fan-card .stage-detail { margin-top: 8px; }
+.fan-card.is-quiet { opacity: .7; }
+.fan-card.is-quiet:hover, .fan-card.is-quiet:focus-visible { opacity: 1; }
+@media (max-width: 1100px) and (min-width: 641px) { .fans-page .live-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .fans-page .live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .fan-card .live-info { padding: 12px 12px 14px; } .fan-card .live-title { font-size: 21px; } }
