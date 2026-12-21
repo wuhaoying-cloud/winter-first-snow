@@ -98,5 +98,11 @@ const FAN_WORKS = [
   {"g":"fs","s":"id","h":"WinterIndonesia","n":"Team Winter Indonesia","av":"winterindonesia","u":"https://x.com/WinterIndonesia","id":"fcid","d":"2026-12-21","l":32,"v":0,"k":"img","t":"GQ Korea January cover"},
   {"g":"fs","s":"br","h":"WinterBrasil","n":"Winter Brasil","av":"winterbrasil","u":"https://x.com/WinterBrasil","id":"fcbr","d":"2026-12-21","l":51,"v":0,"k":"img","t":"GQ Korea January cover"},
   {"g":"fs","s":"vn","h":"winterminalvn","n":"Winterminal VN","av":"winterminalvn","u":"https://x.com/winterminalvn","id":"fcvn","d":"","l":1000,"v":0,"k":"img","t":"Sky LED fireworks for her 2025 birthday"},
-  {"g":"fs","s":"global","h":"teamwinteroffcl","n":"Team WINTER Official","av":"teamwinteroffcl","u":"https://x.com/teamwinteroffcl","id":"fcgl","d":"2026-12-20","l":203,"v":0,"k":"img","t":"imwinter update, 2026-12-20"}
+  {"g":"fs","s":"global","h":"teamwinteroffcl","n":"Team WINTER Official","av":"teamwinteroffcl","u":"https://x.com/teamwinteroffcl","id":"fcgl","d":"2026-12-20","l":203,"v":0,"k":"img","t":"imwinter update, 2026-12-20"},
+  {"g":"ec","s":"gif","h":"k1ttybang","n":"k1ttybang","av":"k1ttybang","u":"https://x.com/k1ttybang","id":"k1ttybang-2","d":"2025","l":2000,"v":80000,"k":"gif","t":"","clip":1},
+  {"g":"ec","s":"gif","h":"k1ttybang","n":"k1ttybang","av":"k1ttybang","u":"https://x.com/k1ttybang","id":"k1ttybang-3","d":"2025-11","l":1000,"v":35000,"k":"gif","t":"","clip":1},
+  {"g":"ec","s":"gif","h":"wintfrost","n":"Frost.","av":"wintfrost","u":"https://x.com/wintfrost","id":"wintfrost-1","d":"2023-08-06","l":664,"v":27000,"k":"gif","t":"","clip":1},
+  {"g":"ec","s":"gif","h":"wintfrost","n":"Frost.","av":"wintfrost","u":"https://x.com/wintfrost","id":"wintfrost-2","d":"2023-05-29","l":622,"v":25000,"k":"gif","t":"","clip":1},
+  {"g":"ec","s":"gif","h":"wintfrost","n":"Frost.","av":"wintfrost","u":"https://x.com/wintfrost","id":"wintfrost-3","d":"2023-07-14","l":611,"v":30000,"k":"gif","t":"","clip":1},
+  {"g":"ec","s":"gif","h":"wintfrost","n":"Frost.","av":"wintfrost","u":"https://x.com/wintfrost","id":"wintfrost-4","d":"2023-08-08","l":593,"v":32000,"k":"gif","t":"","clip":1},
 ];
