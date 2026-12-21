@@ -917,8 +917,8 @@ function buildFanArchive() {
   });
 }
 
-/* Fan Archive front page: WINTER's photos and clips take turns inside the mirror, and the fans' memory orbs
-   circle her on a tilted ring, passing behind the mirror at the back and in front of it at the bottom.
+/* Fan Archive front page: WINTER is the planet in the middle (her photos and clips take turns on it), and the fans' memory orbs
+   circle her on a tilted ring, passing behind the planet at the back and in front of it at the bottom.
    Hovering an orb stops the ring; now and then a spark drifts from an orb to her. */
 const fanOrbit = (() => {
   const stage = document.querySelector('#orbit-stage');

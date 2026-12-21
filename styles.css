@@ -568,16 +568,21 @@ a, button { -webkit-tap-highlight-color: transparent; }
 
 /* ---------- Fan Archive front page: WINTER in the mirror, memory orbs circling her ---------- */
 .orbit-page .live-snow { z-index: 0; }
-.orbit-stage { position: absolute; z-index: 1; inset: 0; overflow: hidden; --core-h: min(58vh, 118vw); }
+.orbit-stage { position: absolute; z-index: 1; inset: 0; overflow: hidden; --planet: min(46vh, 34vw); }
 .orbit-title { position: absolute; z-index: 40; left: 0; right: 0; top: clamp(18px, 4vh, 44px); text-align: center; pointer-events: none; }
 .orbit-title h1 { margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(40px, 5.6vw, 80px); line-height: 1; letter-spacing: .04em; color: #fff; text-shadow: 0 0 10px #dccfff, 0 0 28px rgba(220, 207, 255, .9); }
 .orbit-title p { margin: 8px 0 0; font-family: 'LXGW WenKai', sans-serif; font-size: 16px; letter-spacing: .12em; color: rgba(90, 77, 124, .75); text-shadow: 0 0 12px rgba(255, 255, 255, .8); }
-.orbit-core { position: absolute; z-index: 10; left: 50%; top: 53%; height: var(--core-h); aspect-ratio: 512 / 736; transform: translate(-50%, -50%); filter: drop-shadow(0 0 26px rgba(255, 240, 252, .75)); }
-.core-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.core-glass { position: absolute; inset: 0; -webkit-mask: url('assets/winter-a-glass-mask.png') center / 100% 100% no-repeat; mask: url('assets/winter-a-glass-mask.png') center / 100% 100% no-repeat; background: rgba(255, 255, 255, .25); }
-.core-glass img, .core-glass video { position: absolute; left: 10.35%; top: 23.5%; width: 79.1%; height: 62.6%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
-.core-glass .is-on { opacity: 1; }
-.core-glass::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 35% 30%, rgba(255, 255, 255, .28), transparent 45%); }
+.orbit-core { position: absolute; z-index: 10; left: 50%; top: 53%; width: var(--planet); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  box-shadow: 0 0 40px 10px rgba(255, 246, 252, .9), 0 0 120px 40px rgba(220, 200, 255, .55), 0 0 220px 80px rgba(255, 214, 240, .3); }
+.core-planet { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; background: #e8dcf4; }
+.core-planet img, .core-planet video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity 1.2s ease; }
+.core-planet .is-on { opacity: 1; }
+/* Sphere shading: a highlight top-left, the night side bottom-right, a bright atmosphere rim. */
+.core-planet::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 30% 26%, rgba(255, 255, 255, .55), rgba(255, 255, 255, .12) 22%, transparent 42%),
+    radial-gradient(circle at 50% 50%, transparent 52%, rgba(200, 175, 245, .28) 70%, rgba(150, 115, 210, .5) 86%, rgba(255, 240, 255, .85) 99%),
+    radial-gradient(circle at 78% 82%, rgba(90, 60, 140, .35), transparent 55%);
+  box-shadow: inset 0 0 30px rgba(255, 255, 255, .6), inset -18px -22px 50px rgba(110, 80, 170, .35); }
 
 /* The ring is drawn twice: its back half behind the mirror, its front half over it. */
 .orbit-ring { position: absolute; left: 50%; top: 60%; width: calc(var(--rx, 400px) * 2); height: calc(var(--ry, 100px) * 2); transform: translate(-50%, -50%) rotate(-6deg); pointer-events: none; }
@@ -610,9 +615,25 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .orbit-sparks { position: absolute; inset: 0; z-index: 14; pointer-events: none; }
 .orbit-sparks i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff, 0 0 18px rgba(255, 210, 245, .95); }
 @media (max-width: 640px) {
-  .orbit-stage { --core-h: min(44vh, 92vw); }
+  .orbit-stage { --planet: min(34vh, 66vw); }
   .orbit-title { top: 76px; }
   .memory-orb { --size: clamp(58px, 15vw, 84px); }
   .orb-label small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .orb-ball { animation: none; } }
+
+/* Fan Archive pages: no blurred picture behind them, just a soft lavender-to-pink sky with a glow behind WINTER. */
+.fans-page::before { inset: 0; filter: none; opacity: 1;
+  background:
+    radial-gradient(ellipse 38% 46% at 50% 52%, rgba(255, 250, 253, .95), rgba(255, 236, 248, .55) 45%, transparent 75%),
+    radial-gradient(ellipse 45% 40% at 8% 85%, rgba(242, 196, 226, .75), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 92% 18%, rgba(196, 180, 240, .7), transparent 70%),
+    linear-gradient(170deg, #cfc0ea 0%, #dccbee 35%, #ecd3ea 70%, #f3d9e6 100%); }
+.fans-page::after { background: none; }
+#fans-list::before { background:
+    radial-gradient(ellipse 45% 40% at 8% 85%, rgba(242, 196, 226, .75), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 92% 18%, rgba(196, 180, 240, .7), transparent 70%),
+    linear-gradient(170deg, #cfc0ea 0%, #dccbee 35%, #ecd3ea 70%, #f3d9e6 100%); }
+.fans-page .orb-label { color: #6a5b94; text-shadow: 0 0 8px rgba(255, 255, 255, .95), 0 0 18px rgba(255, 255, 255, .8); }
+.fans-page .live-badge { color: #7a68b0; text-shadow: none; background: rgba(255, 255, 255, .6); }
+.fans-page .live-year h2 { color: #fff; text-shadow: 0 0 8px rgba(150, 120, 210, .7), 0 0 22px rgba(220, 207, 255, .9); }
