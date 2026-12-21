@@ -140,7 +140,6 @@ const FAN_WORKS = [
   {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"糖罐麻子","av":"wb5488967195","u":"https://weibo.com/u/5488967195","id":"wb5371737663342489","d":"2026-12-02","l":503,"v":0,"k":"img","t":"\"My baby\" with Bonnie"},
   {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"糖罐麻子","av":"wb5488967195","u":"https://weibo.com/u/5488967195","id":"wb5370294061760797","d":"2026-11-28","l":466,"v":0,"k":"img","t":"Childhood photo"},
   {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"旼炡局","av":"wb7609133230","u":"https://weibo.com/u/7609133230","id":"wb5369873947693413","d":"2026-11-27","l":657,"v":0,"k":"img","t":"Fancam history update"},
-  {"g":"df","s":"weibo","h":"","p":"WEIBO","n":"不摆烂的七七","av":"wb7709872207","u":"https://weibo.com/u/7709872207","id":"wb5376498107680322","d":"2026-12-15","l":434,"v":0,"k":"img","t":"Found the cutest puppy"},
   {"g":"ec","s":"edit","h":"","p":"WEIBO","n":"_呆咖","av":"wb7906850513","u":"https://weibo.com/u/7906850513","id":"wb5375089981787587","d":"2026-12-11","l":424,"v":0,"k":"img","t":"Weverse live, a blueberry"},
   {"g":"ec","s":"edit","h":"","p":"WEIBO","n":"_呆咖","av":"wb7906850513","u":"https://weibo.com/u/7906850513","id":"wb5375272745436096","d":"2026-12-12","l":192,"v":0,"k":"img","t":"Jasmine rain"},
   {"g":"ec","s":"edit","h":"","p":"WEIBO","n":"刻骨旼星","av":"wb8019296427","u":"https://weibo.com/u/8019296427","id":"wb5377989174364027","d":"2026-12-20","l":19,"v":0,"k":"img","t":"Merry Christmas edit"},
