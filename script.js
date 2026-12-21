@@ -864,40 +864,48 @@ function buildVarietyArchive() {
   });
 }
 
-/* Fan Archive: X accounts that post only WINTER (fan-archive.js, checked one by one), in sections
-   by kind (站姐 = own event photos, 搬运 = updates and archives, GIF). Accounts quiet for two months are dimmed. */
+/* Fan Archive: WINTER-only fan accounts (fan-archive.js, checked one by one), in sections by platform, then
+   category (站姐 = own event photos, 粉丝站 = fanbases, 二创 = edits/art, 搬运粉 = updates and archives, 大粉 = big personal
+   accounts). Accounts with no posts in the last two months are dimmed, the ones with none this year more so. */
 let fansBuilt = false;
-const FAN_BADGE = { 站姐: 'MASTER', 搬运: 'UPDATES', GIF: 'GIF' };
+const FAN_STATUS = [['活跃', '近两个月活跃'], ['今年有更新', '今年有更新'], ['停更', '停更']];
 function makeFanCard(fan) {
   const card = el('a', 'live-card fan-card');
-  Object.assign(card, { href: `https://x.com/${encodeURIComponent(fan.handle)}`, target: '_blank', rel: 'noopener noreferrer' });
-  if (fan.status !== '活跃') card.classList.add('is-quiet');
+  Object.assign(card, { href: fan.url, target: '_blank', rel: 'noopener noreferrer' });
+  if (fan.status === '今年有更新') card.classList.add('is-quiet');
+  if (fan.status === '停更') card.classList.add('is-quiet', 'is-stopped');
   const top = el('div', 'fan-top');
-  top.append(el('span', 'live-badge fan-badge', FAN_BADGE[fan.kind] || fan.kind), el('span', 'fan-status', fan.status));
+  top.append(el('span', 'live-badge fan-badge', fan.platform), el('span', 'fan-status', fan.status));
   const info = el('div', 'live-info');
-  info.append(top, el('h3', 'live-title', fan.name), el('p', 'live-when', `@${fan.handle}`));
+  info.append(top, el('h3', 'live-title', fan.name));
+  if (fan.platform === 'X') info.append(el('p', 'live-when', `@${fan.handle}`));
   const meta = [fan.followers && `${fan.followers} 粉丝`, fan.last && `最近 ${fan.last.replaceAll('-', '.')}`].filter(Boolean).join(' · ');
   if (meta) info.append(el('p', 'stage-detail', meta));
   if (fan.note) info.append(el('span', 'live-tag', fan.note));
-  card.setAttribute('aria-label', `${fan.kind} ${fan.name}（@${fan.handle}），${fan.status}`);
+  card.setAttribute('aria-label', `${fan.platform} ${fan.cat} ${fan.name}，${fan.status}`);
   card.append(info);
   return card;
 }
 function buildFanArchive() {
   if (fansBuilt) return;
   fansBuilt = true;
+  const platforms = ['X', '微博', '小红书', 'Instagram'];
+  const cats = ['站姐', '粉丝站', '二创', '搬运粉', '大粉'];
+  const rank = (list, value) => list.indexOf(value) + 1 || 99;
+  const items = [...FAN_CREATORS].sort((a, b) => rank(platforms, a.platform) - rank(platforms, b.platform) || rank(cats, a.cat) - rank(cats, b.cat));
   buildCardList({
     root: document.querySelector('#fans-scroll'),
     count: document.querySelector('#fans-count'),
-    items: FAN_CREATORS,
+    items,
     unit: '个',
     makeCard: makeFanCard,
-    sectionOf: fan => fan.kind,
+    sectionOf: fan => `${fan.platform} · ${fan.cat}`,
     groups: [
-      { key: 'kind', label: '类型', options: usedOptions(FAN_CREATORS, fan => [fan.kind]) },
-      { key: 'status', label: '状态', options: [['活跃', '近两个月活跃'], ['今年有更新', '今年有更新']] }
+      { key: 'platform', label: '平台', options: usedOptions(items, fan => [fan.platform], platforms) },
+      { key: 'cat', label: '分类', options: usedOptions(items, fan => [fan.cat], cats) },
+      { key: 'status', label: '状态', options: FAN_STATUS }
     ],
-    values: fan => ({ kind: [fan.kind], status: [fan.status] })
+    values: fan => ({ platform: [fan.platform], cat: [fan.cat], status: [fan.status] })
   });
 }
 
