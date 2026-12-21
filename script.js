@@ -5,7 +5,8 @@ const pages = {
   live: document.querySelector('#live'),
   stage: document.querySelector('#stage'),
   variety: document.querySelector('#variety'),
-  fans: document.querySelector('#fans')
+  fans: document.querySelector('#fans'),
+  fansList: document.querySelector('#fans-list')
 };
 // The list pages and the mirror each one belongs to (scene index on the WINTER page).
 const listPages = { stage: 1, variety: 2, live: 3 };
@@ -17,6 +18,7 @@ const pendingMessage = document.querySelector('#pending-message');
 
 /* ---------- Pages (hash routes) ---------- */
 function showPage(name) {
+  if (name === 'fans-list') name = 'fansList';
   if (!pages[name]) name = 'home';
   const previous = currentPage;
   currentPage = name;
@@ -31,7 +33,8 @@ function showPage(name) {
   if (name === 'live') buildLiveArchive();
   if (name === 'stage') buildStageArchive();
   if (name === 'variety') buildVarietyArchive();
-  if (name === 'fans') buildFanArchive();
+  if (name === 'fansList') buildFanArchive();
+  fanOrbit.set(name === 'fans');
   Object.keys(listPages).forEach(key => {
     if (key !== name) pages[key].querySelectorAll('video').forEach(video => video.pause());
   });
@@ -39,6 +42,7 @@ function showPage(name) {
   stageSnow.set(name === 'stage');
   varietySnow.set(name === 'variety');
   fansSnow.set(name === 'fans');
+  fansListSnow.set(name === 'fansList');
 
   if (name === 'winter') {
     // Coming back from a list puts you in front of its mirror again.
@@ -583,6 +587,7 @@ const liveSnow = createSnowfall(document.querySelector('#live-snow'));
 const stageSnow = createSnowfall(document.querySelector('#stage-snow'));
 const varietySnow = createSnowfall(document.querySelector('#variety-snow'));
 const fansSnow = createSnowfall(document.querySelector('#fans-snow'));
+const fansListSnow = createSnowfall(document.querySelector('#fans-list-snow'));
 
 window.addEventListener('resize', () => {
   if (!pages.home.hidden) homeSnow.resize();
@@ -591,6 +596,7 @@ window.addEventListener('resize', () => {
   if (!pages.stage.hidden) stageSnow.resize();
   if (!pages.variety.hidden) varietySnow.resize();
   if (!pages.fans.hidden) fansSnow.resize();
+  if (!pages.fansList.hidden) fansListSnow.resize();
 });
 document.addEventListener('visibilitychange', () => {
   homeSnow.set(!document.hidden && !pages.home.hidden);
@@ -599,6 +605,8 @@ document.addEventListener('visibilitychange', () => {
   stageSnow.set(!document.hidden && !pages.stage.hidden);
   varietySnow.set(!document.hidden && !pages.variety.hidden);
   fansSnow.set(!document.hidden && !pages.fans.hidden);
+  fansListSnow.set(!document.hidden && !pages.fansList.hidden);
+  fanOrbit.set(!document.hidden && !pages.fans.hidden);
 });
 
 /* ---------- Card lists behind the mirrors (LIVE ARCHIVE, STAGE SPOTLIGHT) ----------
@@ -908,6 +916,106 @@ function buildFanArchive() {
     values: fan => ({ platform: [fan.platform], cat: [fan.cat], status: [fan.status] })
   });
 }
+
+/* Fan Archive front page: WINTER's photos and clips take turns inside the mirror, and the fans' memory orbs
+   circle her on a tilted ring, passing behind the mirror at the back and in front of it at the bottom.
+   Hovering an orb stops the ring; now and then a spark drifts from an orb to her. */
+const fanOrbit = (() => {
+  const stage = document.querySelector('#orbit-stage');
+  const glass = document.querySelector('#core-glass');
+  const orbs = [...stage.querySelectorAll('.memory-orb')];
+  const sparks = document.querySelector('#orbit-sparks');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const TILT = -6 * Math.PI / 180;
+  const media = [
+    { photo: 'assets/winter-ins-1.webp' }, { photo: 'assets/winter-ins-2.webp' }, { video: 'assets/winter-fancam-1.mp4' },
+    { photo: 'assets/winter-ins-3.webp' }, { photo: 'assets/winter-ins-4.webp' }, { video: 'assets/winter-live-1.mp4' }
+  ].map(item => {
+    let node;
+    if (item.photo) { node = el('img'); Object.assign(node, { src: item.photo, alt: '', loading: 'lazy' }); }
+    else {
+      node = document.createElement('video');
+      Object.assign(node, { src: item.video, muted: true, playsInline: true, preload: 'none' });
+      node.setAttribute('muted', '');
+    }
+    glass.append(node);
+    return node;
+  });
+  let shown = -1, mediaTimer = 0, running = false, frame = 0, last = 0, angle = 0, paused = false, sparkAt = 0;
+  function nextMedia() {
+    if (shown >= 0) { media[shown].classList.remove('is-on'); if (media[shown].pause) media[shown].pause(); }
+    shown = (shown + 1) % media.length;
+    const node = media[shown];
+    node.classList.add('is-on');
+    clearTimeout(mediaTimer);
+    if (node.tagName === 'VIDEO') {
+      node.currentTime = 0;
+      node.play().catch(() => {});
+      mediaTimer = setTimeout(nextMedia, 8000);
+    } else mediaTimer = setTimeout(nextMedia, 4000);
+  }
+  function geometry() {
+    const r = stage.getBoundingClientRect();
+    const narrow = r.width < 640;
+    const rx = narrow ? r.width * 0.4 : Math.min(r.width * 0.42, r.height * 0.95);
+    const ry = narrow ? r.height * 0.24 : Math.min(rx * 0.34, r.height * 0.24);
+    return { cx: r.width / 2, cy: r.height * 0.6, rx, ry, size: Math.min(r.width, r.height) };
+  }
+  function place(now) {
+    const g = geometry();
+    stage.style.setProperty('--rx', `${g.rx}px`);
+    stage.style.setProperty('--ry', `${g.ry}px`);
+    orbs.forEach((orb, i) => {
+      const a = angle + i * 2 * Math.PI / orbs.length;
+      const x = g.rx * Math.cos(a), y = g.ry * Math.sin(a);
+      const depth = Math.sin(a); // -1 back, 1 front
+      const sx = x * Math.cos(TILT) - y * Math.sin(TILT), sy = x * Math.sin(TILT) + y * Math.cos(TILT);
+      const scale = 0.72 + 0.28 * (depth + 1) / 2;
+      orb.style.transform = `translate(${g.cx + sx}px, ${g.cy + sy}px) translate(-50%, -50%) scale(${scale})`;
+      orb.style.zIndex = depth > 0 ? 20 + Math.round(depth * 10) : 2 + Math.round((depth + 1) * 5);
+      orb.style.setProperty('--depth', ((depth + 1) / 2).toFixed(3));
+      orb.orbitPoint = [g.cx + sx, g.cy + sy];
+    });
+  }
+  function spark() {
+    const from = orbs[Math.floor(Math.random() * orbs.length)].orbitPoint;
+    if (!from) return;
+    const g = geometry();
+    const dot = el('i');
+    sparks.append(dot);
+    const to = [g.cx + (Math.random() - 0.5) * g.size * 0.12, g.cy - g.size * 0.12 + (Math.random() - 0.5) * g.size * 0.15];
+    const mid = [(from[0] + to[0]) / 2 + (Math.random() - 0.5) * 80, Math.min(from[1], to[1]) - 40];
+    dot.animate([
+      { transform: `translate(${from[0]}px, ${from[1]}px) scale(.4)`, opacity: 0 },
+      { transform: `translate(${mid[0]}px, ${mid[1]}px) scale(1)`, opacity: 1, offset: .45 },
+      { transform: `translate(${to[0]}px, ${to[1]}px) scale(.2)`, opacity: 0 }
+    ], { duration: 2600, easing: 'ease-in-out' }).onfinish = () => dot.remove();
+  }
+  function tick(now) {
+    if (!running) return;
+    const dt = Math.min(64, now - (last || now));
+    last = now;
+    if (!paused && !calm.matches) angle += dt * 0.00011;
+    place(now);
+    if (!calm.matches && now > sparkAt) { spark(); sparkAt = now + 900 + Math.random() * 900; }
+    frame = requestAnimationFrame(tick);
+  }
+  orbs.forEach(orb => {
+    orb.addEventListener('pointerenter', () => { paused = true; stage.classList.add('is-paused'); });
+    orb.addEventListener('pointerleave', () => { paused = false; stage.classList.remove('is-paused'); });
+    orb.addEventListener('focus', () => { paused = true; });
+    orb.addEventListener('blur', () => { paused = false; });
+    if (orb.dataset.pending) orb.addEventListener('click', event => { event.preventDefault(); showPending(orb.dataset.pending); });
+  });
+  return {
+    set(on) {
+      if (on === running) return;
+      running = on;
+      if (on) { last = 0; nextMedia(); frame = requestAnimationFrame(tick); }
+      else { cancelAnimationFrame(frame); clearTimeout(mediaTimer); if (shown >= 0 && media[shown].pause) media[shown].pause(); }
+    }
+  };
+})();
 
 /* ---------- Background music ----------
    Four songs play in order and loop for the whole visit (the site is one page, so changing

@@ -7,7 +7,7 @@
   <title>winter studio</title>
   <link rel="preload" href="assets/fonts/gveret-levin-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="wenkai.css">
-  <link rel="stylesheet" href="styles.css?v=fans2">
+  <link rel="stylesheet" href="styles.css?v=orbit1">
 </head>
 <body>
   <main class="site-shell">
@@ -113,12 +113,35 @@
       </div>
     </section>
 
-    <section class="page live-page fans-page" id="fans" hidden aria-label="Fan Archive：WINTER 粉丝创作者" style="--page-art: url('assets/home-bg.webp')">
+    <section class="page live-page fans-page orbit-page" id="fans" hidden aria-label="Fan Archive：粉丝为 WINTER 留下的回忆" style="--page-art: url('assets/home-bg.webp')">
       <canvas class="snow-canvas live-snow" id="fans-snow" aria-hidden="true"></canvas>
       <a class="back-button" href="#home" aria-label="返回主页">←</a>
+      <!-- WINTER in the middle (Wu's mirror frame, photos and clips taking turns), fans' memory orbs circling her. -->
+      <div class="orbit-stage" id="orbit-stage">
+        <header class="orbit-title"><h1>Fan Archive</h1><p>粉丝为 WINTER 留下的回忆</p></header>
+        <div class="orbit-ring is-back" aria-hidden="true"><i></i></div>
+        <div class="orbit-core" aria-hidden="true">
+          <div class="core-glass" id="core-glass"></div>
+          <img class="core-frame" src="assets/winter-a-main.webp" alt="">
+        </div>
+        <div class="orbit-ring is-front" aria-hidden="true"><i></i></div>
+        <nav class="orbit-orbs" aria-label="粉丝作品分类">
+          <a class="memory-orb" href="#fans" data-pending="还在收集粉丝画的 WINTER，之后放进这颗球里。" style="--hue: 330" aria-label="绘画 PAINTING"><span class="orb-ball"><svg viewBox="0 0 48 48"><path d="M24 6C13 6 6 13.5 6 22.5 6 31 12 36 18 36c3 0 3.5 2 3 4-.6 2.6 1 4 4 4 11 0 17-9 17-19S35 6 24 6Z"/><circle cx="15" cy="21" r="2.6"/><circle cx="21" cy="13.5" r="2.6"/><circle cx="30" cy="13.5" r="2.6"/><circle cx="35.5" cy="21" r="2.6"/></svg></span><span class="orb-label">绘画<small>PAINTING</small></span></a>
+          <a class="memory-orb" href="#fans" data-pending="还在收集粉丝修的图，之后放进这颗球里。" style="--hue: 270" aria-label="饭修 FAN EDIT"><span class="orb-ball"><svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="26" rx="3"/><path d="M6 32V9a3 3 0 0 1 3-3h24"/><circle cx="18" cy="20" r="3"/><path d="m11 35 8-8 5 5 5-6 8 9"/></svg></span><span class="orb-label">饭修<small>FAN EDIT</small></span></a>
+          <a class="memory-orb" href="#fans" data-pending="还在收集粉丝剪的视频，之后放进这颗球里。" style="--hue: 205" aria-label="视频剪辑 VIDEO CLIPS"><span class="orb-ball"><svg viewBox="0 0 48 48"><rect x="6" y="16" width="36" height="24" rx="3"/><path d="m6 16 4-8 32 0-4 8M16 8l-4 8M26 8l-4 8M36 8l-4 8"/><path d="m21 23 9 5-9 5Z" class="fill"/></svg></span><span class="orb-label">视频剪辑<small>VIDEO CLIPS</small></span></a>
+          <a class="memory-orb" href="#fans" data-pending="写给 WINTER 的小情书还在准备，之后放进这颗球里。" style="--hue: 25" aria-label="小情书 MESSAGE TO WINTER"><span class="orb-ball"><svg viewBox="0 0 48 48"><rect x="6" y="13" width="36" height="25" rx="3"/><path d="m7 15 17 13 17-13"/><path d="M24 23c-2.5-2.2-5-1-5 1.2 0 2 2.5 3.4 5 5.3 2.5-1.9 5-3.3 5-5.3 0-2.2-2.5-3.4-5-1.2Z" class="fill"/></svg></span><span class="orb-label">小情书<small>MESSAGE TO WINTER</small></span></a>
+          <a class="memory-orb" href="#fans-list" style="--hue: 290" aria-label="粉丝账号 FAN ACCOUNTS"><span class="orb-ball"><svg viewBox="0 0 48 48"><circle cx="18" cy="17" r="6"/><path d="M6 38c1-7 6-11 12-11s11 4 12 11"/><circle cx="33" cy="15" r="5"/><path d="M31 25c6 0 10 4 11 10"/></svg></span><span class="orb-label">粉丝账号<small>FAN ACCOUNTS</small></span></a>
+        </nav>
+        <div class="orbit-sparks" id="orbit-sparks" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="page live-page fans-page" id="fans-list" hidden aria-label="粉丝账号：只发 WINTER 的粉丝账号" style="--page-art: url('assets/home-bg.webp')">
+      <canvas class="snow-canvas live-snow" id="fans-list-snow" aria-hidden="true"></canvas>
+      <a class="back-button" href="#fans" aria-label="回到 Fan Archive">←</a>
       <div class="live-scroll" id="fans-scroll">
         <header class="live-header">
-          <h1>Fan Archive</h1>
+          <h1>FAN ACCOUNTS</h1>
           <p>只发 WINTER 的粉丝账号 · <span id="fans-count"></span></p>
         </header>
         <div class="live-filters" role="group" aria-label="筛选账号"></div>
@@ -149,7 +172,7 @@
   <script src="stage-archive.js?v=1"></script>
   <script src="variety-archive.js?v=9"></script>
   <script src="fan-archive.js?v=2"></script>
-  <script src="script.js?v=fans2"></script>
+  <script src="script.js?v=orbit1"></script>
   <script src="pet.js?v=21"></script>
 </body>
 </html>

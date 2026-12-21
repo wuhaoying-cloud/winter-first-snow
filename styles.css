@@ -565,3 +565,54 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .fan-card.is-quiet:hover, .fan-card.is-quiet:focus-visible { opacity: 1; }
 @media (max-width: 1100px) and (min-width: 641px) { .fans-page .live-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .fans-page .live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .fan-card .live-info { padding: 12px 12px 14px; } .fan-card .live-title { font-size: 21px; } }
+
+/* ---------- Fan Archive front page: WINTER in the mirror, memory orbs circling her ---------- */
+.orbit-page .live-snow { z-index: 0; }
+.orbit-stage { position: absolute; z-index: 1; inset: 0; overflow: hidden; --core-h: min(58vh, 118vw); }
+.orbit-title { position: absolute; z-index: 40; left: 0; right: 0; top: clamp(18px, 4vh, 44px); text-align: center; pointer-events: none; }
+.orbit-title h1 { margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(40px, 5.6vw, 80px); line-height: 1; letter-spacing: .04em; color: #fff; text-shadow: 0 0 10px #dccfff, 0 0 28px rgba(220, 207, 255, .9); }
+.orbit-title p { margin: 8px 0 0; font-family: 'LXGW WenKai', sans-serif; font-size: 16px; letter-spacing: .12em; color: rgba(90, 77, 124, .75); text-shadow: 0 0 12px rgba(255, 255, 255, .8); }
+.orbit-core { position: absolute; z-index: 10; left: 50%; top: 53%; height: var(--core-h); aspect-ratio: 512 / 736; transform: translate(-50%, -50%); filter: drop-shadow(0 0 26px rgba(255, 240, 252, .75)); }
+.core-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.core-glass { position: absolute; inset: 0; -webkit-mask: url('assets/winter-a-glass-mask.png') center / 100% 100% no-repeat; mask: url('assets/winter-a-glass-mask.png') center / 100% 100% no-repeat; background: rgba(255, 255, 255, .25); }
+.core-glass img, .core-glass video { position: absolute; left: 10.35%; top: 23.5%; width: 79.1%; height: 62.6%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+.core-glass .is-on { opacity: 1; }
+.core-glass::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 35% 30%, rgba(255, 255, 255, .28), transparent 45%); }
+
+/* The ring is drawn twice: its back half behind the mirror, its front half over it. */
+.orbit-ring { position: absolute; left: 50%; top: 60%; width: calc(var(--rx, 400px) * 2); height: calc(var(--ry, 100px) * 2); transform: translate(-50%, -50%) rotate(-6deg); pointer-events: none; }
+.orbit-ring.is-back { z-index: 5; }
+.orbit-ring.is-front { z-index: 15; }
+.orbit-ring i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 248, 236, .75); box-shadow: 0 0 22px rgba(220, 200, 255, 1), inset 0 0 22px rgba(255, 220, 245, .8); }
+.orbit-ring.is-back i { clip-path: inset(0 0 50% 0); opacity: .7; }
+.orbit-ring.is-front i { clip-path: inset(50% 0 0 0); }
+
+.orbit-orbs { position: absolute; inset: 0; z-index: auto; }
+.memory-orb { --size: clamp(78px, 11vmin, 132px); position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; text-decoration: none; filter: blur(calc((1 - var(--depth, 1)) * .8px)) brightness(calc(.94 + var(--depth, 1) * .06)); will-change: transform; }
+.orb-ball { position: relative; display: grid; place-items: center; width: var(--size); height: var(--size); border-radius: 50%; border: 1.5px solid rgba(235, 216, 164, .6);
+  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .95), rgba(255, 255, 255, .3) 14%, transparent 34%),
+    radial-gradient(circle at 50% 60%, hsla(var(--hue), 80%, 88%, .35), hsla(var(--hue), 65%, 70%, .45) 62%, hsla(var(--hue), 80%, 85%, .85) 100%);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 0 26px hsla(var(--hue), 90%, 82%, .8), 0 0 60px hsla(var(--hue), 90%, 85%, .35), inset 0 -10px 24px hsla(var(--hue), 70%, 60%, .35), inset 0 0 18px rgba(255, 255, 255, .55);
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .4s; animation: orb-breathe 4.5s ease-in-out infinite; }
+.memory-orb:nth-child(2) .orb-ball { animation-delay: -1s; }
+.memory-orb:nth-child(3) .orb-ball { animation-delay: -2s; }
+.memory-orb:nth-child(4) .orb-ball { animation-delay: -3s; }
+.memory-orb:nth-child(5) .orb-ball { animation-delay: -4s; }
+@keyframes orb-breathe { 50% { box-shadow: 0 0 36px hsla(var(--hue), 90%, 84%, .95), 0 0 80px hsla(var(--hue), 90%, 85%, .45), inset 0 -10px 24px hsla(var(--hue), 70%, 60%, .35), inset 0 0 22px rgba(255, 255, 255, .65); } }
+.orb-ball svg { width: 46%; height: 46%; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px hsla(var(--hue), 80%, 60%, .9)); }
+.orb-ball svg circle, .orb-ball svg .fill { fill: #fff; }
+.orb-ball svg rect + path + circle { fill: none; }
+.orb-label { display: flex; flex-direction: column; align-items: center; font-family: 'LXGW WenKai', sans-serif; font-size: clamp(15px, 1.6vmin, 19px); letter-spacing: .1em; text-shadow: 0 0 8px rgba(120, 90, 170, .8), 0 0 18px rgba(220, 207, 255, .9); white-space: nowrap; }
+.orb-label small { font-family: 'Instrument Serif', serif; font-size: .78em; letter-spacing: .14em; opacity: .9; }
+.memory-orb:hover, .memory-orb:focus-visible { outline: none; filter: none; }
+.memory-orb:hover .orb-ball, .memory-orb:focus-visible .orb-ball { transform: scale(1.14); animation: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, .8), 0 0 44px hsla(var(--hue), 95%, 85%, 1), 0 0 100px hsla(var(--hue), 90%, 85%, .6), inset 0 0 24px rgba(255, 255, 255, .7); }
+.orbit-sparks { position: absolute; inset: 0; z-index: 14; pointer-events: none; }
+.orbit-sparks i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff, 0 0 18px rgba(255, 210, 245, .95); }
+@media (max-width: 640px) {
+  .orbit-stage { --core-h: min(44vh, 92vw); }
+  .orbit-title { top: 76px; }
+  .memory-orb { --size: clamp(58px, 15vw, 84px); }
+  .orb-label small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .orb-ball { animation: none; } }
