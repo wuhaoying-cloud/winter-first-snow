@@ -697,3 +697,14 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .orb-text { font-size: calc(var(--size) * .3); }
 .orb-emoji { font-size: calc(var(--size) * .44); line-height: 1; font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; filter: drop-shadow(0 2px 6px hsla(var(--hue), 70%, 50%, .35)); }
 .fw-filters .live-filter-name { width: auto; margin-right: 6px; }
+
+/* Fan Archive centre deck (igDeck): stacked imwinter cards, the lower ones peek out at the corners. */
+.orbit-core { box-shadow: none; }
+.core-photo.ig-deck { overflow: visible; border: 0; background: none; }
+.deck-card { position: absolute; inset: 0; overflow: hidden; border-radius: 18px; border: 1.5px solid rgba(235, 216, 164, .6); background: #f6eef8;
+  box-shadow: 0 6px 22px rgba(120, 96, 160, .28); transition: transform .65s cubic-bezier(.3, .7, .2, 1), opacity .65s; }
+.deck-card.is-top { box-shadow: 0 0 34px 8px rgba(255, 246, 252, .85), 0 0 90px 26px rgba(220, 200, 255, .45); }
+.deck-card.is-leaving { z-index: 50 !important; opacity: 0; }
+.deck-card.is-hidden { opacity: 0; }
+.deck-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: saturate(.9) contrast(.94) brightness(1.05); }
+.fw-filters[hidden] { display: none; }

@@ -950,6 +950,53 @@ function igLatest(root) {
   root.append(layer);
 }
 
+/* Fan Archive centre: imwinter's newest posts stacked like playing cards. The top card slides off
+   every few seconds and goes to the bottom; the cards under it show a corner. Only a few posts,
+   only transforms are animated, and nothing runs while the page is hidden. */
+const DECK_SPOTS = [[0, 0, 0], [5, 16, -6], [-6, -16, 10], [9, 26, 12], [-10, -26, -4]];
+function igDeck(root) {
+  root.classList.add('ig-deck');
+  const posts = IG_POSTS.slice(0, 8);
+  const cards = posts.map((post, i) => {
+    const card = el('div', 'deck-card');
+    const photo = el('img');
+    Object.assign(photo, { alt: '', decoding: 'async', loading: i < 3 ? 'eager' : 'lazy', src: `assets/ig/${post.c}.webp` });
+    card.append(photo);
+    root.append(card);
+    return card;
+  });
+  let order = cards.map((_, i) => i);
+  function lay() {
+    order.forEach((index, depth) => {
+      const card = cards[index];
+      const [rot, x, y] = DECK_SPOTS[Math.min(depth, DECK_SPOTS.length - 1)];
+      card.style.zIndex = String(cards.length - depth);
+      card.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg)`;
+      card.classList.toggle('is-top', depth === 0);
+      card.classList.toggle('is-hidden', depth >= DECK_SPOTS.length);
+    });
+  }
+  lay();
+  if (cards.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  setInterval(() => {
+    if (document.hidden || !root.offsetParent) return;
+    const top = cards[order[0]];
+    top.classList.add('is-leaving');
+    top.style.transform = 'translate(-118%, -4%) rotate(-14deg)';
+    setTimeout(() => {
+      // Jump to the bottom of the deck while invisible, then fade back in behind the others.
+      top.style.transition = 'none';
+      order = [...order.slice(1), order[0]];
+      lay();
+      top.classList.remove('is-leaving');
+      top.style.opacity = '0';
+      void top.offsetWidth;
+      top.style.transition = '';
+      top.style.opacity = '';
+    }, 650);
+  }, 4200);
+}
+
 /* imwinter: every Instagram post behind the first mirror, newest first, with the official account on top. */
 let igBuilt = false;
 const IG_ORDERS = {
@@ -1028,6 +1075,9 @@ const FAN_TREE = [
     { key: 'kr', emoji: '🏙️', label: 'KOREA', hue: 210 },
     { key: 'cn', emoji: '🏮', label: 'CHINA', hue: 0 },
     { key: 'th', emoji: '🐘', label: 'THAILAND', hue: 260 },
+    { key: 'id', emoji: '🌺', label: 'INDONESIA', hue: 345 },
+    { key: 'vn', emoji: '🪷', label: 'VIETNAM', hue: 300 },
+    { key: 'br', emoji: '🦜', label: 'BRAZIL', hue: 120 },
     { key: 'global', emoji: '🌍', label: 'GLOBAL', hue: 180 }
   ] }
 ];
@@ -1063,8 +1113,8 @@ const fanOrbit = (() => {
   const sparks = document.querySelector('#orbit-sparks');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const TILT = -6 * Math.PI / 180;
-  // imwinter's newest post sits in the middle.
-  igLatest(glass);
+  // imwinter's newest posts sit in the middle as a stacked deck of cards.
+  igDeck(glass);
   let running = false, frame = 0, last = 0, angle = 0, paused = false, sparkAt = 0, group = null, orbs = [];
 
   function build(groupKey) {
@@ -1214,7 +1264,8 @@ function makeFanWorkCard(work) {
   const stats = el('p', 'fw-stats');
   stats.append(el('span', 'fw-likes', `♥ ${formatCount(work.l)}`));
   if (work.v) stats.append(el('span', 'fw-views', `${work.k === 'img' ? 'VIEWS' : 'PLAYS'} ${formatCount(work.v)}`));
-  info.append(who, stats, el('p', 'live-when', work.d.replaceAll('-', '.')));
+  info.append(who, stats);
+  if (work.d) info.append(el('p', 'live-when', work.d.replaceAll('-', '.')));
   if (work.t) info.append(el('p', 'fw-text', work.t));
   card.setAttribute('aria-label', `${work.n} (${work.h ? '@' + work.h : work.p}), ${formatCount(work.l)} likes, open profile`);
   card.append(cover, info);
@@ -1239,6 +1290,7 @@ function buildFanWorks(groupKey, subKey) {
   empty.hidden = !!works.length;
   empty.textContent = 'Coming soon.';
   const cards = works.map(work => { const card = makeFanWorkCard(work); card.creator = who(work); grid.append(card); return card; });
+  bar.hidden = creators.length < 2;
   if (creators.length > 1) {
     const row = el('div', 'live-filter-row');
     const chips = el('div', 'live-chips');
