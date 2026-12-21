@@ -142,15 +142,17 @@ function paintScreen(screen) {
   }
 }
 function runScreen(screen) {
-  const { video } = screen;
-  const step = () => {
-    paintScreen(screen);
-    if (video.paused) return;
-    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(step);
-    else requestAnimationFrame(step);
-  };
-  video.addEventListener('playing', step);
-  video.addEventListener('loadeddata', () => paintScreen(screen));
+  (screen.pair || [screen.video]).forEach(video => {
+    const step = () => {
+      if (video !== screen.video) return;
+      paintScreen(screen);
+      if (video.paused) return;
+      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(step);
+      else requestAnimationFrame(step);
+    };
+    video.addEventListener('playing', step);
+    video.addEventListener('loadeddata', () => { if (video === screen.video) paintScreen(screen); });
+  });
 }
 const longPicture = document.createElement('div');
 longPicture.className = 'long-picture';
@@ -203,23 +205,47 @@ scenes.forEach((scene, index) => {
       width: `${(box[2] - box[0]) / w * 100}%`, height: `${(box[3] - box[1]) / h * 100}%`
     });
     if (videos) {
-      // One video plays the clips in turn. Each frame is also copied onto a canvas in the
-      // previous scene's distant entrance mirror, so that mirror is never empty.
-      const video = document.createElement('video');
-      Object.assign(video, { muted: true, playsInline: true, preload: 'auto', src: videos[0] });
-      video.setAttribute('muted', '');
-      video.setAttribute('playsinline', '');
-      place(video);
-      let clip = 0;
-      video.addEventListener('ended', () => {
-        clip = (clip + 1) % videos.length;
-        video.src = videos[clip];
-        video.play().catch(() => {});
+      // Two stacked videos take turns: the next clip is already loaded underneath, starts just before the
+      // current one ends and fades in over it, so the mirror never shows an empty frame. Each frame is also
+      // copied onto a canvas in the previous scene's distant entrance mirror, so that mirror is never empty.
+      const make = src => {
+        const v = document.createElement('video');
+        Object.assign(v, { muted: true, playsInline: true, preload: 'auto', src });
+        v.setAttribute('muted', '');
+        v.setAttribute('playsinline', '');
+        v.className = 'mirror-clip';
+        place(v);
+        return v;
+      };
+      const pair = [make(videos[0]), make(videos[1 % videos.length])];
+      pair[1].classList.add('is-hidden');
+      const screen = { pair, cur: 0, canvases: [], get video() { return this.pair[this.cur]; } };
+      let clip = 0, switching = false;
+      const next = () => {
+        if (switching) return;
+        switching = true;
+        const from = pair[screen.cur], to = pair[1 - screen.cur];
+        to.currentTime = 0;
+        to.play().catch(() => {});
+        screen.cur = 1 - screen.cur;
+        to.classList.remove('is-hidden');
+        to.style.zIndex = 2; from.style.zIndex = 1;
+        setTimeout(() => {
+          from.pause();
+          from.classList.add('is-hidden');
+          clip = (clip + 1) % videos.length;
+          from.src = videos[(clip + 1) % videos.length];
+          from.load();
+          switching = false;
+        }, 700);
+      };
+      pair.forEach(v => {
+        v.addEventListener('timeupdate', () => { if (v === screen.video && v.duration && v.duration - v.currentTime < 0.7) next(); });
+        v.addEventListener('ended', () => { if (v === screen.video) next(); });
       });
-      const screen = { video, canvases: [] };
       const sharp = document.createElement('div');
       sharp.className = 'glass-set is-sharp';
-      sharp.append(video);
+      sharp.append(...pair);
       glass.append(sharp);
       winterScreens.push(screen);
       scene.screen = screen;
@@ -341,7 +367,7 @@ function renderWinter(time) {
     if (scene.screen) {
       const { video } = scene.screen;
       if (visible && video.paused && winterFrame) video.play().catch(() => {});
-      else if (!visible && !video.paused) video.pause();
+      else if (!visible && !video.paused) scene.screen.pair.forEach(v => v.pause());
     }
     if (!visible) return;
     scene.node.style.transform = `translate3d(${u(x)}, ${u(y)}, 0) scale(${zoom})`;
@@ -398,7 +424,7 @@ function startWinter(at = 0) {
   winterLast = 0;
   winterFrame = requestAnimationFrame(renderWinter);
 }
-function stopWinter() { cancelAnimationFrame(winterFrame); winterFrame = 0; held = 0; winterScreens.forEach(screen => screen.video.pause()); }
+function stopWinter() { cancelAnimationFrame(winterFrame); winterFrame = 0; held = 0; winterScreens.forEach(screen => screen.pair.forEach(v => v.pause())); }
 
 const forwardKeys = ['ArrowRight', 'ArrowUp', 'd', 'D', 'w', 'W'];
 const backKeys = ['ArrowLeft', 'ArrowDown', 'a', 'A', 's', 'S'];
